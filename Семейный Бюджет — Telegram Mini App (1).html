@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Семейный Бюджет</title>
+  
+  <!-- Официальный скрипт Telegram WebApp -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Адаптивные переменные под тему Telegram с красивыми фоллбэками для браузера */
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #f4f4f5);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text-color: var(--tg-theme-text-color, #18181b);
+      --hint-color: var(--tg-theme-hint-color, #71717a);
+      --button-color: var(--tg-theme-button-color, #2563eb);
+      --button-text: var(--tg-theme-button-text-color, #ffffff);
+      --border-color: rgba(128, 128, 128, 0.14);
+      --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 24px);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .surface-card {
+      background-color: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+    }
+
+    .text-hint {
+      color: var(--hint-color);
+    }
+
+    /* Плавная шторка снизу (Bottom Sheet) */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: var(--secondary-bg);
+      color: var(--text-color);
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
+    }
+    .bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    /* Скрытие скроллбара для горизонтальных чипсов */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Убираем стрелки у number input */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500/20">
+
+  <!-- Главный контейнер приложения -->
+  <div class="max-w-md mx-auto px-4 pt-3 pb-10">
+
+    <!-- Верхняя панель: заголовок и кнопка настроек семьи -->
+    <header class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <span class="text-lg font-bold tracking-tight">Семейный бюджет</span>
+        <span id="sync-badge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-medium">
+          TG Cloud
+        </span>
+      </div>
+      <button 
+        onclick="openSettingsModal()" 
+        aria-label="Настройки"
+        class="p-2.5 rounded-2xl surface-card active:scale-95 transition-transform flex items-center gap-1.5 text-xs font-medium">
+        <span id="family-pill-label" class="text-hint max-w-[130px] truncate">Семья</span>
+        <svg class="w-4 h-4 text-hint" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Карточка главного остатка -->
+    <section class="surface-card rounded-3xl p-5 mb-4 relative overflow-hidden">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-medium uppercase tracking-wider text-hint">Остаток средств</span>
+        <span id="balance-percent-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 tabular-nums">
+          100%
+        </span>
+      </div>
+
+      <!-- Крупная сумма остатка -->
+      <div id="balance-amount" class="text-4xl sm:text-[42px] font-extrabold tracking-tight tabular-nums my-1 leading-tight">
+        0 ₽
+      </div>
+
+      <!-- Прогресс-бар остатка от внесённой суммы -->
+      <div class="w-full h-2 rounded-full bg-zinc-500/15 overflow-hidden my-3.5">
+        <div id="balance-progress" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 100%"></div>
+      </div>
+
+      <!-- Сводка: Пополнения и Траты -->
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div class="rounded-2xl p-3 bg-emerald-500/10">
+          <div class="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium mb-0.5">
+            <span>↓ Пополнено</span>
+          </div>
+          <div id="total-income" class="text-base sm:text-lg font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+            0 ₽
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-3 bg-rose-500/10">
+          <div class="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium mb-0.5">
+            <span>↑ Потрачено</span>
+          </div>
+          <div id="total-expense" class="text-base sm:text-lg font-bold tabular-nums text-rose-600 dark:text-rose-400">
+            0 ₽
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Две главные кнопки действий -->
+    <section class="grid grid-cols-2 gap-3 mb-6">
+      <button 
+        onclick="openEntryModal('income')"
+        class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Пополнение</span>
+      </button>
+
+      <button 
+        onclick="openEntryModal('expense')"
+        class="py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+        </svg>
+        <span>Трата</span>
+      </button>
+    </section>
+
+    <!-- Заголовок истории и фильтры -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-bold">История операций</h2>
+        
+        <!-- Компактные фильтры -->
+        <div class="flex items-center gap-1 p-1 rounded-xl surface-card text-xs font-medium">
+          <button onclick="setFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg transition-colors bg-zinc-500/15">
+            Все
+          </button>
+          <button onclick="setFilter('expense')" id="filter-expense" class="px-2.5 py-1 rounded-lg transition-colors text-hint">
+            Траты
+          </button>
+          <button onclick="setFilter('income')" id="filter-income" class="px-2.5 py-1 rounded-lg transition-colors text-hint">
+            Доходы
+          </button>
+        </div>
+      </div>
+
+      <!-- Список операций -->
+      <div id="transactions-list" class="space-y-4">
+        <!-- Заполняется через JS -->
+      </div>
+
+      <!-- Пустое состояние (когда записей ещё нет) -->
+      <div id="empty-state" class="hidden surface-card rounded-3xl p-7 text-center mt-2">
+        <div class="text-4xl mb-2">🧾</div>
+        <h3 class="font-bold text-base mb-1">Пока нет записей</h3>
+        <p class="text-xs text-hint mb-5 max-w-[240px] mx-auto leading-relaxed">
+          Нажмите «Пополнение», чтобы внести бюджет, и записывайте ежедневные траты семьи.
+        </p>
+        <button 
+          onclick="loadDemoData()"
+          class="text-xs font-semibold px-4 py-2.5 rounded-xl bg-zinc-500/15 hover:bg-zinc-500/20 active:scale-95 transition-all">
+          Загрузить пример (80 000 ₽)
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ЗАПИСИ (BOTTOM SHEET)     -->
+  <!-- ===================================================================== -->
+  <div id="entry-backdrop" onclick="closeEntryModal()" class="sheet-backdrop fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40"></div>
+  
+  <div id="entry-sheet" class="bottom-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto rounded-t-3xl z-50 p-5 shadow-2xl border-t border-zinc-500/15">
+    <!-- Полоска-индикатор свайпа -->
+    <div class="w-10 h-1 bg-zinc-500/30 rounded-full mx-auto mb-4"></div>
+
+    <div class="flex items-center justify-between mb-4">
+      <h3 id="modal-title" class="text-lg font-bold">Новая трата</h3>
+      <button onclick="closeEntryModal()" class="p-1.5 rounded-full bg-zinc-500/10 text-hint active:scale-90">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="entry-form" onsubmit="handleSaveEntry(event)" class="space-y-4">
+      <input type="hidden" id="entry-id" value="" />
+      <input type="hidden" id="entry-type" value="expense" />
+
+      <!-- Поле суммы -->
+      <div>
+        <label class="block text-xs font-medium text-hint mb-1.5">Сколько (₽)</label>
+        <div class="relative">
+          <input 
+            type="number" 
+            inputmode="decimal"
+            step="any"
+            min="1"
+            id="entry-amount" 
+            placeholder="0"
+            required
+            class="w-full text-3xl font-extrabold tabular-nums px-4 py-3.5 rounded-2xl bg-zinc-500/10 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-12"
+          />
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-hint">₽</span>
+        </div>
+      </div>
+
+      <!-- Куда / На что -->
+      <div>
+        <label id="title-label" class="block text-xs font-medium text-hint mb-1.5">Куда и на что потратили</label>
+        <input 
+          type="text" 
+          id="entry-title" 
+          placeholder="Например: Продукты в Пятёрочке"
+          maxlength="60"
+          class="w-full text-sm font-medium px-4 py-3 rounded-2xl bg-zinc-500/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <!-- Категория (Зачем) -->
+      <div>
+        <label class="block text-xs font-medium text-hint mb-1.5">Категория (зачем)</label>
+        <div id="category-chips" class="flex flex-wrap gap-2">
+          <!-- Генерируется динамически -->
+        </div>
+      </div>
+
+      <!-- Кто внёс запись -->
+      <div>
+        <label class="block text-xs font-medium text-hint mb-1.5">Кто внёс</label>
+        <div id="author-selector" class="grid grid-cols-2 gap-2">
+          <!-- Генерируется динамически из имён семьи -->
+        </div>
+      </div>
+
+      <!-- Кнопка сохранения -->
+      <div class="pt-2 flex gap-2">
+        <button 
+          type="button" 
+          id="delete-entry-btn"
+          onclick="deleteCurrentEntry()"
+          class="hidden py-3.5 px-4 rounded-2xl bg-rose-500/15 text-rose-500 font-semibold text-sm active:scale-95 transition-transform">
+          Удалить
+        </button>
+        <button 
+          type="submit" 
+          id="save-entry-btn"
+          class="flex-1 py-3.5 px-5 rounded-2xl bg-blue-600 text-white font-semibold text-base active:scale-[0.98] transition-transform shadow-md">
+          Сохранить
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ СЕМЬИ И ДАННЫХ                              -->
+  <!-- ===================================================================== -->
+  <div id="settings-backdrop" onclick="closeSettingsModal()" class="sheet-backdrop fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40"></div>
+  
+  <div id="settings-sheet" class="bottom-sheet fixed bottom-0 left-0 right-0 max-w-md mx-auto rounded-t-3xl z-50 p-5 shadow-2xl border-t border-zinc-500/15">
+    <div class="w-10 h-1 bg-zinc-500/30 rounded-full mx-auto mb-4"></div>
+
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold">Настройки семьи</h3>
+      <button onclick="closeSettingsModal()" class="p-1.5 rounded-full bg-zinc-500/10 text-hint active:scale-90">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-hint mb-1">Участник 1 (Вы)</label>
+        <input type="text" id="member1-input" maxlength="20" placeholder="Имя"
+          class="w-full text-sm font-medium px-3.5 py-2.5 rounded-xl bg-zinc-500/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-hint mb-1">Участник 2 (Супруг / Супруга)</label>
+        <input type="text" id="member2-input" maxlength="20" placeholder="Имя партнёра"
+          class="w-full text-sm font-medium px-3.5 py-2.5 rounded-xl bg-zinc-500/10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <button onclick="saveFamilySettings()" class="w-full py-3 rounded-2xl bg-blue-600 text-white font-semibold text-sm active:scale-[0.98] transition-transform">
+        Сохранить имена
+      </button>
+
+      <hr class="border-zinc-500/15 my-2" />
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="exportToCSV()" class="py-2.5 px-3 rounded-xl bg-zinc-500/10 text-xs font-semibold hover:bg-zinc-500/20 active:scale-95 transition-all">
+          📥 Скачать таблицу (CSV)
+        </button>
+        <button onclick="askClearAllData()" id="clear-data-btn" class="py-2.5 px-3 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-semibold hover:bg-rose-500/20 active:scale-95 transition-all">
+          🗑️ Очистить всё
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление (Toast) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300">
+    Сохранено
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ЛОГИКА ПРИЛОЖЕНИЯ И ИНТЕГРАЦИЯ С TELEGRAM WEBAPP                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // Инициализация Telegram WebApp
+    const tg = window.Telegram?.WebApp;
+    let isTelegramEnv = false;
+
+    if (tg && tg.initData) {
+      isTelegramEnv = true;
+      tg.ready();
+      tg.expand();
+      // Настройка цвета шапки Telegram под фон приложения
+      try {
+        if (tg.themeParams?.bg_color) {
+          tg.setHeaderColor(tg.themeParams.bg_color);
+        }
+      } catch (e) {}
+    }
+
+    // Определяем имя пользователя из Telegram, если доступно
+    const tgUserName = tg?.initDataUnsafe?.user?.first_name || 'Я';
+
+    // Категории для трат и пополнений
+    const CATEGORIES = {
+      expense: [
+        { id: 'food', label: 'Продукты', icon: '🛒' },
+        { id: 'home', label: 'Дом и быт', icon: '🏠' },
+        { id: 'cafe', label: 'Кафе и еда', icon: '🍽️' },
+        { id: 'transport', label: 'Транспорт', icon: '🚗' },
+        { id: 'health', label: 'Здоровье', icon: '💊' },
+        { id: 'clothes', label: 'Одежда', icon: '👕' },
+        { id: 'kids', label: 'Дети', icon: '🧸' },
+        { id: 'other', label: 'Другое', icon: '📦' }
+      ],
+      income: [
+        { id: 'salary', label: 'Зарплата', icon: '💼' },
+        { id: 'transfer', label: 'Перевод', icon: '💸' },
+        { id: 'bonus', label: 'Премия / Кэшбэк', icon: '🎁' },
+        { id: 'other_in', label: 'Другое', icon: '💰' }
+      ]
+    };
+
+    // Состояние приложения
+    let state = {
+      transactions: [],
+      members: [tgUserName, 'Супруг(а)'],
+      filter: 'all'
+    };
+
+    let selectedCategory = 'food';
+    let selectedAuthor = state.members[0];
+    let clearConfirmTimeout = null;
+
+    // Виброотклик Telegram
+    function haptic(type = 'light') {
+      try {
+        if (!tg?.HapticFeedback) return;
+        if (type === 'success' || type === 'error' || type === 'warning') {
+          tg.HapticFeedback.notificationOccurred(type);
+        } else {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
+    // Показ аккуратного уведомления вместо alert()
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    // Форматирование денег (например: 80 000 ₽)
+    function formatMoney(amount) {
+      const rounded = Math.round(amount * 100) / 100;
+      return rounded.toLocaleString('ru-RU', {
+        minimumFractionDigits: rounded % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      }) + ' ₽';
+    }
+
+    // Сохранение данных (LocalStorage + Telegram CloudStorage при наличии)
+    function saveState() {
+      const serialized = JSON.stringify({
+        transactions: state.transactions,
+        members: state.members
+      });
+      localStorage.setItem('family_budget_v1', serialized);
+
+      if (isTelegramEnv && tg.CloudStorage) {
+        try {
+          tg.CloudStorage.setItem('family_budget_v1', serialized, (err) => {
+            if (!err) {
+              document.getElementById('sync-badge').classList.remove('hidden');
+            }
+          });
+        } catch (e) {}
+      }
+    }
+
+    // Загрузка данных при старте
+    function loadState() {
+      const localRaw = localStorage.getItem('family_budget_v1');
+      if (localRaw) {
+        try {
+          const parsed = JSON.parse(localRaw);
+          if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
+          if (Array.isArray(parsed.members) && parsed.members.length === 2) {
+            state.members = parsed.members;
+          }
+        } catch (e) {}
+      }
+
+      // Проверяем облако Telegram, если приложение открыто внутри мессенджера
+      if (isTelegramEnv && tg.CloudStorage) {
+        try {
+          tg.CloudStorage.getItem('family_budget_v1', (err, value) => {
+            if (!err && value) {
+              document.getElementById('sync-badge').classList.remove('hidden');
+              try {
+                const cloudParsed = JSON.parse(value);
+                if (Array.isArray(cloudParsed.transactions) && cloudParsed.transactions.length > 0) {
+                  state.transactions = cloudParsed.transactions;
+                  if (Array.isArray(cloudParsed.members)) state.members = cloudParsed.members;
+                  renderAll();
+                }
+              } catch (e) {}
+            }
+          });
+        } catch (e) {}
+      }
+    }
+
+    // Загрузка демонстрационного примера (по просьбе пользователя: 80 000 ₽ и траты)
+    function loadDemoData() {
+      haptic('medium');
+      const now = Date.now();
+      const day = 24 * 60 * 60 * 1000;
+
+      state.transactions = [
+        {
+          id: 'demo-1',
+          type: 'income',
+          amount: 80000,
+          title: 'Пополнение общего бюджета',
+          category: 'salary',
+          author: state.members[0],
+          date: now - day * 2
+        },
+        {
+          id: 'demo-2',
+          type: 'expense',
+          amount: 4350,
+          title: 'Продукты на неделю (Пятёрочка)',
+          category: 'food',
+          author: state.members[0],
+          date: now - day
+        },
+        {
+          id: 'demo-3',
+          type: 'expense',
+          amount: 2100,
+          title: 'Бензин АИ-95',
+          category: 'transport',
+          author: state.members[1],
+          date: now - 3600 * 1000 * 3
+        },
+        {
+          id: 'demo-4',
+          type: 'expense',
+          amount: 1290,
+          title: 'Витамины и аптека',
+          category: 'health',
+          author: state.members[1],
+          date: now - 1800 * 1000
+        }
+      ];
+
+      saveState();
+      renderAll();
+      showToast('Пример загружен');
+    }
+
+    // Переключение фильтра истории
+    function setFilter(filterType) {
+      haptic('light');
+      state.filter = filterType;
+      
+      ['all', 'expense', 'income'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (f === filterType) {
+          btn.classList.add('bg-zinc-500/15');
+          btn.classList.remove('text-hint');
+        } else {
+          btn.classList.remove('bg-zinc-500/15');
+          btn.classList.add('text-hint');
+        }
+      });
+
+      renderTransactions();
+    }
+
+    // Расчёт и отрисовка главного баланса
+    function renderBalance() {
+      let totalIncome = 0;
+      let totalExpense = 0;
+
+      state.transactions.forEach(item => {
+        if (item.type === 'income') totalIncome += Number(item.amount);
+        else totalExpense += Number(item.amount);
+      });
+
+      const balance = totalIncome - totalExpense;
+
+      const balanceEl = document.getElementById('balance-amount');
+      balanceEl.textContent = formatMoney(balance);
+
+      // Подсветка при отрицательном балансе
+      if (balance < 0) {
+        balanceEl.classList.add('text-rose-500');
+      } else {
+        balanceEl.classList.remove('text-rose-500');
+      }
+
+      document.getElementById('total-income').textContent = '+' + formatMoney(totalIncome);
+      document.getElementById('total-expense').textContent = '−' + formatMoney(totalExpense);
+
+      // Расчёт процента остатка от внесённой суммы
+      let percent = 100;
+      if (totalIncome > 0) {
+        percent = Math.max(0, Math.min(100, Math.round((balance / totalIncome) * 100)));
+      } else if (totalExpense > 0) {
+        percent = 0;
+      }
+
+      const progressBar = document.getElementById('balance-progress');
+      const percentBadge = document.getElementById('balance-percent-badge');
+      
+      progressBar.style.width = `${percent}%`;
+      percentBadge.textContent = `${percent}% осталось`;
+
+      // Смена цвета индикатора в зависимости от остатка
+      progressBar.className = 'h-full rounded-full transition-all duration-500 ';
+      percentBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full tabular-nums ';
+
+      if (balance < 0 || percent <= 15) {
+        progressBar.classList.add('bg-rose-500');
+        percentBadge.classList.add('bg-rose-500/10', 'text-rose-500');
+      } else if (percent <= 40) {
+        progressBar.classList.add('bg-amber-500');
+        percentBadge.classList.add('bg-amber-500/10', 'text-amber-500');
+      } else {
+        progressBar.classList.add('bg-emerald-500');
+        percentBadge.classList.add('bg-emerald-500/10', 'text-emerald-500');
+      }
+
+      // Обновляем подпись в шапке
+      document.getElementById('family-pill-label').textContent = `${state.members[0]} и ${state.members[1]}`;
+    }
+
+    // Форматирование заголовка даты ("Сегодня", "Вчера", "12 дек.")
+    function getDateGroupLabel(timestamp) {
+      const date = new Date(timestamp);
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+
+      if (date.toDateString() === today.toDateString()) return 'Сегодня';
+      if (date.toDateString() === yesterday.toDateString()) return 'Вчера';
+
+      return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+    }
+
+    // Поиск объекта категории по ID
+    function getCategoryMeta(type, categoryId) {
+      const list = CATEGORIES[type] || CATEGORIES.expense;
+      return list.find(c => c.id === categoryId) || list[list.length - 1];
+    }
+
+    // Отрисовка ленты операций
+    function renderTransactions() {
+      const listContainer = document.getElementById('transactions-list');
+      const emptyState = document.getElementById('empty-state');
+
+      let filtered = [...state.transactions].sort((a, b) => b.date - a.date);
+      if (state.filter !== 'all') {
+        filtered = filtered.filter(t => t.type === state.filter);
+      }
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      // Группировка по дням
+      const groups = {};
+      filtered.forEach(item => {
+        const label = getDateGroupLabel(item.date);
+        if (!groups[label]) groups[label] = [];
+        groups[label].push(item);
+      });
+
+      let html = '';
+      for (const [dateLabel, items] of Object.entries(groups)) {
+        html += `
+          <div>
+            <div class="text-xs font-semibold text-hint mb-2 px-1">${dateLabel}</div>
+            <div class="surface-card rounded-2xl divide-y divide-zinc-500/10 overflow-hidden">
+        `;
+
+        items.forEach(item => {
+          const cat = getCategoryMeta(item.type, item.category);
+          const isIncome = item.type === 'income';
+          const displayTitle = item.title?.trim() ? item.title : cat.label;
+          const timeStr = new Date(item.date).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+          html += `
+            <div onclick="editEntry('${item.id}')" class="p-3.5 flex items-center justify-between gap-3 active:bg-zinc-500/10 transition-colors cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-zinc-500/10 flex items-center justify-center text-xl shrink-0">
+                  ${cat.icon}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold truncate">${escapeHtml(displayTitle)}</div>
+                  <div class="text-xs text-hint flex items-center gap-1.5 mt-0.5 truncate">
+                    <span>${cat.label}</span>
+                    <span>•</span>
+                    <span class="font-medium">${escapeHtml(item.author || state.members[0])}</span>
+                    <span>•</span>
+                    <span>${timeStr}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-right shrink-0">
+                <div class="text-sm sm:text-base font-bold tabular-nums ${isIncome ? 'text-emerald-500' : ''}">
+                  ${isIncome ? '+' : '−'}${formatMoney(item.amount)}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div></div>`;
+      }
+
+      listContainer.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderBalance();
+      renderTransactions();
+    }
+
+    // =========================================================================
+    // УПРАВЛЕНИЕ МОДАЛЬНЫМ ОКНОМ ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ
+    // =========================================================================
+
+    function openEntryModal(type, existingItem = null) {
+      haptic('light');
+      document.getElementById('entry-type').value = type;
+      document.getElementById('entry-id').value = existingItem ? existingItem.id : '';
+
+      const isIncome = type === 'income';
+      document.getElementById('modal-title').textContent = existingItem
+        ? (isIncome ? 'Редактировать пополнение' : 'Редактировать трату')
+        : (isIncome ? 'Новое пополнение' : 'Новая трата');
+
+      document.getElementById('title-label').textContent = isIncome
+        ? 'Откуда поступление (необязательно)'
+        : 'Куда и на что потратили';
+
+      document.getElementById('entry-title').placeholder = isIncome
+        ? 'Например: Зарплата, Аванс, Перевод'
+        : 'Например: Продукты, Аптека, Такси';
+
+      const saveBtn = document.getElementById('save-entry-btn');
+      saveBtn.className = `flex-1 py-3.5 px-5 rounded-2xl text-white font-semibold text-base active:scale-[0.98] transition-transform shadow-md ${
+        isIncome ? 'bg-emerald-600' : 'bg-rose-600'
+      }`;
+
+      const deleteBtn = document.getElementById('delete-entry-btn');
+      if (existingItem) {
+        deleteBtn.classList.remove('hidden');
+        document.getElementById('entry-amount').value = existingItem.amount;
+        document.getElementById('entry-title').value = existingItem.title || '';
+        selectedCategory = existingItem.category;
+        selectedAuthor = existingItem.author || state.members[0];
+      } else {
+        deleteBtn.classList.add('hidden');
+        document.getElementById('entry-amount').value = '';
+        document.getElementById('entry-title').value = '';
+        selectedCategory = CATEGORIES[type][0].id;
+        selectedAuthor = state.members[0];
+      }
+
+      renderCategoryChips(type);
+      renderAuthorSelector();
+
+      document.getElementById('entry-backdrop').classList.add('open');
+      document.getElementById('entry-sheet').classList.add('open');
+
+      // Автофокус на поле суммы
+      setTimeout(() => {
+        document.getElementById('entry-amount').focus();
+      }, 280);
+    }
+
+    function editEntry(id) {
+      const item = state.transactions.find(t => t.id === id);
+      if (item) {
+        openEntryModal(item.type, item);
+      }
+    }
+
+    function closeEntryModal() {
+      document.getElementById('entry-backdrop').classList.remove('open');
+      document.getElementById('entry-sheet').classList.remove('open');
+      document.getElementById('entry-amount').blur();
+    }
+
+    function renderCategoryChips(type) {
+      const container = document.getElementById('category-chips');
+      const list = CATEGORIES[type];
+
+      container.innerHTML = list.map(cat => {
+        const active = cat.id === selectedCategory;
+        return `
+          <button type="button" onclick="selectCategory('${cat.id}')"
+            class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+              active
+                ? 'bg-blue-600 text-white shadow-sm scale-[1.02]'
+                : 'bg-zinc-500/10 hover:bg-zinc-500/15'
+            }">
+            <span>${cat.icon}</span>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      haptic('light');
+      selectedCategory = catId;
+      const type = document.getElementById('entry-type').value;
+      renderCategoryChips(type);
+    }
+
+    function renderAuthorSelector() {
+      const container = document.getElementById('author-selector');
+      container.innerHTML = state.members.map(name => {
+        const active = name === selectedAuthor;
+        return `
+          <button type="button" onclick="selectAuthor('${escapeHtml(name)}')"
+            class="py-2.5 px-3 rounded-xl text-xs font-semibold truncate transition-all ${
+              active
+                ? 'bg-zinc-800 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
+                : 'bg-zinc-500/10 text-hint'
+            }">
+            👤 ${escapeHtml(name)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectAuthor(name) {
+      haptic('light');
+      selectedAuthor = name;
+      renderAuthorSelector();
+    }
+
+    function handleSaveEntry(event) {
+      event.preventDefault();
+      const amountVal = parseFloat(document.getElementById('entry-amount').value);
+      if (!amountVal || amountVal <= 0) {
+        haptic('error');
+        showToast('Введите корректную сумму');
+        return;
+      }
+
+      const id = document.getElementById('entry-id').value;
+      const type = document.getElementById('entry-type').value;
+      const title = document.getElementById('entry-title').value.trim();
+
+      if (id) {
+        // Обновляем существующую запись
+        const idx = state.transactions.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          state.transactions[idx] = {
+            ...state.transactions[idx],
+            amount: amountVal,
+            title,
+            category: selectedCategory,
+            author: selectedAuthor
+          };
+        }
+        showToast('Запись обновлена');
+      } else {
+        // Добавляем новую
+        state.transactions.unshift({
+          id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          type,
+          amount: amountVal,
+          title,
+          category: selectedCategory,
+          author: selectedAuthor,
+          date: Date.now()
+        });
+        showToast(type === 'income' ? 'Пополнение добавлено' : 'Трата записана');
+      }
+
+      haptic('success');
+      saveState();
+      renderAll();
+      closeEntryModal();
+    }
+
+    function deleteCurrentEntry() {
+      const id = document.getElementById('entry-id').value;
+      if (!id) return;
+
+      haptic('warning');
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      closeEntryModal();
+      showToast('Запись удалена');
+    }
+
+    // =========================================================================
+    // НАСТРОЙКИ СЕМЬИ И ЭКСПОРТ
+    // =========================================================================
+
+    function openSettingsModal() {
+      haptic('light');
+      document.getElementById('member1-input').value = state.members[0];
+      document.getElementById('member2-input').value = state.members[1];
+      
+      // Сброс кнопки очистки
+      const clearBtn = document.getElementById('clear-data-btn');
+      clearBtn.textContent = '🗑️ Очистить всё';
+      clearBtn.dataset.confirmed = 'false';
+
+      document.getElementById('settings-backdrop').classList.add('open');
+      document.getElementById('settings-sheet').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-backdrop').classList.remove('open');
+      document.getElementById('settings-sheet').classList.remove('open');
+    }
+
+    function saveFamilySettings() {
+      const m1 = document.getElementById('member1-input').value.trim() || 'Я';
+      const m2 = document.getElementById('member2-input').value.trim() || 'Супруг(а)';
+      
+      state.members = [m1, m2];
+      saveState();
+      renderAll();
+      closeSettingsModal();
+      haptic('success');
+      showToast('Имена сохранены');
+    }
+
+    function askClearAllData() {
+      const btn = document.getElementById('clear-data-btn');
+      if (btn.dataset.confirmed !== 'true') {
+        haptic('warning');
+        btn.dataset.confirmed = 'true';
+        btn.textContent = 'Точно удалить всё?';
+        clearTimeout(clearConfirmTimeout);
+        clearConfirmTimeout = setTimeout(() => {
+          btn.dataset.confirmed = 'false';
+          btn.textContent = '🗑️ Очистить всё';
+        }, 3500);
+        return;
+      }
+
+      haptic('error');
+      state.transactions = [];
+      saveState();
+      renderAll();
+      closeSettingsModal();
+      showToast('Все записи очищены');
+    }
+
+    function exportToCSV() {
+      if (state.transactions.length === 0) {
+        showToast('Нет данных для выгрузки');
+        return;
+      }
+
+      const headers = ['Дата', 'Тип', 'Категория', 'Описание', 'Кто внёс', 'Сумма (₽)'];
+      const rows = state.transactions.map(t => {
+        const d = new Date(t.date).toLocaleString('ru-RU');
+        const typeStr = t.type === 'income' ? 'Пополнение' : 'Трата';
+        const cat = getCategoryMeta(t.type, t.category).label;
+        const sign = t.type === 'income' ? '' : '-';
+        return [
+          `"${d}"`,
+          `"${typeStr}"`,
+          `"${cat}"`,
+          `"${(t.title || '').replace(/"/g, '""')}"`,
+          `"${t.author || ''}"`,
+          `${sign}${t.amount}`
+        ].join(';');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `family_budget_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Таблица скачана');
+    }
+
+    // Запуск приложения
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
