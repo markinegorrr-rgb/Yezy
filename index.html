@@ -177,7 +177,10 @@
             <span id="sync-label" class="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">sync...</span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
+            <button id="user-name-btn" onclick="openNameModal()" class="spring-btn text-xs font-medium text-limeDark dark:text-limeNeon bg-limeDark/10 dark:bg-limeNeon/10 border border-limeDark/20 dark:border-limeNeon/20 px-2.5 py-1.5 rounded-full shadow-sm" title="Сменить имя">
+                Имя
+            </button>
             <button id="theme-toggle-btn" onclick="toggleTheme()" class="spring-btn w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-zinc-900/90 border border-black/10 dark:border-white/10 text-sm shadow-sm" title="Сменить тему">
                 ☀️
             </button>
@@ -306,6 +309,31 @@
         </div>
     </div>
 
+    <!-- Модальное окно выбора имени устройства -->
+    <div id="name-modal" class="modal-backdrop fixed inset-0 bg-black/70 dark:bg-black/85 backdrop-blur-sm z-50 flex items-end justify-center">
+        <div class="modal-sheet w-full max-w-md bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-3xl p-5 pb-8">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-lg font-bold text-zinc-900 dark:text-white mb-1">Кто пользуется этим телефоном?</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Имя будет отображаться в списке операций и пуш-уведомлениях</p>
+
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <button type="button" onclick="saveUserName('Егор')" class="spring-btn py-3 rounded-xl border border-black/10 dark:border-white/10 bg-zinc-100 dark:bg-oled font-semibold text-sm text-zinc-900 dark:text-white">
+                    Егор
+                </button>
+                <button type="button" onclick="saveUserName('Вера')" class="spring-btn py-3 rounded-xl border border-black/10 dark:border-white/10 bg-zinc-100 dark:bg-oled font-semibold text-sm text-zinc-900 dark:text-white">
+                    Вера
+                </button>
+            </div>
+
+            <div class="flex gap-2">
+                <input id="custom-name-input" type="text" placeholder="Или введите своё имя..." class="flex-1 bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white outline-none">
+                <button type="button" onclick="saveCustomUserName()" class="spring-btn px-4 py-2.5 rounded-xl bg-limeNeon text-oled font-bold text-sm">
+                    Ок
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         window.onerror = function(msg, url, line) {
             const errBox = document.getElementById('debug-error');
@@ -326,7 +354,7 @@
         function sendFamilyPush(author, title, amount, type) {
             const sign = type === 'income' ? '+' : '-';
             const formattedAmt = formatNumber(amount);
-            const authorLabel = (author && author !== 'Я') ? author : 'Семья';
+            const authorLabel = author || 'Семья';
             const bodyText = authorLabel + ': ' + title + ' (' + sign + formattedAmt + ' ₽)';
 
             fetch('https://ntfy.sh/' + NTFY_TOPIC, {
@@ -341,6 +369,7 @@
         // ---------------------------------
 
         const THEME_KEY = 'spendly_theme_v1';
+        const USER_NAME_KEY = 'spendly_user_name_v1';
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
         function applyTheme(theme) {
@@ -376,7 +405,44 @@
         try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
         applyTheme(savedTheme);
 
-        const currentUserName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || 'Я';
+        // Определяем имя пользователя (из памяти устройства или из Telegram)
+        let currentUserName = '';
+        try { currentUserName = localStorage.getItem(USER_NAME_KEY) || ''; } catch (e) {}
+        if (!currentUserName && tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
+            currentUserName = tg.initDataUnsafe.user.first_name;
+        }
+
+        function updateUserNameBadge() {
+            const btn = document.getElementById('user-name-btn');
+            if (btn) btn.textContent = currentUserName || 'Имя';
+        }
+
+        function openNameModal() {
+            triggerHaptic('light');
+            const input = document.getElementById('custom-name-input');
+            if (input) input.value = currentUserName || '';
+            document.getElementById('name-modal').classList.add('open');
+        }
+
+        function saveUserName(name) {
+            const clean = String(name || '').trim();
+            if (!clean) return;
+            currentUserName = clean;
+            try { localStorage.setItem(USER_NAME_KEY, clean); } catch (e) {}
+            updateUserNameBadge();
+            triggerHaptic('success');
+            document.getElementById('name-modal').classList.remove('open');
+        }
+
+        function saveCustomUserName() {
+            const val = document.getElementById('custom-name-input').value;
+            saveUserName(val);
+        }
+
+        updateUserNameBadge();
+        if (!currentUserName) {
+            setTimeout(openNameModal, 300);
+        }
 
         function triggerHaptic(type) {
             type = type || 'light';
@@ -831,6 +897,7 @@
             const targetMonth = state.selectedMonth;
             const prev = getMonthSummary(targetMonth);
             const finalTitle = title.trim() || (type === 'income' ? 'Пополнение' : 'Расход');
+            const authorLabel = currentUserName || 'Я';
 
             if (type === 'income') triggerHaptic('success');
             else triggerHaptic('medium');
@@ -843,7 +910,7 @@
                 title: finalTitle,
                 tag: tag,
                 emoji: emoji,
-                author: currentUserName,
+                author: authorLabel,
                 time: getNowDateTimeLabel()
             });
 
@@ -852,7 +919,7 @@
             playEffect(type, numAmount);
             renderUI(prev, true);
             pushToCloud();
-            sendFamilyPush(currentUserName, finalTitle, numAmount, type);
+            sendFamilyPush(authorLabel, finalTitle, numAmount, type);
         }
 
         function openModal(type) {
@@ -967,5 +1034,4 @@
     </script>
 </body>
 </html>
-
       
