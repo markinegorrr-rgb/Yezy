@@ -38,6 +38,10 @@
             user-select: none;
         }
 
+        input {
+            user-select: text;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
@@ -280,30 +284,30 @@
 
     <!-- Модальное окно добавления операции -->
     <div id="tx-modal" class="modal-backdrop fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center">
-        <div class="modal-sheet w-full max-w-md bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-3xl p-5 pb-8">
-            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
+        <div class="modal-sheet w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-3xl p-4 pb-6">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3"></div>
             
-            <div class="flex items-center justify-between mb-4">
-                <h3 id="modal-title" class="text-lg font-bold text-zinc-900 dark:text-white">Новый расход</h3>
+            <div class="flex items-center justify-between mb-3">
+                <h3 id="modal-title" class="text-base font-bold text-zinc-900 dark:text-white">Новый расход</h3>
                 <button onclick="closeModal()" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-sm px-2 py-1">Закрыть</button>
             </div>
 
-            <div class="mb-4">
-                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Сумма (₽)</label>
-                <input id="amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-limeDark dark:focus:border-limeNeon rounded-2xl px-4 py-3.5 font-mono font-bold text-2xl text-zinc-900 dark:text-white outline-none transition-colors">
+            <div class="mb-3">
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Сумма (₽)</label>
+                <input id="amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-limeDark dark:focus:border-limeNeon rounded-2xl px-4 py-2.5 font-mono font-bold text-2xl text-zinc-900 dark:text-white outline-none transition-colors">
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Категория</label>
+                <div id="categories-grid" class="grid grid-cols-3 gap-1.5"></div>
             </div>
 
             <div class="mb-4">
-                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-2">Категория</label>
-                <div id="categories-grid" class="grid grid-cols-3 gap-2"></div>
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Комментарий (необязательно)</label>
+                <input id="title-input" type="text" placeholder="Например: Кофе с собой" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-black/30 dark:focus:border-white/30 rounded-xl px-3.5 py-2 text-sm text-zinc-900 dark:text-white outline-none">
             </div>
 
-            <div class="mb-5">
-                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Комментарий (необязательно)</label>
-                <input id="title-input" type="text" placeholder="Например: Кофе с собой" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-black/30 dark:focus:border-white/30 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white outline-none">
-            </div>
-
-            <button id="submit-tx-btn" onclick="submitTransaction()" class="spring-btn w-full py-3.5 rounded-2xl font-bold text-sm bg-coralNeon text-white">
+            <button id="submit-tx-btn" onclick="submitTransaction()" class="spring-btn w-full py-3 rounded-2xl font-bold text-sm bg-coralNeon text-white">
                 Добавить расход
             </button>
         </div>
@@ -311,9 +315,9 @@
 
     <!-- Модальное окно выбора имени устройства -->
     <div id="name-modal" class="modal-backdrop fixed inset-0 bg-black/70 dark:bg-black/85 backdrop-blur-sm z-50 flex items-end justify-center">
-        <div class="modal-sheet w-full max-w-md bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-3xl p-5 pb-8">
-            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
-            <h3 class="text-lg font-bold text-zinc-900 dark:text-white mb-1">Кто пользуется этим телефоном?</h3>
+        <div class="modal-sheet w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-3xl p-5 pb-6">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3"></div>
+            <h3 class="text-base font-bold text-zinc-900 dark:text-white mb-1">Кто пользуется этим телефоном?</h3>
             <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Имя будет отображаться в списке операций и пуш-уведомлениях</p>
 
             <div class="grid grid-cols-2 gap-2.5 mb-3">
@@ -369,7 +373,7 @@
         // ---------------------------------
 
         const THEME_KEY = 'spendly_theme_v1';
-        const USER_NAME_KEY = 'spendly_user_name_v1';
+        const USER_NAME_KEY = 'spendly_user_name_v2';
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
         function applyTheme(theme) {
@@ -405,7 +409,7 @@
         try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
         applyTheme(savedTheme);
 
-        // Определяем имя пользователя (из памяти устройства или из Telegram)
+        // Определяем имя пользователя (явный выбор для этого устройства)
         let currentUserName = '';
         try { currentUserName = localStorage.getItem(USER_NAME_KEY) || ''; } catch (e) {}
         if (!currentUserName && tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
@@ -441,7 +445,7 @@
 
         updateUserNameBadge();
         if (!currentUserName) {
-            setTimeout(openNameModal, 300);
+            setTimeout(openNameModal, 250);
         }
 
         function triggerHaptic(type) {
@@ -930,7 +934,7 @@
             document.getElementById('modal-title').textContent = isIncome ? 'Пополнить общий счёт' : 'Новый расход';
             const submitBtn = document.getElementById('submit-tx-btn');
             submitBtn.textContent = isIncome ? 'Пополнить' : 'Добавить расход';
-            submitBtn.className = 'spring-btn w-full py-3.5 rounded-2xl font-bold text-sm ' + (
+            submitBtn.className = 'spring-btn w-full py-3 rounded-2xl font-bold text-sm ' + (
                 isIncome ? 'bg-limeNeon text-oled' : 'bg-coralNeon text-white'
             );
 
@@ -959,7 +963,7 @@
             grid.innerHTML = cats.map(function(cat) {
                 const isSelected = state.selectedCategory && state.selectedCategory.id === cat.id;
                 return (
-                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex items-center gap-2 p-2.5 rounded-xl border text-xs text-left transition-colors ' + (
+                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex items-center gap-2 p-2 rounded-xl border text-xs text-left transition-colors ' + (
                         isSelected
                             ? activeBorder
                             : 'border-black/10 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-oled dark:text-zinc-400'
