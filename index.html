@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Spendly — Семейный бюджет</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Telegram WebApp API -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- Шрифты -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
@@ -48,7 +45,6 @@
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        /* Карточки в стиле Bento (светлая и тёмная темы) */
         .bento-card {
             background: linear-gradient(145deg, #FFFFFF 0%, #F4F4F6 100%);
             border: 1px solid rgba(0, 0, 0, 0.06);
@@ -64,7 +60,6 @@
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
         }
 
-        /* Анимации импульса при пополнении и расходе */
         @keyframes incomePulse {
             0% {
                 border-color: rgba(198, 255, 0, 0.85);
@@ -98,7 +93,6 @@
             animation: expensePulse 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Стеклянный блик */
         .shimmer-overlay {
             position: absolute;
             top: 0;
@@ -119,7 +113,6 @@
             animation: shimmerSweep 0.7s ease-out forwards;
         }
 
-        /* Всплывающий бейдж дельты */
         @keyframes deltaFloat {
             0% { opacity: 0; transform: translateY(8px) scale(0.9); }
             20% { opacity: 1; transform: translateY(0) scale(1); }
@@ -131,7 +124,6 @@
             animation: deltaFloat 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* Микрочастицы */
         .particle {
             position: fixed;
             pointer-events: none;
@@ -139,7 +131,6 @@
             z-index: 60;
         }
 
-        /* Пружинное нажатие кнопок */
         .spring-btn {
             transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
         }
@@ -147,7 +138,6 @@
             transform: scale(0.94);
         }
 
-        /* Плавное появление элементов списка */
         @keyframes itemSlideIn {
             from { opacity: 0; transform: translateY(-12px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
@@ -156,7 +146,6 @@
             animation: itemSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* Модальное окно */
         .modal-backdrop {
             opacity: 0;
             pointer-events: none;
@@ -173,12 +162,12 @@
         .modal-backdrop.open .modal-sheet {
             transform: translateY(0);
         }
-
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="min-h-screen pb-28 px-4 pt-4 max-w-md mx-auto bg-zinc-50 text-zinc-900 dark:bg-oled dark:text-zinc-50">
+
+    <!-- Баннер диагностики ошибок (появится только если возникнет сбой) -->
+    <div id="debug-error" class="hidden mb-3 p-3 rounded-2xl bg-coralNeon/15 border border-coralNeon text-coralNeon text-xs font-mono break-all"></div>
 
     <!-- Верхняя панель -->
     <header class="flex items-center justify-between mb-4">
@@ -228,7 +217,6 @@
             <span class="font-mono font-bold text-2xl text-zinc-400 dark:text-zinc-500">₽</span>
         </div>
 
-        <!-- Прогресс-бар расходов от дохода -->
         <div>
             <div class="flex justify-between items-center text-xs mb-2">
                 <span class="text-zinc-500 dark:text-zinc-400">потрачено от дохода</span>
@@ -270,9 +258,7 @@
             <span id="tx-count" class="text-xs font-mono text-zinc-400 dark:text-zinc-500">0 операций</span>
         </div>
 
-        <div id="transactions-list" class="space-y-2.5">
-            <!-- Список рендерится через JS -->
-        </div>
+        <div id="transactions-list" class="space-y-2.5"></div>
     </section>
 
     <!-- Нижняя панель кнопок -->
@@ -321,9 +307,16 @@
     </div>
 
     <script>
-        // --- ТЕМА (СВЕТЛАЯ / ТЁМНАЯ) ---
+        window.onerror = function(msg, url, line) {
+            const errBox = document.getElementById('debug-error');
+            if (errBox) {
+                errBox.textContent = 'Ошибка: ' + msg + ' (строка ' + line + ')';
+                errBox.classList.remove('hidden');
+            }
+        };
+
         const THEME_KEY = 'spendly_theme_v1';
-        const tg = window.Telegram?.WebApp;
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
         function applyTheme(theme) {
             const html = document.documentElement;
@@ -333,15 +326,15 @@
             if (isDark) {
                 html.classList.add('dark');
                 if (btn) btn.textContent = '☀️';
-                if (tg?.setHeaderColor) tg.setHeaderColor('#09090B');
-                if (tg?.setBackgroundColor) tg.setBackgroundColor('#09090B');
+                if (tg && tg.setHeaderColor) tg.setHeaderColor('#09090B');
+                if (tg && tg.setBackgroundColor) tg.setBackgroundColor('#09090B');
             } else {
                 html.classList.remove('dark');
                 if (btn) btn.textContent = '🌙';
-                if (tg?.setHeaderColor) tg.setHeaderColor('#FAFAFA');
-                if (tg?.setBackgroundColor) tg.setBackgroundColor('#FAFAFA');
+                if (tg && tg.setHeaderColor) tg.setHeaderColor('#FAFAFA');
+                if (tg && tg.setBackgroundColor) tg.setBackgroundColor('#FAFAFA');
             }
-            localStorage.setItem(THEME_KEY, theme);
+            try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
         }
 
         function toggleTheme() {
@@ -350,20 +343,20 @@
             applyTheme(isCurrentlyDark ? 'light' : 'dark');
         }
 
-        // Инициализация Telegram WebApp API и стартовой темы
         if (tg) {
             tg.ready();
             tg.expand();
         }
-        const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+        let savedTheme = 'dark';
+        try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
         applyTheme(savedTheme);
 
-        // Имя текущего пользователя из Telegram
-        const currentUserName = tg?.initDataUnsafe?.user?.first_name || 'Я';
+        const currentUserName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || 'Я';
 
-        function triggerHaptic(type = 'light') {
+        function triggerHaptic(type) {
+            type = type || 'light';
             try {
-                if (tg?.HapticFeedback) {
+                if (tg && tg.HapticFeedback) {
                     if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
                     else if (type === 'warning') tg.HapticFeedback.notificationOccurred('warning');
                     else tg.HapticFeedback.impactOccurred(type);
@@ -371,23 +364,24 @@
             } catch (e) {}
         }
 
-        // --- РАБОТА С МЕСЯЦАМИ ---
         const MONTHS_RU = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 
         function getCurrentMonthKey() {
             const now = new Date();
-            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
         }
 
         function formatMonthKeyLabel(monthKey) {
-            const [year, month] = monthKey.split('-').map(Number);
-            return `${MONTHS_RU[month - 1]} ${year}`;
+            const parts = String(monthKey || getCurrentMonthKey()).split('-').map(Number);
+            const year = parts[0] || new Date().getFullYear();
+            const month = parts[1] || (new Date().getMonth() + 1);
+            return (MONTHS_RU[month - 1] || 'месяц') + ' ' + year;
         }
 
         function shiftMonthKey(monthKey, delta) {
-            const [year, month] = monthKey.split('-').map(Number);
-            const d = new Date(year, month - 1 + delta, 1);
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            const parts = String(monthKey || getCurrentMonthKey()).split('-').map(Number);
+            const d = new Date(parts[0], (parts[1] || 1) - 1 + delta, 1);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
         }
 
         const CATEGORIES = {
@@ -409,13 +403,13 @@
             ]
         };
 
-        // --- ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ FIREBASE ---
         const DB_CANDIDATES = [
             'https://spendlyfam-default-rtdb.europe-west1.firebasedatabase.app',
             'https://spendlyfam-default-rtdb.firebaseio.com',
             'https://spendlyfam-default-rtdb.asia-southeast1.firebasedatabase.app'
         ];
-        let activeDbUrl = localStorage.getItem('spendly_active_db_url') || null;
+        let activeDbUrl = null;
+        try { activeDbUrl = localStorage.getItem('spendly_active_db_url'); } catch (e) {}
         const STORAGE_KEY = 'spendly_family_cache_v2';
 
         let state = {
@@ -426,60 +420,78 @@
             selectedCategory: null
         };
 
-        // Миграция старых записей без monthKey в текущий месяц
-        function normalizeTransactions(list) {
+        // Безопасная нормализация (если Firebase вернул объект вместо массива или старые записи)
+        function normalizeTransactions(raw) {
             const fallbackMonth = getCurrentMonthKey();
-            return (Array.isArray(list) ? list : []).map(tx => {
+            let arr = [];
+            if (Array.isArray(raw)) {
+                arr = raw;
+            } else if (raw && typeof raw === 'object') {
+                arr = Object.values(raw);
+            }
+            return arr.filter(Boolean).map(function(tx) {
                 if (tx.monthKey) return tx;
                 if (tx.id && typeof tx.id === 'number' && tx.id > 1600000000000) {
                     const d = new Date(tx.id);
-                    const mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-                    return { ...tx, monthKey: mk };
+                    const mk = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                    return Object.assign({}, tx, { monthKey: mk });
                 }
-                return { ...tx, monthKey: fallbackMonth };
+                return Object.assign({}, tx, { monthKey: fallbackMonth });
             });
         }
 
-        // Подсчёт итогов за конкретный месяц
         function getMonthSummary(monthKey) {
-            const monthTx = state.transactions.filter(tx => tx.monthKey === monthKey);
+            const monthTx = state.transactions.filter(function(tx) {
+                return tx && tx.monthKey === monthKey;
+            });
             let income = 0;
             let expense = 0;
-            for (const tx of monthTx) {
+            for (let i = 0; i < monthTx.length; i++) {
+                const tx = monthTx[i];
                 if (tx.type === 'income') income += Number(tx.amount) || 0;
                 else expense += Number(tx.amount) || 0;
             }
             return {
                 balance: income - expense,
-                income,
-                expense,
+                income: income,
+                expense: expense,
                 transactions: monthTx
             };
         }
 
-        // Загружаем локальный кэш (подхватываем также старый кэш v1 при первом запуске)
         try {
-            const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('spendly_family_cache_v1'));
-            if (cached) {
-                state.transactions = normalizeTransactions(cached.transactions);
-                state.updatedAt = Number(cached.updatedAt) || 0;
+            const rawCache = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('spendly_family_cache_v1');
+            if (rawCache) {
+                const cached = JSON.parse(rawCache);
+                if (cached) {
+                    state.transactions = normalizeTransactions(cached.transactions);
+                    state.updatedAt = Number(cached.updatedAt) || 0;
+                }
             }
-        } catch (e) {}
+        } catch (e) {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem('spendly_family_cache_v1');
+            } catch (err) {}
+        }
 
         function saveLocalCache() {
-            const currentSummary = getMonthSummary(getCurrentMonthKey());
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                balance: currentSummary.balance,
-                income: currentSummary.income,
-                expense: currentSummary.expense,
-                transactions: state.transactions,
-                updatedAt: state.updatedAt
-            }));
+            try {
+                const currentSummary = getMonthSummary(getCurrentMonthKey());
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    balance: currentSummary.balance,
+                    income: currentSummary.income,
+                    expense: currentSummary.expense,
+                    transactions: state.transactions,
+                    updatedAt: state.updatedAt
+                }));
+            } catch (e) {}
         }
 
         function setSyncStatus(status) {
             const dot = document.getElementById('sync-dot');
             const label = document.getElementById('sync-label');
+            if (!dot || !label) return;
             if (status === 'online') {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-limeDark dark:bg-limeNeon dark:shadow-[0_0_10px_#C6FF00] transition-colors';
                 label.textContent = 'live';
@@ -497,12 +509,13 @@
 
         async function resolveDbUrl() {
             if (activeDbUrl) return activeDbUrl;
-            for (const base of DB_CANDIDATES) {
+            for (let i = 0; i < DB_CANDIDATES.length; i++) {
+                const base = DB_CANDIDATES[i];
                 try {
-                    const res = await fetch(`${base}/family_budget.json`, { method: 'GET' });
+                    const res = await fetch(base + '/family_budget.json', { method: 'GET' });
                     if (res.ok) {
                         activeDbUrl = base;
-                        localStorage.setItem('spendly_active_db_url', base);
+                        try { localStorage.setItem('spendly_active_db_url', base); } catch (e) {}
                         return base;
                     }
                 } catch (e) {}
@@ -522,7 +535,7 @@
 
             const currentSummary = getMonthSummary(getCurrentMonthKey());
             try {
-                const res = await fetch(`${base}/family_budget.json`, {
+                const res = await fetch(base + '/family_budget.json', {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -540,7 +553,7 @@
             }
         }
 
-        async function pullFromCloud(isInitial = false) {
+        async function pullFromCloud(isInitial) {
             const base = await resolveDbUrl();
             if (!base) {
                 setSyncStatus('offline');
@@ -548,7 +561,7 @@
             }
 
             try {
-                const res = await fetch(`${base}/family_budget.json?t=${Date.now()}`);
+                const res = await fetch(base + '/family_budget.json?t=' + Date.now());
                 if (!res.ok) {
                     setSyncStatus('offline');
                     return;
@@ -562,13 +575,13 @@
                 }
 
                 const remoteUpdatedAt = Number(data.updatedAt) || 0;
-                if (remoteUpdatedAt > state.updatedAt) {
+                if (remoteUpdatedAt > state.updatedAt || (isInitial && state.transactions.length === 0 && data.transactions)) {
                     const prev = getMonthSummary(state.selectedMonth);
                     const remoteTx = normalizeTransactions(data.transactions);
                     const latestTx = remoteTx[0];
 
                     state.transactions = remoteTx;
-                    state.updatedAt = remoteUpdatedAt;
+                    state.updatedAt = remoteUpdatedAt || Date.now();
                     saveLocalCache();
 
                     const isVisibleInSelectedMonth = latestTx && latestTx.monthKey === state.selectedMonth;
@@ -582,9 +595,8 @@
             }
         }
 
-        setInterval(() => pullFromCloud(false), 3000);
+        setInterval(function() { pullFromCloud(false); }, 3000);
 
-        // Переключение месяцев
         function changeMonth(delta) {
             triggerHaptic('light');
             const prev = getMonthSummary(state.selectedMonth);
@@ -599,12 +611,12 @@
             renderUI(prev);
         }
 
-        // Форматирование чисел
         function formatNumber(num) {
-            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
         }
 
-        function animateCounter(element, start, end, duration = 450) {
+        function animateCounter(element, start, end, duration) {
+            duration = duration || 450;
             if (start === end) {
                 element.textContent = formatNumber(end);
                 return;
@@ -624,6 +636,7 @@
 
         function spawnParticles(type) {
             const card = document.getElementById('balance-card');
+            if (!card) return;
             const rect = card.getBoundingClientRect();
             const isDark = document.documentElement.classList.contains('dark');
             const color = type === 'income' ? (isDark ? '#C6FF00' : '#5B8A00') : '#FF3B6B';
@@ -632,15 +645,15 @@
                 const p = document.createElement('div');
                 p.className = 'particle';
                 const size = Math.random() * 5 + 3;
-                p.style.width = `${size}px`;
-                p.style.height = `${size}px`;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
                 p.style.backgroundColor = color;
-                p.style.boxShadow = `0 0 8px ${color}`;
+                p.style.boxShadow = '0 0 8px ' + color;
 
                 const startX = rect.left + rect.width * (0.2 + Math.random() * 0.6);
                 const startY = rect.top + rect.height * 0.5;
-                p.style.left = `${startX}px`;
-                p.style.top = `${startY}px`;
+                p.style.left = startX + 'px';
+                p.style.top = startY + 'px';
                 document.body.appendChild(p);
 
                 const angle = (Math.random() - 0.5) * Math.PI;
@@ -648,42 +661,49 @@
                 const dx = Math.sin(angle) * velocity;
                 const dy = type === 'income' ? -Math.abs(Math.cos(angle) * velocity) : Math.abs(Math.cos(angle) * velocity);
 
-                p.animate([
-                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-                    { transform: `translate(${dx}px, ${dy}px) scale(0)`, opacity: 0 }
-                ], {
-                    duration: 600 + Math.random() * 250,
-                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
-                }).onfinish = () => p.remove();
+                if (p.animate) {
+                    p.animate([
+                        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                        { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(0)', opacity: 0 }
+                    ], {
+                        duration: 600 + Math.random() * 250,
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                    }).onfinish = function() { p.remove(); };
+                } else {
+                    p.remove();
+                }
             }
         }
 
         function showDeltaBadge(type, amount) {
             const container = document.getElementById('delta-container');
+            if (!container) return;
             container.innerHTML = '';
             const badge = document.createElement('span');
             const isIncome = type === 'income';
-            badge.className = `delta-badge font-mono text-xs font-bold px-2 py-0.5 rounded-full ${
+            badge.className = 'delta-badge font-mono text-xs font-bold px-2 py-0.5 rounded-full ' + (
                 isIncome
                     ? 'bg-limeDark/15 text-limeDark dark:bg-limeNeon/15 dark:text-limeNeon'
                     : 'bg-coralNeon/15 text-coralNeon'
-            }`;
-            badge.textContent = `${isIncome ? '+' : '-'}${formatNumber(amount)} ₽`;
+            );
+            badge.textContent = (isIncome ? '+' : '-') + formatNumber(amount) + ' ₽';
             container.appendChild(badge);
         }
 
         function playEffect(type, amount) {
             const balCard = document.getElementById('balance-card');
             const shimmer = document.getElementById('shimmer-layer');
-            balCard.classList.remove('animate-income-card', 'animate-expense-card');
-            shimmer.classList.remove('animate-shimmer');
-            void balCard.offsetWidth;
+            if (balCard && shimmer) {
+                balCard.classList.remove('animate-income-card', 'animate-expense-card');
+                shimmer.classList.remove('animate-shimmer');
+                void balCard.offsetWidth;
 
-            if (type === 'income') {
-                balCard.classList.add('animate-income-card');
-                shimmer.classList.add('animate-shimmer');
-            } else {
-                balCard.classList.add('animate-expense-card');
+                if (type === 'income') {
+                    balCard.classList.add('animate-income-card');
+                    shimmer.classList.add('animate-shimmer');
+                } else {
+                    balCard.classList.add('animate-expense-card');
+                }
             }
             showDeltaBadge(type, amount);
             spawnParticles(type);
@@ -692,19 +712,22 @@
         function getTxCountText(count) {
             const mod10 = count % 10;
             const mod100 = count % 100;
-            if (mod10 === 1 && mod100 !== 11) return `${count} операция`;
-            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${count} операции`;
-            return `${count} операций`;
+            if (mod10 === 1 && mod100 !== 11) return count + ' операция';
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return count + ' операции';
+            return count + ' операций';
         }
 
-        function renderUI(animateFrom = null, animateNewItem = false) {
-            // Обновляем шапку месяца
-            document.getElementById('selected-month-label').textContent = formatMonthKeyLabel(state.selectedMonth);
+        function renderUI(animateFrom, animateNewItem) {
+            const monthLabelEl = document.getElementById('selected-month-label');
+            if (monthLabelEl) monthLabelEl.textContent = formatMonthKeyLabel(state.selectedMonth);
+
             const todayBtn = document.getElementById('today-month-btn');
-            if (state.selectedMonth !== getCurrentMonthKey()) {
-                todayBtn.classList.remove('hidden');
-            } else {
-                todayBtn.classList.add('hidden');
+            if (todayBtn) {
+                if (state.selectedMonth !== getCurrentMonthKey()) {
+                    todayBtn.classList.remove('hidden');
+                } else {
+                    todayBtn.classList.add('hidden');
+                }
             }
 
             const summary = getMonthSummary(state.selectedMonth);
@@ -725,47 +748,46 @@
             const percent = summary.income > 0
                 ? Math.min(Math.round((summary.expense / summary.income) * 100), 100)
                 : (summary.expense > 0 ? 100 : 0);
-            document.getElementById('spend-percent').textContent = `${percent}%`;
-            document.getElementById('spend-progress-bar').style.width = `${percent}%`;
+            document.getElementById('spend-percent').textContent = percent + '%';
+            document.getElementById('spend-progress-bar').style.width = percent + '%';
             document.getElementById('tx-count').textContent = getTxCountText(summary.transactions.length);
 
             const listEl = document.getElementById('transactions-list');
             if (summary.transactions.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bento-card rounded-2xl p-6 text-center">
-                        <div class="text-2xl mb-1.5">🫧</div>
-                        <div class="text-sm font-medium text-zinc-700 dark:text-zinc-300">В этом месяце пусто</div>
-                        <div class="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">Операции за ${formatMonthKeyLabel(state.selectedMonth)} появятся здесь</div>
-                    </div>
-                `;
+                listEl.innerHTML =
+                    '<div class="bento-card rounded-2xl p-6 text-center">' +
+                        '<div class="text-2xl mb-1.5">🫧</div>' +
+                        '<div class="text-sm font-medium text-zinc-700 dark:text-zinc-300">В этом месяце пусто</div>' +
+                        '<div class="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">Операции за ' + formatMonthKeyLabel(state.selectedMonth) + ' появятся здесь</div>' +
+                    '</div>';
                 return;
             }
 
-            listEl.innerHTML = summary.transactions.map((tx, index) => {
+            listEl.innerHTML = summary.transactions.map(function(tx, index) {
                 const isInc = tx.type === 'income';
                 const authorBadge = tx.author
-                    ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-limeDark/10 text-limeDark dark:bg-limeNeon/10 dark:text-limeNeon">${tx.author}</span>`
+                    ? '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-limeDark/10 text-limeDark dark:bg-limeNeon/10 dark:text-limeNeon">' + tx.author + '</span>'
                     : '';
-                return `
-                    <div class="bento-card rounded-2xl p-3.5 flex items-center justify-between ${index === 0 && animateNewItem ? 'tx-enter' : ''}">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/5 flex items-center justify-center text-lg shrink-0">
-                                ${tx.emoji}
-                            </div>
-                            <div class="min-w-0">
-                                <div class="text-sm font-medium text-zinc-900 dark:text-white truncate">${tx.title}</div>
-                                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                                    ${authorBadge}
-                                    <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/5 text-zinc-500 dark:text-zinc-400">${tx.tag}</span>
-                                    <span class="text-[11px] text-zinc-400 dark:text-zinc-500">${tx.time}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="font-mono font-bold text-sm shrink-0 ml-2 ${isInc ? 'text-limeDark dark:text-limeNeon' : 'text-zinc-900 dark:text-white'}">
-                            ${isInc ? '+' : '-'}${formatNumber(tx.amount)} ₽
-                        </div>
-                    </div>
-                `;
+                return (
+                    '<div class="bento-card rounded-2xl p-3.5 flex items-center justify-between ' + (index === 0 && animateNewItem ? 'tx-enter' : '') + '">' +
+                        '<div class="flex items-center gap-3 min-w-0">' +
+                            '<div class="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/5 flex items-center justify-center text-lg shrink-0">' +
+                                (tx.emoji || '💸') +
+                            '</div>' +
+                            '<div class="min-w-0">' +
+                                '<div class="text-sm font-medium text-zinc-900 dark:text-white truncate">' + (tx.title || '') + '</div>' +
+                                '<div class="flex items-center gap-1.5 mt-0.5 flex-wrap">' +
+                                    authorBadge +
+                                    '<span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/5 text-zinc-500 dark:text-zinc-400">' + (tx.tag || '') + '</span>' +
+                                    '<span class="text-[11px] text-zinc-400 dark:text-zinc-500">' + (tx.time || '') + '</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="font-mono font-bold text-sm shrink-0 ml-2 ' + (isInc ? 'text-limeDark dark:text-limeNeon' : 'text-zinc-900 dark:text-white') + '">' +
+                            (isInc ? '+' : '-') + formatNumber(tx.amount) + ' ₽' +
+                        '</div>' +
+                    '</div>'
+                );
             }).join('');
         }
 
@@ -775,7 +797,7 @@
             const mm = String(now.getMonth() + 1).padStart(2, '0');
             const hh = String(now.getHours()).padStart(2, '0');
             const min = String(now.getMinutes()).padStart(2, '0');
-            return `${dd}.${mm} ${hh}:${min}`;
+            return dd + '.' + mm + ' ' + hh + ':' + min;
         }
 
         function addTransaction(type, amount, title, tag, emoji) {
@@ -791,11 +813,11 @@
             state.transactions.unshift({
                 id: Date.now(),
                 monthKey: targetMonth,
-                type,
+                type: type,
                 amount: numAmount,
                 title: title.trim() || (type === 'income' ? 'Пополнение' : 'Расход'),
-                tag,
-                emoji,
+                tag: tag,
+                emoji: emoji,
                 author: currentUserName,
                 time: getNowDateTimeLabel()
             });
@@ -813,4 +835,111 @@
             const isIncome = type === 'income';
 
             document.getElementById('modal-title').textContent = isIncome ? 'Пополнить общий счёт' : 'Новый расход';
-            const submitBtn = document.
+            const submitBtn = document.getElementById('submit-tx-btn');
+            submitBtn.textContent = isIncome ? 'Пополнить' : 'Добавить расход';
+            submitBtn.className = 'spring-btn w-full py-3.5 rounded-2xl font-bold text-sm ' + (
+                isIncome ? 'bg-limeNeon text-oled' : 'bg-coralNeon text-white'
+            );
+
+            const cats = CATEGORIES[type];
+            state.selectedCategory = cats[0];
+            renderCategories();
+
+            document.getElementById('amount-input').value = '';
+            document.getElementById('title-input').value = '';
+            document.getElementById('tx-modal').classList.add('open');
+            setTimeout(function() { document.getElementById('amount-input').focus(); }, 150);
+        }
+
+        function closeModal() {
+            document.getElementById('tx-modal').classList.remove('open');
+            document.getElementById('amount-input').blur();
+        }
+
+        function renderCategories() {
+            const grid = document.getElementById('categories-grid');
+            const cats = CATEGORIES[state.currentModalType];
+            const activeBorder = state.currentModalType === 'income'
+                ? 'border-limeDark bg-limeDark/10 text-zinc-900 dark:border-limeNeon dark:bg-limeNeon/10 dark:text-white'
+                : 'border-coralNeon bg-coralNeon/10 text-zinc-900 dark:text-white';
+
+            grid.innerHTML = cats.map(function(cat) {
+                const isSelected = state.selectedCategory && state.selectedCategory.id === cat.id;
+                return (
+                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex items-center gap-2 p-2.5 rounded-xl border text-xs text-left transition-colors ' + (
+                        isSelected
+                            ? activeBorder
+                            : 'border-black/10 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-oled dark:text-zinc-400'
+                    ) + '">' +
+                        '<span>' + cat.emoji + '</span>' +
+                        '<span class="truncate">' + cat.label + '</span>' +
+                    '</button>'
+                );
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            triggerHaptic('light');
+            const cats = CATEGORIES[state.currentModalType];
+            state.selectedCategory = cats.find(function(c) { return c.id === catId; }) || cats[0];
+            renderCategories();
+        }
+
+        function submitTransaction() {
+            const amountVal = parseFloat(document.getElementById('amount-input').value);
+            if (!amountVal || amountVal <= 0) {
+                triggerHaptic('warning');
+                document.getElementById('amount-input').focus();
+                return;
+            }
+            const customTitle = document.getElementById('title-input').value.trim();
+            const cat = state.selectedCategory || CATEGORIES[state.currentModalType][0];
+            const finalTitle = customTitle || cat.label;
+
+            closeModal();
+            addTransaction(state.currentModalType, amountVal, finalTitle, cat.id, cat.emoji);
+        }
+
+        document.getElementById('tx-modal').addEventListener('click', function(e) {
+            if (e.target.id === 'tx-modal') closeModal();
+        });
+
+        let resetConfirmTimeout = null;
+        const resetBtn = document.getElementById('reset-btn');
+
+        resetBtn.addEventListener('click', function() {
+            if (!resetBtn.dataset.confirming) {
+                resetBtn.dataset.confirming = 'true';
+                resetBtn.textContent = 'месяц?';
+                resetBtn.classList.add('border-coralNeon', 'text-coralNeon');
+                triggerHaptic('warning');
+
+                resetConfirmTimeout = setTimeout(function() {
+                    delete resetBtn.dataset.confirming;
+                    resetBtn.textContent = 'сброс';
+                    resetBtn.classList.remove('border-coralNeon', 'text-coralNeon');
+                }, 2500);
+                return;
+            }
+
+            clearTimeout(resetConfirmTimeout);
+            delete resetBtn.dataset.confirming;
+            resetBtn.textContent = 'сброс';
+            resetBtn.classList.remove('border-coralNeon', 'text-coralNeon');
+
+            const prev = getMonthSummary(state.selectedMonth);
+            state.transactions = state.transactions.filter(function(tx) { return tx.monthKey !== state.selectedMonth; });
+            state.updatedAt = Date.now();
+
+            triggerHaptic('success');
+            renderUI(prev);
+            pushToCloud();
+        });
+
+        renderUI();
+        pullFromCloud(true);
+    </script>
+</body>
+</html>
+
+      
