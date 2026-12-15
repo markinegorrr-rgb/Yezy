@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Spendly — Контроль бюджета</title>
+    <title>Spendly — Семейный бюджет</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Telegram WebApp API -->
@@ -96,7 +96,7 @@
             animation: expensePulse 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Стеклянный блик по карточке */
+        /* Стеклянный блик */
         .shimmer-overlay {
             position: absolute;
             top: 0;
@@ -117,24 +117,12 @@
             animation: shimmerSweep 0.7s ease-out forwards;
         }
 
-        /* Всплывающий бейдж дельты (+500 / -350) */
+        /* Всплывающий бейдж дельты */
         @keyframes deltaFloat {
-            0% {
-                opacity: 0;
-                transform: translateY(8px) scale(0.9);
-            }
-            20% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-            80% {
-                opacity: 1;
-                transform: translateY(-6px) scale(1);
-            }
-            100% {
-                opacity: 0;
-                transform: translateY(-14px) scale(0.95);
-            }
+            0% { opacity: 0; transform: translateY(8px) scale(0.9); }
+            20% { opacity: 1; transform: translateY(0) scale(1); }
+            80% { opacity: 1; transform: translateY(-6px) scale(1); }
+            100% { opacity: 0; transform: translateY(-14px) scale(0.95); }
         }
 
         .delta-badge {
@@ -159,20 +147,14 @@
 
         /* Плавное появление элементов списка */
         @keyframes itemSlideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-12px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
         .tx-enter {
             animation: itemSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* Модальное окно (Bottom Sheet) */
+        /* Модальное окно */
         .modal-backdrop {
             opacity: 0;
             pointer-events: none;
@@ -190,14 +172,8 @@
             transform: translateY(0);
         }
 
-        /* Скрытие скроллбара */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="min-h-screen pb-28 px-4 pt-4 max-w-md mx-auto">
@@ -205,14 +181,17 @@
     <!-- Верхняя панель -->
     <header class="flex items-center justify-between mb-5">
         <div class="flex items-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-limeNeon shadow-[0_0_10px_#C6FF00]"></span>
+            <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse transition-colors" title="Статус синхронизации"></span>
             <span class="font-bold text-lg tracking-tight lowercase">spendly</span>
             <span id="current-month-badge" class="text-xs text-zinc-400 bg-zinc-900 border border-white/5 px-2.5 py-0.5 rounded-full lowercase"></span>
         </div>
 
-        <button id="reset-btn" class="spring-btn text-xs text-zinc-400 hover:text-white bg-zinc-900/90 border border-white/10 px-3 py-1.5 rounded-full transition-colors">
-            сброс
-        </button>
+        <div class="flex items-center gap-2">
+            <span id="sync-label" class="text-[11px] font-mono text-zinc-500">sync...</span>
+            <button id="reset-btn" class="spring-btn text-xs text-zinc-400 hover:text-white bg-zinc-900/90 border border-white/10 px-3 py-1.5 rounded-full transition-colors">
+                сброс
+            </button>
+        </div>
     </header>
 
     <!-- Главная карточка баланса -->
@@ -220,7 +199,7 @@
         <div id="shimmer-layer" class="shimmer-overlay"></div>
         
         <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">ОБЩИЙ БАЛАНС</span>
+            <span class="text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">ОБЩИЙ БАЛАНС СЕМЬИ</span>
             <div id="delta-container" class="h-5 flex items-center"></div>
         </div>
 
@@ -243,7 +222,6 @@
 
     <!-- Bento сетка: Доходы и Расходы -->
     <section class="grid grid-cols-2 gap-3 mb-5">
-        <!-- Доходы -->
         <div id="income-card" class="bento-card rounded-2xl p-4">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs text-zinc-400">Доходы</span>
@@ -254,7 +232,6 @@
             </div>
         </div>
 
-        <!-- Расходы -->
         <div id="expense-card" class="bento-card rounded-2xl p-4">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs text-zinc-400">Расходы</span>
@@ -328,21 +305,16 @@
                 <button onclick="closeModal()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Закрыть</button>
             </div>
 
-            <!-- Ввод суммы -->
             <div class="mb-4">
                 <label class="block text-xs text-zinc-400 mb-1.5">Сумма (₽)</label>
                 <input id="amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-oled border border-white/10 focus:border-limeNeon rounded-2xl px-4 py-3.5 font-mono font-bold text-2xl text-white outline-none transition-colors">
             </div>
 
-            <!-- Выбор категории -->
             <div class="mb-4">
                 <label class="block text-xs text-zinc-400 mb-2">Категория</label>
-                <div id="categories-grid" class="grid grid-cols-3 gap-2">
-                    <!-- Категории подставляются через JS -->
-                </div>
+                <div id="categories-grid" class="grid grid-cols-3 gap-2"></div>
             </div>
 
-            <!-- Комментарий -->
             <div class="mb-5">
                 <label class="block text-xs text-zinc-400 mb-1.5">Комментарий (необязательно)</label>
                 <input id="title-input" type="text" placeholder="Например: Кофе с собой" class="w-full bg-oled border border-white/10 focus:border-white/30 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
@@ -364,7 +336,9 @@
             if (tg.setBackgroundColor) tg.setBackgroundColor('#09090B');
         }
 
-        // Тактильный отклик
+        // Имя текущего пользователя из Telegram (чтобы видеть, кто добавил операцию)
+        const currentUserName = tg?.initDataUnsafe?.user?.first_name || 'Я';
+
         function triggerHaptic(type = 'light') {
             try {
                 if (tg?.HapticFeedback) {
@@ -375,11 +349,9 @@
             } catch (e) {}
         }
 
-        // Установка текущего месяца в шапке
         const months = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
         document.getElementById('current-month-badge').textContent = months[new Date().getMonth()];
 
-        // Категории
         const CATEGORIES = {
             income: [
                 { id: 'SALARY', label: 'Зарплата', emoji: '💸' },
@@ -399,56 +371,173 @@
             ]
         };
 
-        // Ключ хранения в памяти устройства
-        const STORAGE_KEY = 'spendly_budget_data_v1';
+        // --- ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ FIREBASE ---
+        // Возможные хосты для вашей базы spendlyfam-default-rtdb
+        const DB_CANDIDATES = [
+            'https://spendlyfam-default-rtdb.europe-west1.firebasedatabase.app',
+            'https://spendlyfam-default-rtdb.firebaseio.com',
+            'https://spendlyfam-default-rtdb.asia-southeast1.firebasedatabase.app'
+        ];
+        let activeDbUrl = localStorage.getItem('spendly_active_db_url') || null;
+        const STORAGE_KEY = 'spendly_family_cache_v1';
 
-        // Загрузка сохранённых данных или старт с нулей
-        function loadInitialState() {
+        let state = {
+            balance: 0,
+            income: 0,
+            expense: 0,
+            transactions: [],
+            updatedAt: 0,
+            currentModalType: 'expense',
+            selectedCategory: null
+        };
+
+        // Загружаем локальный кэш для мгновенного старта
+        try {
+            const cached = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (cached) {
+                state.balance = Number(cached.balance) || 0;
+                state.income = Number(cached.income) || 0;
+                state.expense = Number(cached.expense) || 0;
+                state.transactions = Array.isArray(cached.transactions) ? cached.transactions : [];
+                state.updatedAt = Number(cached.updatedAt) || 0;
+            }
+        } catch (e) {}
+
+        function setSyncStatus(status) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            if (status === 'online') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-limeNeon shadow-[0_0_10px_#C6FF00] transition-colors';
+                label.textContent = 'live';
+                label.className = 'text-[11px] font-mono text-limeNeon/80';
+            } else if (status === 'syncing') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse transition-colors';
+                label.textContent = 'sync...';
+                label.className = 'text-[11px] font-mono text-amber-400';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-coralNeon transition-colors';
+                label.textContent = 'offline';
+                label.className = 'text-[11px] font-mono text-coralNeon';
+            }
+        }
+
+        // Определяем рабочий URL базы данных
+        async function resolveDbUrl() {
+            if (activeDbUrl) return activeDbUrl;
+            for (const base of DB_CANDIDATES) {
+                try {
+                    const res = await fetch(`${base}/family_budget.json`, { method: 'GET' });
+                    if (res.ok) {
+                        activeDbUrl = base;
+                        localStorage.setItem('spendly_active_db_url', base);
+                        return base;
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        // Отправка данных в облако Firebase
+        async function pushToCloud() {
+            setSyncStatus('syncing');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                balance: state.balance,
+                income: state.income,
+                expense: state.expense,
+                transactions: state.transactions,
+                updatedAt: state.updatedAt
+            }));
+
+            const base = await resolveDbUrl();
+            if (!base) {
+                setSyncStatus('offline');
+                return;
+            }
+
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    return {
-                        balance: Number(parsed.balance) || 0,
-                        income: Number(parsed.income) || 0,
-                        expense: Number(parsed.expense) || 0,
-                        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-                        currentModalType: 'expense',
-                        selectedCategory: null
-                    };
+                const res = await fetch(`${base}/family_budget.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        balance: state.balance,
+                        income: state.income,
+                        expense: state.expense,
+                        transactions: state.transactions,
+                        updatedAt: state.updatedAt
+                    })
+                });
+                if (res.ok) setSyncStatus('online');
+                else setSyncStatus('offline');
+            } catch (e) {
+                setSyncStatus('offline');
+            }
+        }
+
+        // Получение обновлений от второго участника (жены/мужа)
+        async function pullFromCloud(isInitial = false) {
+            const base = await resolveDbUrl();
+            if (!base) {
+                setSyncStatus('offline');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${base}/family_budget.json?t=${Date.now()}`);
+                if (!res.ok) {
+                    setSyncStatus('offline');
+                    return;
                 }
-            } catch (e) {}
+                const data = await res.json();
+                setSyncStatus('online');
 
-            return {
-                balance: 0,
-                income: 0,
-                expense: 0,
-                transactions: [],
-                currentModalType: 'expense',
-                selectedCategory: null
-            };
+                if (!data) {
+                    if (isInitial) await pushToCloud();
+                    return;
+                }
+
+                const remoteUpdatedAt = Number(data.updatedAt) || 0;
+                // Если в облаке более свежие данные (например, жена только что внесла расход)
+                if (remoteUpdatedAt > state.updatedAt) {
+                    const prev = {
+                        balance: state.balance,
+                        income: state.income,
+                        expense: state.expense
+                    };
+                    const remoteTx = Array.isArray(data.transactions) ? data.transactions : [];
+                    const latestTx = remoteTx[0];
+
+                    state.balance = Number(data.balance) || 0;
+                    state.income = Number(data.income) || 0;
+                    state.expense = Number(data.expense) || 0;
+                    state.transactions = remoteTx;
+                    state.updatedAt = remoteUpdatedAt;
+
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        balance: state.balance,
+                        income: state.income,
+                        expense: state.expense,
+                        transactions: state.transactions,
+                        updatedAt: state.updatedAt
+                    }));
+
+                    if (!isInitial && latestTx) {
+                        playEffect(latestTx.type, latestTx.amount);
+                    }
+                    renderUI(isInitial ? null : prev);
+                }
+            } catch (e) {
+                setSyncStatus('offline');
+            }
         }
 
-        let state = loadInitialState();
+        // Проверяем обновления из облака каждые 3 секунды
+        setInterval(() => pullFromCloud(false), 3000);
 
-        // Сохранение состояния в память
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    balance: state.balance,
-                    income: state.income,
-                    expense: state.expense,
-                    transactions: state.transactions
-                }));
-            } catch (e) {}
-        }
-
-        // Форматирование чисел с пробелами
+        // Форматирование чисел
         function formatNumber(num) {
             return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
         }
 
-        // Анимация перекатывания цифр
         function animateCounter(element, start, end, duration = 600) {
             if (start === end) {
                 element.textContent = formatNumber(end);
@@ -461,16 +550,12 @@
                 const ease = 1 - Math.pow(1 - progress, 4);
                 const currentVal = start + (end - start) * ease;
                 element.textContent = formatNumber(currentVal);
-                if (progress < 1) {
-                    requestAnimationFrame(update);
-                } else {
-                    element.textContent = formatNumber(end);
-                }
+                if (progress < 1) requestAnimationFrame(update);
+                else element.textContent = formatNumber(end);
             }
             requestAnimationFrame(update);
         }
 
-        // Вспышка частиц при операции
         function spawnParticles(type) {
             const card = document.getElementById('balance-card');
             const rect = card.getBoundingClientRect();
@@ -506,7 +591,6 @@
             }
         }
 
-        // Показ всплывающего бейджа дельты (+5 000 ₽ / -350 ₽)
         function showDeltaBadge(type, amount) {
             const container = document.getElementById('delta-container');
             container.innerHTML = '';
@@ -519,7 +603,23 @@
             container.appendChild(badge);
         }
 
-        // Склонение слова "операция"
+        function playEffect(type, amount) {
+            const balCard = document.getElementById('balance-card');
+            const shimmer = document.getElementById('shimmer-layer');
+            balCard.classList.remove('animate-income-card', 'animate-expense-card');
+            shimmer.classList.remove('animate-shimmer');
+            void balCard.offsetWidth;
+
+            if (type === 'income') {
+                balCard.classList.add('animate-income-card');
+                shimmer.classList.add('animate-shimmer');
+            } else {
+                balCard.classList.add('animate-expense-card');
+            }
+            showDeltaBadge(type, amount);
+            spawnParticles(type);
+        }
+
         function getTxCountText(count) {
             const mod10 = count % 10;
             const mod100 = count % 100;
@@ -528,7 +628,6 @@
             return `${count} операций`;
         }
 
-        // Отрисовка интерфейса
         function renderUI(animateFrom = null) {
             const balEl = document.getElementById('balance-amount');
             const incEl = document.getElementById('income-amount');
@@ -544,22 +643,18 @@
                 expEl.textContent = formatNumber(state.expense);
             }
 
-            // Процент расходов от дохода
             const percent = state.income > 0 ? Math.min(Math.round((state.expense / state.income) * 100), 100) : (state.expense > 0 ? 100 : 0);
             document.getElementById('spend-percent').textContent = `${percent}%`;
             document.getElementById('spend-progress-bar').style.width = `${percent}%`;
-
-            // Счётчик операций
             document.getElementById('tx-count').textContent = getTxCountText(state.transactions.length);
 
-            // Список операций
             const listEl = document.getElementById('transactions-list');
             if (state.transactions.length === 0) {
                 listEl.innerHTML = `
                     <div class="bento-card rounded-2xl p-6 text-center">
                         <div class="text-2xl mb-1.5">🫧</div>
-                        <div class="text-sm font-medium text-zinc-300">Пока пусто</div>
-                        <div class="text-xs text-zinc-500 mt-0.5">Добавь пополнение или первый расход</div>
+                        <div class="text-sm font-medium text-zinc-300">Общий счёт пуст</div>
+                        <div class="text-xs text-zinc-500 mt-0.5">Любая операция сразу появится у обоих</div>
                     </div>
                 `;
                 return;
@@ -567,6 +662,7 @@
 
             listEl.innerHTML = state.transactions.map((tx, index) => {
                 const isInc = tx.type === 'income';
+                const authorBadge = tx.author ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-limeNeon/10 text-limeNeon">${tx.author}</span>` : '';
                 return `
                     <div class="bento-card rounded-2xl p-3.5 flex items-center justify-between ${index === 0 && animateFrom ? 'tx-enter' : ''}">
                         <div class="flex items-center gap-3 min-w-0">
@@ -575,7 +671,8 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="text-sm font-medium text-white truncate">${tx.title}</div>
-                                <div class="flex items-center gap-1.5 mt-0.5">
+                                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                    ${authorBadge}
                                     <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/5 text-zinc-400">${tx.tag}</span>
                                     <span class="text-[11px] text-zinc-500">${tx.time}</span>
                                 </div>
@@ -589,15 +686,13 @@
             }).join('');
         }
 
-        // Форматирование текущего времени для записи
         function getNowTimeLabel() {
             const now = new Date();
             const hh = String(now.getHours()).padStart(2, '0');
             const mm = String(now.getMinutes()).padStart(2, '0');
-            return `Сегодня, ${hh}:${mm}`;
+            return `${hh}:${mm}`;
         }
 
-        // Добавление операции (общая логика + анимации + сохранение)
         function addTransaction(type, amount, title, tag, emoji) {
             const numAmount = Number(amount);
             if (!numAmount || numAmount <= 0) return;
@@ -625,43 +720,27 @@
                 title: title.trim() || (type === 'income' ? 'Пополнение' : 'Расход'),
                 tag,
                 emoji,
+                author: currentUserName,
                 time: getNowTimeLabel()
             });
 
-            // Сохраняем в localStorage
-            saveState();
+            state.updatedAt = Date.now();
 
-            // Визуальные эффекты карточки
-            const balCard = document.getElementById('balance-card');
-            const shimmer = document.getElementById('shimmer-layer');
-            balCard.classList.remove('animate-income-card', 'animate-expense-card');
-            shimmer.classList.remove('animate-shimmer');
-            void balCard.offsetWidth; // перезапуск CSS-анимации
-
-            if (type === 'income') {
-                balCard.classList.add('animate-income-card');
-                shimmer.classList.add('animate-shimmer');
-            } else {
-                balCard.classList.add('animate-expense-card');
-            }
-
-            showDeltaBadge(type, numAmount);
-            spawnParticles(type);
+            playEffect(type, numAmount);
             renderUI(prev);
+            pushToCloud();
         }
 
-        // Быстрый тап
         function quickAdd(type, amount, title, tag, emoji) {
             addTransaction(type, amount, title, tag, emoji);
         }
 
-        // Работа с модальным окном
         function openModal(type) {
             triggerHaptic('light');
             state.currentModalType = type;
             const isIncome = type === 'income';
 
-            document.getElementById('modal-title').textContent = isIncome ? 'Пополнить баланс' : 'Новый расход';
+            document.getElementById('modal-title').textContent = isIncome ? 'Пополнить общий счёт' : 'Новый расход';
             const submitBtn = document.getElementById('submit-tx-btn');
             submitBtn.textContent = isIncome ? 'Пополнить' : 'Добавить расход';
             submitBtn.className = `spring-btn w-full py-3.5 rounded-2xl font-bold text-sm ${
@@ -723,12 +802,11 @@
             addTransaction(state.currentModalType, amountVal, finalTitle, cat.id, cat.emoji);
         }
 
-        // Закрытие модалки при клике на затемнённый фон
         document.getElementById('tx-modal').addEventListener('click', (e) => {
             if (e.target.id === 'tx-modal') closeModal();
         });
 
-        // Рабочий сброс всех данных в ноль (двойное нажатие для защиты от случайного клика)
+        // Сброс для обоих в облаке
         let resetConfirmTimeout = null;
         const resetBtn = document.getElementById('reset-btn');
 
@@ -762,15 +840,16 @@
             state.income = 0;
             state.expense = 0;
             state.transactions = [];
+            state.updatedAt = Date.now();
 
-            localStorage.removeItem(STORAGE_KEY);
-            saveState();
             triggerHaptic('success');
             renderUI(prev);
+            pushToCloud();
         });
 
         // Первый запуск
         renderUI();
+        pullFromCloud(true);
     </script>
 </body>
 </html>
