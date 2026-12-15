@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Грамм — Контроль бюджета</title>
-    <!-- Подключаем Tailwind CSS -->
+    <title>Spendly — Контроль бюджета</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Подключаем Telegram WebApp API для нативной интеграции (хаптики, тема) -->
+    <!-- Telegram WebApp API -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- Подключаем современные шрифты: Inter и JetBrains Mono для цифр -->
+    <!-- Шрифты -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
@@ -25,11 +25,9 @@
                     colors: {
                         oled: '#09090B',
                         surface: '#121215',
-                        surfaceHover: '#1A1A1F',
-                        borderSubtle: 'rgba(255, 255, 255, 0.08)',
-                        acidGreen: '#C6FF00', // Трендовый кислотно-лаймовый для доходов
-                        neonCoral: '#FF3B6B', // Неоново-коралловый для расходов
-                        cyberViolet: '#8B5CF6',
+                        surfaceLight: '#18181C',
+                        limeNeon: '#C6FF00',
+                        coralNeon: '#FF3B6B',
                     }
                 }
             }
@@ -37,134 +35,97 @@
     </script>
 
     <style>
-        /* Базовые настройки для OLED дисплеев и плавности */
         * {
             -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
+            user-select: none;
         }
 
         body {
             background-color: #09090B;
-            color: #F4F4F5;
+            color: #FAFAFA;
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
-            user-select: none;
+            overscroll-behavior-y: none;
         }
 
-        /* Скрытие скроллбара для горизонтальных тегов */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Тактильная пружинная анимация нажатия (Spring tap) */
-        .spring-btn {
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .spring-btn:active {
-            transform: scale(0.94);
-        }
-
-        /* Стеклянный блик (Shimmer) по главной карточке баланса */
-        .balance-card {
+        /* Карточки в стиле Bento */
+        .bento-card {
+            background: linear-gradient(145deg, #141418 0%, #0E0E11 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
             position: relative;
             overflow: hidden;
-            background: linear-gradient(145deg, #151519 0%, #0E0E11 100%);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
-        .balance-card::before {
-            content: '';
+        /* Анимации импульса при пополнении и расходе */
+        @keyframes incomePulse {
+            0% {
+                border-color: rgba(198, 255, 0, 0.8);
+                box-shadow: 0 0 35px rgba(198, 255, 0, 0.25);
+                transform: scale(1.015);
+            }
+            100% {
+                border-color: rgba(255, 255, 255, 0.06);
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+                transform: scale(1);
+            }
+        }
+
+        @keyframes expensePulse {
+            0% {
+                border-color: rgba(255, 59, 107, 0.8);
+                box-shadow: 0 0 35px rgba(255, 59, 107, 0.25);
+                transform: translateX(-3px);
+            }
+            25% { transform: translateX(3px); }
+            50% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+            100% {
+                border-color: rgba(255, 255, 255, 0.06);
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+                transform: translateX(0);
+            }
+        }
+
+        .animate-income-card {
+            animation: incomePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .animate-expense-card {
+            animation: expensePulse 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Стеклянный блик по карточке */
+        .shimmer-overlay {
             position: absolute;
             top: 0;
-            left: -150%;
-            width: 100%;
+            left: -100%;
+            width: 60%;
             height: 100%;
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, 0.04),
-                transparent
-            );
-            transform: skewX(-25deg);
+            background: linear-gradient(90deg, transparent, rgba(198, 255, 0, 0.14), transparent);
+            transform: skewX(-20deg);
             pointer-events: none;
         }
 
-        /* Анимация светового импульса при пополнении */
-        @keyframes incomePulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(198, 255, 0, 0.45);
-                border-color: rgba(198, 255, 0, 0.8);
-                transform: translateY(0) scale(1);
-            }
-            35% {
-                box-shadow: 0 0 32px 4px rgba(198, 255, 0, 0.2);
-                border-color: rgba(198, 255, 0, 0.6);
-                transform: translateY(-2px) scale(1.01);
-            }
-            100% {
-                box-shadow: 0 0 0 0 rgba(198, 255, 0, 0);
-                border-color: rgba(255, 255, 255, 0.08);
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        /* Анимация неоново-кораллового импульса при расходе */
-        @keyframes expensePulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(255, 59, 107, 0.45);
-                border-color: rgba(255, 59, 107, 0.8);
-                transform: translateX(0);
-            }
-            20% { transform: translateX(-3px); }
-            40% { transform: translateX(3px); }
-            60% {
-                box-shadow: 0 0 28px 2px rgba(255, 59, 107, 0.18);
-                border-color: rgba(255, 59, 107, 0.5);
-                transform: translateX(0);
-            }
-            100% {
-                box-shadow: 0 0 0 0 rgba(255, 59, 107, 0);
-                border-color: rgba(255, 255, 255, 0.08);
-            }
-        }
-
-        @keyframes sweepShine {
-            0% { left: -150%; }
+        @keyframes shimmerSweep {
+            0% { left: -100%; }
             100% { left: 200%; }
         }
 
-        .anim-income {
-            animation: incomePulse 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .anim-income::before {
-            background: linear-gradient(90deg, transparent, rgba(198, 255, 0, 0.15), transparent);
-            animation: sweepShine 0.7s ease-out forwards;
+        .animate-shimmer {
+            animation: shimmerSweep 0.7s ease-out forwards;
         }
 
-        .anim-expense {
-            animation: expensePulse 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .anim-expense::before {
-            background: linear-gradient(90deg, transparent, rgba(255, 59, 107, 0.15), transparent);
-            animation: sweepShine 0.65s ease-out forwards;
-        }
-
-        /* Всплывающий индикатор изменения суммы (+500 ₽ / -350 ₽) */
-        @keyframes floatDelta {
+        /* Всплывающий бейдж дельты (+500 / -350) */
+        @keyframes deltaFloat {
             0% {
                 opacity: 0;
                 transform: translateY(8px) scale(0.9);
-                filter: blur(4px);
             }
             20% {
                 opacity: 1;
                 transform: translateY(0) scale(1);
-                filter: blur(0px);
             }
             80% {
                 opacity: 1;
@@ -177,250 +138,220 @@
         }
 
         .delta-badge {
-            animation: floatDelta 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: deltaFloat 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* Плавное появление новой транзакции в списке */
-        @keyframes slideInItem {
-            0% {
+        /* Микрочастицы */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 9999px;
+            z-index: 60;
+        }
+
+        /* Пружинное нажатие кнопок */
+        .spring-btn {
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+        }
+        .spring-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* Плавное появление элементов списка */
+        @keyframes itemSlideIn {
+            from {
                 opacity: 0;
-                transform: translateY(-16px) scale(0.96);
-                filter: blur(4px);
+                transform: translateY(-12px) scale(0.98);
             }
-            100% {
+            to {
                 opacity: 1;
                 transform: translateY(0) scale(1);
-                filter: blur(0);
             }
         }
-
         .tx-enter {
-            animation: slideInItem 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: itemSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* Анимация Bottom Sheet модального окна */
-        .sheet-backdrop {
+        /* Модальное окно (Bottom Sheet) */
+        .modal-backdrop {
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.25s ease;
         }
-        .sheet-backdrop.active {
+        .modal-backdrop.open {
             opacity: 1;
             pointer-events: auto;
         }
-
-        .sheet-panel {
+        .modal-sheet {
             transform: translateY(100%);
-            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .sheet-backdrop.active .sheet-panel {
+        .modal-backdrop.open .modal-sheet {
             transform: translateY(0);
         }
 
-        /* Минималистичные частицы */
-        .micro-particle {
-            position: fixed;
-            pointer-events: none;
-            z-index: 60;
-            border-radius: 9999px;
-            will-change: transform, opacity;
+        /* Скрытие скроллбара */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-
-        /* Кастомный инпут суммы без стрелок */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-start pb-28">
+<body class="min-h-screen pb-28 px-4 pt-4 max-w-md mx-auto">
 
-    <!-- Контейнер приложения (адаптивный под мобильный экран Telegram) -->
-    <main class="w-full max-w-md px-4 pt-4 flex flex-col gap-3.5">
+    <!-- Верхняя панель -->
+    <header class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-limeNeon shadow-[0_0_10px_#C6FF00]"></span>
+            <span class="font-bold text-lg tracking-tight lowercase">spendly</span>
+            <span id="current-month-badge" class="text-xs text-zinc-400 bg-zinc-900 border border-white/5 px-2.5 py-0.5 rounded-full lowercase"></span>
+        </div>
 
-        <!-- Верхний минималистичный бар -->
-        <header class="flex items-center justify-between px-1">
-            <div class="flex items-center gap-2">
-                <div class="w-2.5 h-2.5 rounded-full bg-acidGreen shadow-[0_0_10px_#C6FF00] animate-pulse"></div>
-                <span class="font-bold tracking-tight text-base text-zinc-100">грамм</span>
-                <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/5 text-zinc-400 border border-white/5">декабрь</span>
+        <button id="reset-btn" class="spring-btn text-xs text-zinc-400 hover:text-white bg-zinc-900/90 border border-white/10 px-3 py-1.5 rounded-full transition-colors">
+            сброс
+        </button>
+    </header>
+
+    <!-- Главная карточка баланса -->
+    <section id="balance-card" class="bento-card rounded-3xl p-5 mb-3.5">
+        <div id="shimmer-layer" class="shimmer-overlay"></div>
+        
+        <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">ОБЩИЙ БАЛАНС</span>
+            <div id="delta-container" class="h-5 flex items-center"></div>
+        </div>
+
+        <div class="flex items-baseline gap-2 mb-5">
+            <span id="balance-amount" class="font-mono font-extrabold text-4xl tracking-tight text-white">0</span>
+            <span class="font-mono font-bold text-2xl text-zinc-500">₽</span>
+        </div>
+
+        <!-- Прогресс-бар расходов от дохода -->
+        <div>
+            <div class="flex justify-between items-center text-xs mb-2">
+                <span class="text-zinc-400">потрачено от дохода</span>
+                <span id="spend-percent" class="font-mono font-semibold text-zinc-300">0%</span>
             </div>
-            <button onclick="resetDemoData()" class="spring-btn text-xs text-zinc-500 hover:text-zinc-300 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.05]">
-                сброс
+            <div class="w-full h-1.5 bg-zinc-800/90 rounded-full overflow-hidden">
+                <div id="spend-progress-bar" class="h-full bg-gradient-to-r from-limeNeon via-amber-400 to-coralNeon rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bento сетка: Доходы и Расходы -->
+    <section class="grid grid-cols-2 gap-3 mb-5">
+        <!-- Доходы -->
+        <div id="income-card" class="bento-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs text-zinc-400">Доходы</span>
+                <span class="w-6 h-6 rounded-full bg-limeNeon/10 text-limeNeon flex items-center justify-center text-xs">↗</span>
+            </div>
+            <div class="font-mono font-bold text-lg text-limeNeon truncate">
+                +<span id="income-amount">0</span> ₽
+            </div>
+        </div>
+
+        <!-- Расходы -->
+        <div id="expense-card" class="bento-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs text-zinc-400">Расходы</span>
+                <span class="w-6 h-6 rounded-full bg-coralNeon/10 text-coralNeon flex items-center justify-center text-xs">↘</span>
+            </div>
+            <div class="font-mono font-bold text-lg text-coralNeon truncate">
+                -<span id="expense-amount">0</span> ₽
+            </div>
+        </div>
+    </section>
+
+    <!-- Быстрый тап -->
+    <section class="mb-6">
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+            <span class="text-xs font-medium text-zinc-400">быстрый тап</span>
+            <span class="text-[11px] font-mono text-zinc-500">1 клик</span>
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="quickAdd('expense', 350, 'Кофе', 'FOOD', '☕')" class="spring-btn shrink-0 flex items-center gap-2 bg-surface border border-white/10 rounded-full px-3.5 py-2 text-xs font-mono">
+                <span>☕</span>
+                <span class="text-zinc-200">-350 ₽</span>
             </button>
-        </header>
+            <button onclick="quickAdd('expense', 690, 'Такси', 'TAXI', '🚕')" class="spring-btn shrink-0 flex items-center gap-2 bg-surface border border-white/10 rounded-full px-3.5 py-2 text-xs font-mono">
+                <span>🚕</span>
+                <span class="text-zinc-200">-690 ₽</span>
+            </button>
+            <button onclick="quickAdd('expense', 1200, 'Обед', 'FOOD', '🍜')" class="spring-btn shrink-0 flex items-center gap-2 bg-surface border border-white/10 rounded-full px-3.5 py-2 text-xs font-mono">
+                <span>🍜</span>
+                <span class="text-zinc-200">-1 200 ₽</span>
+            </button>
+            <button onclick="quickAdd('income', 5000, 'Пополнение', 'TRANSFER', '⚡')" class="spring-btn shrink-0 flex items-center gap-1.5 bg-limeNeon/10 border border-limeNeon/30 text-limeNeon rounded-full px-3.5 py-2 text-xs font-mono">
+                <span>⚡</span>
+                <span>+5 000</span>
+            </button>
+        </div>
+    </section>
 
-        <!-- BENTO СЕТКА: Главный блок баланса -->
-        <section id="balanceCard" class="balance-card rounded-[28px] p-5 flex flex-col justify-between min-h-[168px]">
-            <!-- Декоративное фоновое свечение -->
-            <div id="ambientGlow" class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-acidGreen/10 blur-3xl transition-colors duration-500 pointer-events-none"></div>
+    <!-- История операций -->
+    <section>
+        <div class="flex items-center justify-between mb-3 px-0.5">
+            <h2 class="text-base font-semibold text-white">Движ по карте</h2>
+            <span id="tx-count" class="text-xs font-mono text-zinc-500">0 операций</span>
+        </div>
 
-            <div class="flex items-center justify-between relative z-10">
-                <span class="text-xs font-medium uppercase tracking-widest text-zinc-400">Общий баланс</span>
-                <!-- Контейнер для всплывающего бейджа (+ / -) -->
-                <div id="deltaContainer" class="h-6 flex items-center"></div>
-            </div>
+        <div id="transactions-list" class="space-y-2.5">
+            <!-- Список рендерится через JS -->
+        </div>
+    </section>
 
-            <div class="my-2 relative z-10 flex items-baseline gap-1.5">
-                <span id="balanceAmount" class="font-mono text-4xl sm:text-[42px] font-extrabold tracking-tight text-white">48 250</span>
-                <span class="font-mono text-2xl font-bold text-zinc-500">₽</span>
-            </div>
-
-            <!-- Прогресс-бар лимита/расходов в стиле минималистичного трекера -->
-            <div class="relative z-10 pt-2">
-                <div class="flex justify-between text-[11px] font-mono text-zinc-400 mb-1.5">
-                    <span>потрачено от дохода</span>
-                    <span id="ratioLabel" class="text-zinc-300">34%</span>
-                </div>
-                <div class="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
-                    <div id="ratioBar" class="h-full bg-gradient-to-r from-acidGreen via-zinc-200 to-neonCoral rounded-full transition-all duration-700 ease-out" style="width: 34%"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- BENTO СЕТКА: Две мини-карточки Доходы и Расходы -->
-        <section class="grid grid-cols-2 gap-3">
-            <!-- Карточка Доходов -->
-            <div id="incomeBox" class="bg-surface border border-borderSubtle rounded-[24px] p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-300">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-zinc-400">Доходы</span>
-                    <span class="w-6 h-6 rounded-full bg-acidGreen/10 text-acidGreen flex items-center justify-center text-xs font-mono">↗</span>
-                </div>
-                <div class="font-mono text-lg sm:text-xl font-bold text-acidGreen tracking-tight">
-                    +<span id="totalIncome">73 000</span> ₽
-                </div>
-            </div>
-
-            <!-- Карточка Расходов -->
-            <div id="expenseBox" class="bg-surface border border-borderSubtle rounded-[24px] p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-300">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-zinc-400">Расходы</span>
-                    <span class="w-6 h-6 rounded-full bg-neonCoral/10 text-neonCoral flex items-center justify-center text-xs font-mono">↘</span>
-                </div>
-                <div class="font-mono text-lg sm:text-xl font-bold text-neonCoral tracking-tight">
-                    -<span id="totalExpense">24 750</span> ₽
-                </div>
-            </div>
-        </section>
-
-        <!-- Быстрые пресеты (One-tap действия в духе Gen Z) -->
-        <section class="flex flex-col gap-2 mt-1">
-            <div class="flex items-center justify-between px-1">
-                <span class="text-xs font-medium text-zinc-500">быстрый тап</span>
-                <span class="text-[11px] text-zinc-600 font-mono">1 клик</span>
-            </div>
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                <button onclick="quickAdd('expense', 350, 'Матча / Кофе', 'MATCHA', '🍵')" class="spring-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-medium text-zinc-200">
-                    <span>🍵</span>
-                    <span>-350 ₽</span>
-                </button>
-                <button onclick="quickAdd('expense', 690, 'Такси', 'TAXI', '🚕')" class="spring-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-medium text-zinc-200">
-                    <span>🚕</span>
-                    <span>-690 ₽</span>
-                </button>
-                <button onclick="quickAdd('expense', 1200, 'Доставка еды', 'FOOD', '🍜')" class="spring-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-medium text-zinc-200">
-                    <span>🍜</span>
-                    <span>-1 200 ₽</span>
-                </button>
-                <button onclick="quickAdd('income', 5000, 'Кэшбэк / Перевод', 'DROP', '⚡')" class="spring-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-acidGreen/10 hover:bg-acidGreen/15 border border-acidGreen/20 text-xs font-medium text-acidGreen">
-                    <span>⚡</span>
-                    <span>+5 000 ₽</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- Список последних операций -->
-        <section class="flex flex-col gap-2.5 mt-1">
-            <div class="flex items-center justify-between px-1">
-                <h2 class="text-sm font-semibold text-zinc-200 tracking-tight">Движ по карте</h2>
-                <span id="txCount" class="text-xs font-mono text-zinc-500">4 операции</span>
-            </div>
-
-            <div id="transactionList" class="flex flex-col gap-2">
-                <!-- Карточки транзакций рендерятся через JS -->
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Нижняя плавающая панель действий (Thumb-zone navigation) -->
-    <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-[#09090B] via-[#09090B]/95 to-transparent z-30 flex justify-center">
-        <div class="w-full max-w-md grid grid-cols-2 gap-3">
-            <!-- Кнопка Пополнить -->
-            <button onclick="openSheet('income')" class="spring-btn h-14 rounded-[22px] bg-acidGreen text-oled font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(198,255,0,0.25)]">
-                <svg class="w-5 h-5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
+    <!-- Нижняя панель кнопок -->
+    <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-oled via-oled/95 to-transparent max-w-md mx-auto z-30">
+        <div class="grid grid-cols-2 gap-3">
+            <button onclick="openModal('income')" class="spring-btn flex items-center justify-center gap-2 bg-limeNeon text-oled font-bold text-sm py-3.5 rounded-2xl shadow-[0_0_25px_rgba(198,255,0,0.25)]">
+                <span class="text-lg leading-none">+</span>
                 <span>Пополнить</span>
             </button>
-
-            <!-- Кнопка Расход -->
-            <button onclick="openSheet('expense')" class="spring-btn h-14 rounded-[22px] bg-surface hover:bg-surfaceHover text-white border border-white/10 font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
-                <svg class="w-5 h-5 stroke-[2.5] text-neonCoral" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15" />
-                </svg>
+            <button onclick="openModal('expense')" class="spring-btn flex items-center justify-center gap-2 bg-surfaceLight border border-white/10 text-white font-semibold text-sm py-3.5 rounded-2xl">
+                <span class="text-coralNeon text-lg leading-none">−</span>
                 <span>Расход</span>
             </button>
         </div>
     </div>
 
-    <!-- BOTTOM SHEET (Модальное окно ввода суммы и категории) -->
-    <div id="sheetBackdrop" onclick="closeSheetOnBackdrop(event)" class="sheet-backdrop fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-end justify-center">
-        <div class="sheet-panel w-full max-w-md bg-[#121216] border-t border-white/10 rounded-t-[32px] p-5 pb-8 flex flex-col gap-5">
+    <!-- Модальное окно добавления операции -->
+    <div id="tx-modal" class="modal-backdrop fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center">
+        <div class="modal-sheet w-full max-w-md bg-[#121215] border-t border-white/10 rounded-t-3xl p-5 pb-8">
+            <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4"></div>
             
-            <!-- Ползунок закрытия -->
-            <div class="w-10 h-1 bg-zinc-700 rounded-full mx-auto -mt-1"></div>
-
-            <!-- Заголовок модалки -->
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span id="sheetIndicator" class="w-2.5 h-2.5 rounded-full bg-acidGreen"></span>
-                    <h3 id="sheetTitle" class="text-base font-bold text-white">Новое пополнение</h3>
-                </div>
-                <button onclick="closeSheet()" class="spring-btn w-8 h-8 rounded-full bg-white/5 text-zinc-400 flex items-center justify-center text-sm">✕</button>
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modal-title" class="text-lg font-bold text-white">Новый расход</h3>
+                <button onclick="closeModal()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Закрыть</button>
             </div>
 
-            <!-- Поле ввода суммы -->
-            <div class="bg-[#09090B] border border-white/10 focus-within:border-white/30 rounded-2xl p-4 flex items-center justify-between transition-colors">
-                <input 
-                    id="amountInput" 
-                    type="number" 
-                    inputmode="decimal" 
-                    placeholder="0" 
-                    class="w-full bg-transparent font-mono text-3xl font-extrabold text-white focus:outline-none placeholder-zinc-700"
-                >
-                <span class="font-mono text-xl font-bold text-zinc-500 ml-2">₽</span>
+            <!-- Ввод суммы -->
+            <div class="mb-4">
+                <label class="block text-xs text-zinc-400 mb-1.5">Сумма (₽)</label>
+                <input id="amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-oled border border-white/10 focus:border-limeNeon rounded-2xl px-4 py-3.5 font-mono font-bold text-2xl text-white outline-none transition-colors">
             </div>
 
-            <!-- Выбор тегов-категорий -->
-            <div class="flex flex-col gap-2">
-                <span class="text-xs text-zinc-400 font-medium">Выбери вайб / категорию</span>
-                <div id="categoryGrid" class="grid grid-cols-3 gap-2">
-                    <!-- Категории подставляются динамически -->
+            <!-- Выбор категории -->
+            <div class="mb-4">
+                <label class="block text-xs text-zinc-400 mb-2">Категория</label>
+                <div id="categories-grid" class="grid grid-cols-3 gap-2">
+                    <!-- Категории подставляются через JS -->
                 </div>
             </div>
 
-            <!-- Опциональный комментарий -->
-            <input 
-                id="noteInput" 
-                type="text" 
-                maxlength="28"
-                placeholder="Заметка (необязательно)..." 
-                class="w-full bg-[#09090B] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-white/25"
-            >
+            <!-- Комментарий -->
+            <div class="mb-5">
+                <label class="block text-xs text-zinc-400 mb-1.5">Комментарий (необязательно)</label>
+                <input id="title-input" type="text" placeholder="Например: Кофе с собой" class="w-full bg-oled border border-white/10 focus:border-white/30 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+            </div>
 
-            <!-- Кнопка подтверждения -->
-            <button id="submitTxBtn" onclick="submitTransaction()" class="spring-btn w-full h-14 rounded-2xl font-bold text-base transition-all">
-                Добавить
+            <button id="submit-tx-btn" onclick="submitTransaction()" class="spring-btn w-full py-3.5 rounded-2xl font-bold text-sm bg-coralNeon text-white">
+                Добавить расход
             </button>
         </div>
-    </div>
-
-    <!-- Уведомление об ошибке валидации (вместо alert) -->
-    <div id="toastMessage" class="fixed top-4 left-1/2 -translate-x-1/2 -translate-y-20 opacity-0 transition-all duration-300 z-[70] px-4 py-2.5 rounded-full bg-zinc-900 border border-white/15 text-xs font-medium text-zinc-200 shadow-2xl flex items-center gap-2">
-        <span class="text-neonCoral">●</span>
-        <span id="toastText">Введи сумму больше нуля</span>
     </div>
 
     <script>
@@ -429,12 +360,11 @@
         if (tg) {
             tg.ready();
             tg.expand();
-            // Устанавливаем цвет шапки Telegram под наш OLED фон
             if (tg.setHeaderColor) tg.setHeaderColor('#09090B');
             if (tg.setBackgroundColor) tg.setBackgroundColor('#09090B');
         }
 
-        // Функция тактильного отклика (Haptic Feedback в Telegram)
+        // Тактильный отклик
         function triggerHaptic(type = 'light') {
             try {
                 if (tg?.HapticFeedback) {
@@ -442,71 +372,95 @@
                     else if (type === 'warning') tg.HapticFeedback.notificationOccurred('warning');
                     else tg.HapticFeedback.impactOccurred(type);
                 }
-            } catch (e) {
-                // Игнорируем в обычном браузере
-            }
+            } catch (e) {}
         }
 
-        // Категории в стиле современных Gen Z тегов
+        // Установка текущего месяца в шапке
+        const months = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+        document.getElementById('current-month-badge').textContent = months[new Date().getMonth()];
+
+        // Категории
         const CATEGORIES = {
             income: [
                 { id: 'SALARY', label: 'Зарплата', emoji: '💸' },
                 { id: 'FREELANCE', label: 'Фриланс', emoji: '💻' },
                 { id: 'TRANSFER', label: 'Перевод', emoji: '⚡' },
                 { id: 'CASHBACK', label: 'Кэшбэк', emoji: '💎' },
-                { id: 'GIFT', label: 'Подгон', emoji: '🎁' },
-                { id: 'CRYPTO', label: 'Инвест', emoji: '📈' }
+                { id: 'GIFT', label: 'Подарок', emoji: '🎁' },
+                { id: 'INVEST', label: 'Инвест', emoji: '📈' }
             ],
             expense: [
-                { id: 'FOOD', label: 'Еда / Кофе', emoji: 'Matcha' === 'Matcha' ? '🍵' : '🍔' },
+                { id: 'FOOD', label: 'Еда / кофе', emoji: '☕' },
                 { id: 'TAXI', label: 'Такси', emoji: '🚕' },
-                { id: 'CHILL', label: 'Чилл / Туса', emoji: '🪩' },
-                { id: 'SHOP', label: 'Шмотки', emoji: '👟' },
+                { id: 'CHILL', label: 'Чилл / туса', emoji: '🪩' },
+                { id: 'SHOP', label: 'Шмотки', emoji: '🛍️' },
                 { id: 'SUBS', label: 'Подписки', emoji: '🎧' },
                 { id: 'OTHER', label: 'Разное', emoji: '👾' }
             ]
         };
 
-        // Начальные демо-данные
-        const DEFAULT_TRANSACTIONS = [
-            { id: 1, type: 'expense', amount: 420, title: 'Айс латте на кокосовом', tag: 'FOOD', emoji: '🍵', time: 'Сегодня, 11:20' },
-            { id: 2, type: 'income', amount: 15000, title: 'Аванс за дизайн', tag: 'FREELANCE', emoji: '💻', time: 'Вчера, 19:05' },
-            { id: 3, type: 'expense', amount: 1890, title: 'Яндекс Go + доставка', tag: 'TAXI', emoji: '🚕', time: '13 дек' },
-            { id: 4, type: 'expense', amount: 349, title: 'Музыка и облако', tag: 'SUBS', emoji: '🎧', time: '10 дек' }
-        ];
+        // Ключ хранения в памяти устройства
+        const STORAGE_KEY = 'spendly_budget_data_v1';
 
-        // Состояние приложения
-        let state = {
-            balance: 48250,
-            income: 73000,
-            expense: 24750,
-            transactions: [...DEFAULT_TRANSACTIONS],
-            currentModalType: 'expense',
-            selectedCategory: null
-        };
+        // Загрузка сохранённых данных или старт с нулей
+        function loadInitialState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        balance: Number(parsed.balance) || 0,
+                        income: Number(parsed.income) || 0,
+                        expense: Number(parsed.expense) || 0,
+                        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+                        currentModalType: 'expense',
+                        selectedCategory: null
+                    };
+                }
+            } catch (e) {}
 
-        // Форматирование чисел с пробелами (например: 48 250)
-        function formatNumber(num) {
-            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            return {
+                balance: 0,
+                income: 0,
+                expense: 0,
+                transactions: [],
+                currentModalType: 'expense',
+                selectedCategory: null
+            };
         }
 
-        // Анимация "перекатывания" цифр (Rolling Numbers Counter)
-        function animateCounter(element, start, end, duration = 650) {
+        let state = loadInitialState();
+
+        // Сохранение состояния в память
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    balance: state.balance,
+                    income: state.income,
+                    expense: state.expense,
+                    transactions: state.transactions
+                }));
+            } catch (e) {}
+        }
+
+        // Форматирование чисел с пробелами
+        function formatNumber(num) {
+            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+
+        // Анимация перекатывания цифр
+        function animateCounter(element, start, end, duration = 600) {
             if (start === end) {
                 element.textContent = formatNumber(end);
                 return;
             }
             const startTime = performance.now();
-            
             function update(currentTime) {
                 const elapsed = currentTime - startTime;
                 const progress = Math.min(elapsed / duration, 1);
-                // Easing: easeOutExpo для резкого старта и плавного доката цифр
-                const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-                const currentVal = Math.round(start + (end - start) * ease);
-                
+                const ease = 1 - Math.pow(1 - progress, 4);
+                const currentVal = start + (end - start) * ease;
                 element.textContent = formatNumber(currentVal);
-                
                 if (progress < 1) {
                     requestAnimationFrame(update);
                 } else {
@@ -516,335 +470,307 @@
             requestAnimationFrame(update);
         }
 
-        // Генератор минималистичных неоновых частиц (в трендах микроанимаций)
-        function spawnMinimalParticles(type) {
-            const card = document.getElementById('balanceCard');
+        // Вспышка частиц при операции
+        function spawnParticles(type) {
+            const card = document.getElementById('balance-card');
             const rect = card.getBoundingClientRect();
             const color = type === 'income' ? '#C6FF00' : '#FF3B6B';
-            const particleCount = 14;
 
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'micro-particle';
-                
-                // Разные размеры: от точки 3px до тонкой линии/круга 6px
-                const size = Math.random() * 4 + 3;
-                particle.style.width = `${size}px`;
-                particle.style.height = `${size}px`;
-                particle.style.backgroundColor = color;
-                particle.style.boxShadow = `0 0 8px ${color}`;
+            for (let i = 0; i < 14; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 5 + 3;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.backgroundColor = color;
+                p.style.boxShadow = `0 0 8px ${color}`;
 
-                // Стартовая позиция внутри карточки баланса
                 const startX = rect.left + rect.width * (0.2 + Math.random() * 0.6);
-                const startY = rect.top + rect.height * (0.3 + Math.random() * 0.4);
-                particle.style.left = `${startX}px`;
-                particle.style.top = `${startY}px`;
+                const startY = rect.top + rect.height * 0.5;
+                p.style.left = `${startX}px`;
+                p.style.top = `${startY}px`;
+                document.body.appendChild(p);
 
-                document.body.appendChild(particle);
-
-                // Направление разлета: вверх при доходе, мягко вниз/в стороны при расходе
-                const angle = type === 'income' 
-                    ? (-Math.PI / 2) + (Math.random() - 0.5) * 1.4 
-                    : (Math.PI / 2) + (Math.random() - 0.5) * 1.8;
+                const angle = (Math.random() - 0.5) * Math.PI;
                 const velocity = 45 + Math.random() * 65;
-                const destX = Math.cos(angle) * velocity;
-                const destY = Math.sin(angle) * velocity;
+                const dx = Math.sin(angle) * velocity;
+                const dy = type === 'income' ? -Math.abs(Math.cos(angle) * velocity) : Math.abs(Math.cos(angle) * velocity);
 
-                particle.animate([
+                p.animate([
                     { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-                    { transform: `translate(${destX}px, ${destY}px) scale(0)`, opacity: 0 }
+                    { transform: `translate(${dx}px, ${dy}px) scale(0)`, opacity: 0 }
                 ], {
-                    duration: 550 + Math.random() * 250,
-                    easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
-                }).onfinish = () => particle.remove();
+                    duration: 600 + Math.random() * 250,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                }).onfinish = () => p.remove();
             }
         }
 
-        // Всплывающий индикатор изменения баланса (+5 000 ₽ / -350 ₽)
-        function showFloatingDelta(type, amount) {
-            const container = document.getElementById('deltaContainer');
+        // Показ всплывающего бейджа дельты (+5 000 ₽ / -350 ₽)
+        function showDeltaBadge(type, amount) {
+            const container = document.getElementById('delta-container');
             container.innerHTML = '';
-
             const badge = document.createElement('span');
             const isIncome = type === 'income';
-            badge.className = `delta-badge font-mono text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                isIncome 
-                    ? 'bg-acidGreen/15 text-acidGreen border border-acidGreen/30' 
-                    : 'bg-neonCoral/15 text-neonCoral border border-neonCoral/30'
+            badge.className = `delta-badge font-mono text-xs font-bold px-2 py-0.5 rounded-full ${
+                isIncome ? 'bg-limeNeon/15 text-limeNeon' : 'bg-coralNeon/15 text-coralNeon'
             }`;
             badge.textContent = `${isIncome ? '+' : '-'}${formatNumber(amount)} ₽`;
             container.appendChild(badge);
         }
 
-        // Запуск всех визуальных эффектов при изменении бюджета
-        function triggerBudgetAnimation(type, amount, oldState) {
-            const card = document.getElementById('balanceCard');
-            const glow = document.getElementById('ambientGlow');
-            const balanceEl = document.getElementById('balanceAmount');
-            const incomeEl = document.getElementById('totalIncome');
-            const expenseEl = document.getElementById('totalExpense');
-            const incomeBox = document.getElementById('incomeBox');
-            const expenseBox = document.getElementById('expenseBox');
-
-            // Сбрасываем предыдущие классы анимации для повторного запуска
-            card.classList.remove('anim-income', 'anim-expense');
-            void card.offsetWidth; // Force reflow
-
-            if (type === 'income') {
-                card.classList.add('anim-income');
-                glow.className = 'absolute -top-12 -right-12 w-40 h-40 rounded-full bg-acidGreen/25 blur-3xl transition-colors duration-500 pointer-events-none';
-                incomeBox.style.borderColor = 'rgba(198, 255, 0, 0.45)';
-                setTimeout(() => incomeBox.style.borderColor = 'rgba(255, 255, 255, 0.08)', 700);
-                triggerHaptic('success');
-            } else {
-                card.classList.add('anim-expense');
-                glow.className = 'absolute -top-12 -right-12 w-40 h-40 rounded-full bg-neonCoral/25 blur-3xl transition-colors duration-500 pointer-events-none';
-                expenseBox.style.borderColor = 'rgba(255, 59, 107, 0.45)';
-                setTimeout(() => expenseBox.style.borderColor = 'rgba(255, 255, 255, 0.08)', 700);
-                triggerHaptic('medium');
-            }
-
-            // Возвращаем фоновое свечение в спокойный режим
-            setTimeout(() => {
-                glow.className = 'absolute -top-12 -right-12 w-36 h-36 rounded-full bg-acidGreen/10 blur-3xl transition-colors duration-700 pointer-events-none';
-            }, 900);
-
-            // Плавный счетчик цифр
-            animateCounter(balanceEl, oldState.balance, state.balance, 650);
-            if (type === 'income') {
-                animateCounter(incomeEl, oldState.income, state.income, 600);
-            } else {
-                animateCounter(expenseEl, oldState.expense, state.expense, 600);
-            }
-
-            // Обновляем прогресс-бар
-            updateRatioBar();
-
-            // Микрочастицы и всплывающий бейдж
-            spawnMinimalParticles(type);
-            showFloatingDelta(type, amount);
+        // Склонение слова "операция"
+        function getTxCountText(count) {
+            const mod10 = count % 10;
+            const mod100 = count % 100;
+            if (mod10 === 1 && mod100 !== 11) return `${count} операция`;
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${count} операции`;
+            return `${count} операций`;
         }
 
-        // Обновление полосы соотношения расходов к доходам
-        function updateRatioBar() {
-            const ratio = state.income > 0 ? Math.min(Math.round((state.expense / state.income) * 100), 100) : 0;
-            document.getElementById('ratioLabel').textContent = `${ratio}%`;
-            document.getElementById('ratioBar').style.width = `${ratio}%`;
-        }
+        // Отрисовка интерфейса
+        function renderUI(animateFrom = null) {
+            const balEl = document.getElementById('balance-amount');
+            const incEl = document.getElementById('income-amount');
+            const expEl = document.getElementById('expense-amount');
 
-        // Отрисовка списка транзакций
-        function renderTransactions(animateFirst = false) {
-            const list = document.getElementById('transactionList');
-            const countLabel = document.getElementById('txCount');
-            list.innerHTML = '';
+            if (animateFrom) {
+                animateCounter(balEl, animateFrom.balance, state.balance);
+                animateCounter(incEl, animateFrom.income, state.income);
+                animateCounter(expEl, animateFrom.expense, state.expense);
+            } else {
+                balEl.textContent = formatNumber(state.balance);
+                incEl.textContent = formatNumber(state.income);
+                expEl.textContent = formatNumber(state.expense);
+            }
 
-            const total = state.transactions.length;
-            countLabel.textContent = `${total} ${getNoun(total, 'операция', 'операции', 'операций')}`;
+            // Процент расходов от дохода
+            const percent = state.income > 0 ? Math.min(Math.round((state.expense / state.income) * 100), 100) : (state.expense > 0 ? 100 : 0);
+            document.getElementById('spend-percent').textContent = `${percent}%`;
+            document.getElementById('spend-progress-bar').style.width = `${percent}%`;
 
-            state.transactions.forEach((tx, index) => {
-                const isIncome = tx.type === 'income';
-                const item = document.createElement('div');
-                
-                // Первому элементу добавляем анимацию выезда при добавлении
-                const animClass = (animateFirst && index === 0) ? 'tx-enter' : '';
-                
-                item.className = `${animClass} bg-surface hover:bg-surfaceHover border border-borderSubtle rounded-[22px] p-3.5 flex items-center justify-between transition-colors`;
-                
-                item.innerHTML = `
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 rounded-2xl bg-[#09090B] border border-white/[0.06] flex items-center justify-center text-xl shrink-0">
-                            ${tx.emoji}
-                        </div>
-                        <div class="flex flex-col min-w-0">
-                            <span class="text-sm font-semibold text-zinc-100 truncate">${tx.title}</span>
-                            <div class="flex items-center gap-1.5 mt-0.5">
-                                <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-white/[0.05] text-zinc-400">${tx.tag}</span>
-                                <span class="text-[11px] text-zinc-500">${tx.time}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="font-mono text-sm sm:text-base font-bold shrink-0 ml-2 ${isIncome ? 'text-acidGreen' : 'text-zinc-200'}">
-                        ${isIncome ? '+' : '-'}${formatNumber(tx.amount)} ₽
+            // Счётчик операций
+            document.getElementById('tx-count').textContent = getTxCountText(state.transactions.length);
+
+            // Список операций
+            const listEl = document.getElementById('transactions-list');
+            if (state.transactions.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bento-card rounded-2xl p-6 text-center">
+                        <div class="text-2xl mb-1.5">🫧</div>
+                        <div class="text-sm font-medium text-zinc-300">Пока пусто</div>
+                        <div class="text-xs text-zinc-500 mt-0.5">Добавь пополнение или первый расход</div>
                     </div>
                 `;
-                list.appendChild(item);
-            });
+                return;
+            }
+
+            listEl.innerHTML = state.transactions.map((tx, index) => {
+                const isInc = tx.type === 'income';
+                return `
+                    <div class="bento-card rounded-2xl p-3.5 flex items-center justify-between ${index === 0 && animateFrom ? 'tx-enter' : ''}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-zinc-900 border border-white/5 flex items-center justify-center text-lg shrink-0">
+                                ${tx.emoji}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-medium text-white truncate">${tx.title}</div>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/5 text-zinc-400">${tx.tag}</span>
+                                    <span class="text-[11px] text-zinc-500">${tx.time}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="font-mono font-bold text-sm shrink-0 ml-2 ${isInc ? 'text-limeNeon' : 'text-white'}">
+                            ${isInc ? '+' : '-'}${formatNumber(tx.amount)} ₽
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        // Быстрое добавление в 1 тап (пресеты)
-        function quickAdd(type, amount, title, tag, emoji) {
-            const oldState = { ...state };
-            
+        // Форматирование текущего времени для записи
+        function getNowTimeLabel() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            return `Сегодня, ${hh}:${mm}`;
+        }
+
+        // Добавление операции (общая логика + анимации + сохранение)
+        function addTransaction(type, amount, title, tag, emoji) {
+            const numAmount = Number(amount);
+            if (!numAmount || numAmount <= 0) return;
+
+            const prev = {
+                balance: state.balance,
+                income: state.income,
+                expense: state.expense
+            };
+
             if (type === 'income') {
-                state.balance += amount;
-                state.income += amount;
+                state.balance += numAmount;
+                state.income += numAmount;
+                triggerHaptic('success');
             } else {
-                state.balance -= amount;
-                state.expense += amount;
+                state.balance -= numAmount;
+                state.expense += numAmount;
+                triggerHaptic('medium');
             }
 
             state.transactions.unshift({
                 id: Date.now(),
                 type,
-                amount,
-                title,
+                amount: numAmount,
+                title: title.trim() || (type === 'income' ? 'Пополнение' : 'Расход'),
                 tag,
                 emoji,
-                time: 'Только что'
+                time: getNowTimeLabel()
             });
 
-            renderTransactions(true);
-            triggerBudgetAnimation(type, amount, oldState);
+            // Сохраняем в localStorage
+            saveState();
+
+            // Визуальные эффекты карточки
+            const balCard = document.getElementById('balance-card');
+            const shimmer = document.getElementById('shimmer-layer');
+            balCard.classList.remove('animate-income-card', 'animate-expense-card');
+            shimmer.classList.remove('animate-shimmer');
+            void balCard.offsetWidth; // перезапуск CSS-анимации
+
+            if (type === 'income') {
+                balCard.classList.add('animate-income-card');
+                shimmer.classList.add('animate-shimmer');
+            } else {
+                balCard.classList.add('animate-expense-card');
+            }
+
+            showDeltaBadge(type, numAmount);
+            spawnParticles(type);
+            renderUI(prev);
         }
 
-        // Открытие Bottom Sheet модалки
-        function openSheet(type) {
+        // Быстрый тап
+        function quickAdd(type, amount, title, tag, emoji) {
+            addTransaction(type, amount, title, tag, emoji);
+        }
+
+        // Работа с модальным окном
+        function openModal(type) {
             triggerHaptic('light');
             state.currentModalType = type;
             const isIncome = type === 'income';
 
-            const backdrop = document.getElementById('sheetBackdrop');
-            const title = document.getElementById('sheetTitle');
-            const indicator = document.getElementById('sheetIndicator');
-            const submitBtn = document.getElementById('submitTxBtn');
-            const amountInput = document.getElementById('amountInput');
-            const noteInput = document.getElementById('noteInput');
-
-            title.textContent = isIncome ? 'Пополнить баланс' : 'Записать расход';
-            indicator.className = `w-2.5 h-2.5 rounded-full ${isIncome ? 'bg-acidGreen shadow-[0_0_8px_#C6FF00]' : 'bg-neonCoral shadow-[0_0_8px_#FF3B6B]'}`;
-            
-            submitBtn.textContent = isIncome ? 'Зачислить +' : 'Списать -';
-            submitBtn.className = `spring-btn w-full h-14 rounded-2xl font-bold text-base transition-all ${
-                isIncome 
-                    ? 'bg-acidGreen text-oled shadow-[0_8px_24px_rgba(198,255,0,0.25)]' 
-                    : 'bg-neonCoral text-white shadow-[0_8px_24px_rgba(255,59,107,0.25)]'
+            document.getElementById('modal-title').textContent = isIncome ? 'Пополнить баланс' : 'Новый расход';
+            const submitBtn = document.getElementById('submit-tx-btn');
+            submitBtn.textContent = isIncome ? 'Пополнить' : 'Добавить расход';
+            submitBtn.className = `spring-btn w-full py-3.5 rounded-2xl font-bold text-sm ${
+                isIncome ? 'bg-limeNeon text-oled' : 'bg-coralNeon text-white'
             }`;
 
-            amountInput.value = '';
-            noteInput.value = '';
-
-            // Рендерим категории под выбранный тип
             const cats = CATEGORIES[type];
             state.selectedCategory = cats[0];
-            renderCategoryPills(cats, type);
+            renderCategories();
 
-            backdrop.classList.add('active');
-            setTimeout(() => amountInput.focus(), 150);
+            document.getElementById('amount-input').value = '';
+            document.getElementById('title-input').value = '';
+            document.getElementById('tx-modal').classList.add('open');
+            setTimeout(() => document.getElementById('amount-input').focus(), 150);
         }
 
-        // Отрисовка кнопок выбора категории
-        function renderCategoryPills(cats, type) {
-            const grid = document.getElementById('categoryGrid');
-            grid.innerHTML = '';
+        function closeModal() {
+            document.getElementById('tx-modal').classList.remove('open');
+            document.getElementById('amount-input').blur();
+        }
 
-            cats.forEach(cat => {
-                const isSelected = state.selectedCategory.id === cat.id;
-                const activeBorder = type === 'income' 
-                    ? 'border-acidGreen bg-acidGreen/10 text-white' 
-                    : 'border-neonCoral bg-neonCoral/10 text-white';
+        function renderCategories() {
+            const grid = document.getElementById('categories-grid');
+            const cats = CATEGORIES[state.currentModalType];
+            const activeBorder = state.currentModalType === 'income' ? 'border-limeNeon bg-limeNeon/10 text-white' : 'border-coralNeon bg-coralNeon/10 text-white';
 
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `spring-btn p-2.5 rounded-2xl border text-left flex flex-col gap-1 transition-all ${
-                    isSelected ? activeBorder : 'border-white/[0.07] bg-[#09090B] text-zinc-400 hover:text-zinc-200'
-                }`;
-                btn.innerHTML = `
-                    <span class="text-lg">${cat.emoji}</span>
-                    <span class="text-xs font-medium truncate">${cat.label}</span>
+            grid.innerHTML = cats.map(cat => {
+                const isSelected = state.selectedCategory?.id === cat.id;
+                return `
+                    <button type="button" onclick="selectCategory('${cat.id}')" class="spring-btn flex items-center gap-2 p-2.5 rounded-xl border text-xs text-left transition-colors ${
+                        isSelected ? activeBorder : 'border-white/10 bg-oled text-zinc-400'
+                    }">
+                        <span>${cat.emoji}</span>
+                        <span class="truncate">${cat.label}</span>
+                    </button>
                 `;
-                btn.onclick = () => {
-                    triggerHaptic('light');
-                    state.selectedCategory = cat;
-                    renderCategoryPills(cats, type);
-                };
-                grid.appendChild(btn);
-            });
+            }).join('');
         }
 
-        // Закрытие модального окна
-        function closeSheet() {
-            document.getElementById('sheetBackdrop').classList.remove('active');
-            document.getElementById('amountInput').blur();
+        function selectCategory(catId) {
+            triggerHaptic('light');
+            const cats = CATEGORIES[state.currentModalType];
+            state.selectedCategory = cats.find(c => c.id === catId) || cats[0];
+            renderCategories();
         }
 
-        function closeSheetOnBackdrop(e) {
-            if (e.target.id === 'sheetBackdrop') closeSheet();
-        }
-
-        // Показ аккуратного тоста при некорректном вводе
-        function showToast(msg) {
-            const toast = document.getElementById('toastMessage');
-            document.getElementById('toastText').textContent = msg;
-            toast.classList.remove('-translate-y-20', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
-            triggerHaptic('warning');
-
-            setTimeout(() => {
-                toast.classList.add('-translate-y-20', 'opacity-0');
-                toast.classList.remove('translate-y-0', 'opacity-100');
-            }, 2200);
-        }
-
-        // Подтверждение транзакции из модалки
         function submitTransaction() {
-            const rawVal = document.getElementById('amountInput').value;
-            const amount = parseFloat(rawVal);
+            const amountVal = parseFloat(document.getElementById('amount-input').value);
+            if (!amountVal || amountVal <= 0) {
+                triggerHaptic('warning');
+                document.getElementById('amount-input').focus();
+                return;
+            }
+            const customTitle = document.getElementById('title-input').value.trim();
+            const cat = state.selectedCategory || CATEGORIES[state.currentModalType][0];
+            const finalTitle = customTitle || cat.label;
 
-            if (!amount || amount <= 0) {
-                showToast('Введи сумму больше 0 ₽');
+            closeModal();
+            addTransaction(state.currentModalType, amountVal, finalTitle, cat.id, cat.emoji);
+        }
+
+        // Закрытие модалки при клике на затемнённый фон
+        document.getElementById('tx-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'tx-modal') closeModal();
+        });
+
+        // Рабочий сброс всех данных в ноль (двойное нажатие для защиты от случайного клика)
+        let resetConfirmTimeout = null;
+        const resetBtn = document.getElementById('reset-btn');
+
+        resetBtn.addEventListener('click', () => {
+            if (!resetBtn.dataset.confirming) {
+                resetBtn.dataset.confirming = 'true';
+                resetBtn.textContent = 'точно?';
+                resetBtn.classList.add('border-coralNeon', 'text-coralNeon');
+                triggerHaptic('warning');
+
+                resetConfirmTimeout = setTimeout(() => {
+                    delete resetBtn.dataset.confirming;
+                    resetBtn.textContent = 'сброс';
+                    resetBtn.classList.remove('border-coralNeon', 'text-coralNeon');
+                }, 2500);
                 return;
             }
 
-            const note = document.getElementById('noteInput').value.trim();
-            const cat = state.selectedCategory;
-            const title = note || cat.label;
-            const type = state.currentModalType;
+            clearTimeout(resetConfirmTimeout);
+            delete resetBtn.dataset.confirming;
+            resetBtn.textContent = 'сброс';
+            resetBtn.classList.remove('border-coralNeon', 'text-coralNeon');
 
-            closeSheet();
+            const prev = {
+                balance: state.balance,
+                income: state.income,
+                expense: state.expense
+            };
 
-            // Небольшая задержка перед стартом анимации на главном экране, чтобы пользователь увидел её после закрытия шторки
-            setTimeout(() => {
-                quickAdd(type, Math.round(amount), title, cat.id, cat.emoji);
-            }, 180);
-        }
+            state.balance = 0;
+            state.income = 0;
+            state.expense = 0;
+            state.transactions = [];
 
-        // Сброс к исходным демо-данным
-        function resetDemoData() {
-            triggerHaptic('light');
-            const oldState = { ...state };
-            state.balance = 48250;
-            state.income = 73000;
-            state.expense = 24750;
-            state.transactions = [...DEFAULT_TRANSACTIONS];
-
-            animateCounter(document.getElementById('balanceAmount'), oldState.balance, state.balance, 500);
-            animateCounter(document.getElementById('totalIncome'), oldState.income, state.income, 500);
-            animateCounter(document.getElementById('totalExpense'), oldState.expense, state.expense, 500);
-            updateRatioBar();
-            renderTransactions(false);
-        }
-
-        // Склонение слов
-        function getNoun(number, one, two, five) {
-            let n = Math.abs(number);
-            n %= 100;
-            if (n >= 5 && n <= 20) return five;
-            n %= 10;
-            if (n === 1) return one;
-            if (n >= 2 && n <= 4) return two;
-            return five;
-        }
-
-        // Поддержка отправки по Enter в поле суммы
-        document.getElementById('amountInput').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') submitTransaction();
+            localStorage.removeItem(STORAGE_KEY);
+            saveState();
+            triggerHaptic('success');
+            renderUI(prev);
         });
 
-        // Первичный рендер при загрузке
-        window.onload = () => {
-            renderTransactions(false);
-            updateRatioBar();
-        };
+        // Первый запуск
+        renderUI();
     </script>
 </body>
 </html>
