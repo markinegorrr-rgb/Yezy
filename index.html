@@ -38,7 +38,7 @@
             user-select: none;
         }
 
-        input {
+        input, select {
             user-select: text;
         }
 
@@ -243,6 +243,10 @@
         html.dark .ios-wheel-fade-bottom {
             background: linear-gradient(to top, rgba(9, 9, 11, 0.96) 15%, rgba(9, 9, 11, 0) 100%);
         }
+
+        html.dark input[type="date"] {
+            color-scheme: dark;
+        }
     </style>
 </head>
 <body class="min-h-screen pb-28 px-4 pt-4 max-w-md mx-auto bg-zinc-50 text-zinc-900 dark:bg-oled dark:text-zinc-50">
@@ -251,7 +255,7 @@
     <div id="debug-error" class="hidden mb-3 p-3 rounded-2xl bg-coralNeon/15 border border-coralNeon text-coralNeon text-xs font-mono break-all"></div>
 
     <!-- Верхняя панель -->
-    <header class="flex items-center justify-between mb-4">
+    <header class="flex items-center justify-between mb-3.5">
         <div class="flex items-center gap-2">
             <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse transition-colors" title="Статус синхронизации"></span>
             <span class="font-bold text-lg tracking-tight lowercase">spendly</span>
@@ -271,112 +275,165 @@
         </div>
     </header>
 
-    <!-- Переключатель месяцев -->
-    <div class="flex items-center justify-between bg-white dark:bg-surface border border-black/5 dark:border-white/5 rounded-2xl p-1.5 mb-3.5 shadow-sm">
-        <button onclick="changeMonth(-1)" class="spring-btn w-9 h-8 flex items-center justify-center rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5 font-mono text-base">
-            ‹
+    <!-- Переключатель вкладок: Бюджет / Подписки -->
+    <nav class="grid grid-cols-2 gap-1.5 bg-white dark:bg-surface border border-black/5 dark:border-white/5 rounded-2xl p-1 mb-3.5 shadow-sm">
+        <button id="tab-budget-btn" onclick="switchTab('budget')" class="spring-btn py-2 rounded-xl text-xs font-bold transition-colors bg-zinc-900 text-white dark:bg-limeNeon dark:text-oled">
+            Бюджет
         </button>
-        <div class="flex items-center gap-2">
-            <span id="selected-month-label" class="text-sm font-semibold lowercase tracking-tight text-zinc-800 dark:text-zinc-100"></span>
-            <button id="today-month-btn" onclick="jumpToCurrentMonth()" class="hidden text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-limeDark/10 text-limeDark dark:bg-limeNeon/15 dark:text-limeNeon">
-                текущий
+        <button id="tab-subs-btn" onclick="switchTab('subs')" class="spring-btn py-2 rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 transition-colors flex items-center justify-center gap-1.5">
+            <span>Подписки</span>
+            <span id="subs-tab-badge" class="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-black/10 dark:bg-white/10">0</span>
+        </button>
+    </nav>
+
+    <!-- ==================== ВКЛАДКА 1: БЮДЖЕТ ==================== -->
+    <div id="view-budget">
+        <!-- Переключатель месяцев -->
+        <div class="flex items-center justify-between bg-white dark:bg-surface border border-black/5 dark:border-white/5 rounded-2xl p-1.5 mb-3.5 shadow-sm">
+            <button onclick="changeMonth(-1)" class="spring-btn w-9 h-8 flex items-center justify-center rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5 font-mono text-base">
+                ‹
+            </button>
+            <div class="flex items-center gap-2">
+                <span id="selected-month-label" class="text-sm font-semibold lowercase tracking-tight text-zinc-800 dark:text-zinc-100"></span>
+                <button id="today-month-btn" onclick="jumpToCurrentMonth()" class="hidden text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-limeDark/10 text-limeDark dark:bg-limeNeon/15 dark:text-limeNeon">
+                    текущий
+                </button>
+            </div>
+            <button onclick="changeMonth(1)" class="spring-btn w-9 h-8 flex items-center justify-center rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5 font-mono text-base">
+                ›
             </button>
         </div>
-        <button onclick="changeMonth(1)" class="spring-btn w-9 h-8 flex items-center justify-center rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5 font-mono text-base">
-            ›
-        </button>
+
+        <!-- Главная карточка баланса -->
+        <section id="balance-card" class="bento-card rounded-3xl p-5 mb-3.5">
+            <div id="shimmer-layer" class="shimmer-overlay"></div>
+            
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">БАЛАНС ЗА МЕСЯЦ</span>
+                <div id="delta-container" class="h-5 flex items-center"></div>
+            </div>
+
+            <div class="flex items-baseline gap-2 mb-5">
+                <span id="balance-amount" class="font-mono font-extrabold text-4xl tracking-tight text-zinc-900 dark:text-white">0</span>
+                <span class="font-mono font-bold text-2xl text-zinc-400 dark:text-zinc-500">₽</span>
+            </div>
+
+            <div>
+                <div class="flex justify-between items-center text-xs mb-2">
+                    <span class="text-zinc-500 dark:text-zinc-400">потрачено от дохода</span>
+                    <span id="spend-percent" class="font-mono font-semibold text-zinc-700 dark:text-zinc-300">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800/90 rounded-full overflow-hidden">
+                    <div id="spend-progress-bar" class="h-full bg-gradient-to-r from-limeDark via-amber-400 to-coralNeon dark:from-limeNeon dark:via-amber-400 dark:to-coralNeon rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bento сетка: Доходы и Расходы -->
+        <section class="grid grid-cols-2 gap-3 mb-4">
+            <div id="income-card" class="bento-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400">Доходы</span>
+                    <span class="w-6 h-6 rounded-full bg-limeDark/10 text-limeDark dark:bg-limeNeon/10 dark:text-limeNeon flex items-center justify-center text-xs">↗</span>
+                </div>
+                <div class="font-mono font-bold text-lg text-limeDark dark:text-limeNeon truncate">
+                    +<span id="income-amount">0</span> ₽
+                </div>
+            </div>
+
+            <div id="expense-card" class="bento-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400">Расходы</span>
+                    <span class="w-6 h-6 rounded-full bg-coralNeon/10 text-coralNeon flex items-center justify-center text-xs">↘</span>
+                </div>
+                <div class="font-mono font-bold text-lg text-coralNeon truncate">
+                    -<span id="expense-amount">0</span> ₽
+                </div>
+            </div>
+        </section>
+
+        <!-- Аналитика расходов по категориям -->
+        <section id="analytics-section" class="hidden bento-card rounded-3xl p-4 mb-5">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Куда ушли деньги</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="clear-filter-btn" onclick="clearCategoryFilter()" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-full bg-coralNeon/15 text-coralNeon">
+                        сброс фильтра
+                    </button>
+                    <button id="toggle-analytics-btn" onclick="toggleAnalyticsExpand()" class="hidden text-[11px] font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/5">
+                        все
+                    </button>
+                </div>
+            </div>
+
+            <div id="analytics-list" class="space-y-3"></div>
+        </section>
+
+        <!-- История операций -->
+        <section>
+            <div class="flex items-center justify-between mb-3 px-0.5">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Движ по карте</h2>
+                    <span id="active-filter-pill" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-coralNeon/15 text-coralNeon"></span>
+                </div>
+                <span id="tx-count" class="text-xs font-mono text-zinc-400 dark:text-zinc-500">0 операций</span>
+            </div>
+
+            <div id="transactions-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Нижняя панель кнопок бюджета -->
+        <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-zinc-50 via-zinc-50/95 dark:from-oled dark:via-oled/95 to-transparent max-w-md mx-auto z-30">
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="openModal('income')" class="spring-btn flex items-center justify-center gap-2 bg-limeNeon text-oled font-bold text-sm py-3.5 rounded-2xl shadow-[0_6px_20px_rgba(198,255,0,0.3)] dark:shadow-[0_0_25px_rgba(198,255,0,0.25)]">
+                    <span class="text-lg leading-none">+</span>
+                    <span>Пополнить</span>
+                </button>
+                <button onclick="openModal('expense')" class="spring-btn flex items-center justify-center gap-2 bg-white dark:bg-surfaceLight border border-black/10 dark:border-white/10 text-zinc-900 dark:text-white font-semibold text-sm py-3.5 rounded-2xl shadow-sm">
+                    <span class="text-coralNeon text-lg leading-none">−</span>
+                    <span>Расход</span>
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- Главная карточка баланса -->
-    <section id="balance-card" class="bento-card rounded-3xl p-5 mb-3.5">
-        <div id="shimmer-layer" class="shimmer-overlay"></div>
-        
-        <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">БАЛАНС ЗА МЕСЯЦ</span>
-            <div id="delta-container" class="h-5 flex items-center"></div>
-        </div>
+    <!-- ==================== ВКЛАДКА 2: ПОДПИСКИ ==================== -->
+    <div id="view-subs" class="hidden">
+        <!-- Карточка сводки по подпискам -->
+        <section class="bento-card rounded-3xl p-5 mb-4">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">РАСХОД НА ПОДПИСКИ / МЕС</span>
+                <span id="subs-yearly-hint" class="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">0 ₽ / год</span>
+            </div>
 
-        <div class="flex items-baseline gap-2 mb-5">
-            <span id="balance-amount" class="font-mono font-extrabold text-4xl tracking-tight text-zinc-900 dark:text-white">0</span>
-            <span class="font-mono font-bold text-2xl text-zinc-400 dark:text-zinc-500">₽</span>
-        </div>
+            <div class="flex items-baseline gap-2 mb-3">
+                <span id="subs-monthly-total" class="font-mono font-extrabold text-3xl tracking-tight text-zinc-900 dark:text-white">0</span>
+                <span class="font-mono font-bold text-xl text-zinc-400 dark:text-zinc-500">₽ / мес</span>
+            </div>
 
-        <div>
-            <div class="flex justify-between items-center text-xs mb-2">
-                <span class="text-zinc-500 dark:text-zinc-400">потрачено от дохода</span>
-                <span id="spend-percent" class="font-mono font-semibold text-zinc-700 dark:text-zinc-300">0%</span>
+            <div id="subs-next-banner" class="text-xs text-zinc-500 dark:text-zinc-400 bg-black/[0.04] dark:bg-white/[0.04] rounded-xl px-3 py-2">
+                Добавь подписки, чтобы видеть даты списаний
             </div>
-            <div class="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800/90 rounded-full overflow-hidden">
-                <div id="spend-progress-bar" class="h-full bg-gradient-to-r from-limeDark via-amber-400 to-coralNeon dark:from-limeNeon dark:via-amber-400 dark:to-coralNeon rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Bento сетка: Доходы и Расходы -->
-    <section class="grid grid-cols-2 gap-3 mb-4">
-        <div id="income-card" class="bento-card rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs text-zinc-500 dark:text-zinc-400">Доходы</span>
-                <span class="w-6 h-6 rounded-full bg-limeDark/10 text-limeDark dark:bg-limeNeon/10 dark:text-limeNeon flex items-center justify-center text-xs">↗</span>
-            </div>
-            <div class="font-mono font-bold text-lg text-limeDark dark:text-limeNeon truncate">
-                +<span id="income-amount">0</span> ₽
-            </div>
-        </div>
-
-        <div id="expense-card" class="bento-card rounded-2xl p-4">
-            <div class="flex items-center justify-between mb-2">
-                <span class="text-xs text-zinc-500 dark:text-zinc-400">Расходы</span>
-                <span class="w-6 h-6 rounded-full bg-coralNeon/10 text-coralNeon flex items-center justify-center text-xs">↘</span>
-            </div>
-            <div class="font-mono font-bold text-lg text-coralNeon truncate">
-                -<span id="expense-amount">0</span> ₽
-            </div>
-        </div>
-    </section>
-
-    <!-- Аналитика расходов по категориям -->
-    <section id="analytics-section" class="hidden bento-card rounded-3xl p-4 mb-5">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Куда ушли деньги</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-                <button id="clear-filter-btn" onclick="clearCategoryFilter()" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-full bg-coralNeon/15 text-coralNeon">
-                    сброс фильтра
-                </button>
-                <button id="toggle-analytics-btn" onclick="toggleAnalyticsExpand()" class="hidden text-[11px] font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/5">
-                    все
-                </button>
-            </div>
-        </div>
-
-        <div id="analytics-list" class="space-y-3"></div>
-    </section>
-
-    <!-- История операций -->
-    <section>
+        <!-- Заголовок списка подписок -->
         <div class="flex items-center justify-between mb-3 px-0.5">
             <div class="flex items-center gap-2">
-                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Движ по карте</h2>
-                <span id="active-filter-pill" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-coralNeon/15 text-coralNeon"></span>
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Активные сервисы</h2>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-limeDark/10 text-limeDark dark:bg-limeNeon/10 dark:text-limeNeon">пуш за 2 дня</span>
             </div>
-            <span id="tx-count" class="text-xs font-mono text-zinc-400 dark:text-zinc-500">0 операций</span>
+            <span id="subs-count-label" class="text-xs font-mono text-zinc-400 dark:text-zinc-500">0 шт.</span>
         </div>
 
-        <div id="transactions-list" class="space-y-2.5"></div>
-    </section>
+        <div id="subs-list" class="space-y-2.5"></div>
 
-    <!-- Нижняя панель кнопок -->
-    <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-zinc-50 via-zinc-50/95 dark:from-oled dark:via-oled/95 to-transparent max-w-md mx-auto z-30">
-        <div class="grid grid-cols-2 gap-3">
-            <button onclick="openModal('income')" class="spring-btn flex items-center justify-center gap-2 bg-limeNeon text-oled font-bold text-sm py-3.5 rounded-2xl shadow-[0_6px_20px_rgba(198,255,0,0.3)] dark:shadow-[0_0_25px_rgba(198,255,0,0.25)]">
+        <!-- Нижняя кнопка добавления подписки -->
+        <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-zinc-50 via-zinc-50/95 dark:from-oled dark:via-oled/95 to-transparent max-w-md mx-auto z-30">
+            <button onclick="openSubModal()" class="spring-btn w-full flex items-center justify-center gap-2 bg-limeNeon text-oled font-bold text-sm py-3.5 rounded-2xl shadow-[0_6px_20px_rgba(198,255,0,0.3)] dark:shadow-[0_0_25px_rgba(198,255,0,0.25)]">
                 <span class="text-lg leading-none">+</span>
-                <span>Пополнить</span>
-            </button>
-            <button onclick="openModal('expense')" class="spring-btn flex items-center justify-center gap-2 bg-white dark:bg-surfaceLight border border-black/10 dark:border-white/10 text-zinc-900 dark:text-white font-semibold text-sm py-3.5 rounded-2xl shadow-sm">
-                <span class="text-coralNeon text-lg leading-none">−</span>
-                <span>Расход</span>
+                <span>Добавить подписку</span>
             </button>
         </div>
     </div>
@@ -417,6 +474,69 @@
 
             <button id="submit-tx-btn" onclick="submitTransaction()" class="spring-btn w-full py-3 rounded-2xl font-bold text-sm bg-coralNeon text-white">
                 Добавить расход
+            </button>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления / редактирования подписки -->
+    <div id="sub-modal" class="modal-backdrop fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center">
+        <div class="modal-sheet w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-3xl p-4 pb-6">
+            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3"></div>
+            
+            <div class="flex items-center justify-between mb-3">
+                <h3 id="sub-modal-title" class="text-base font-bold text-zinc-900 dark:text-white">Новая подписка</h3>
+                <button onclick="closeSubModal()" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-sm px-2 py-1">Закрыть</button>
+            </div>
+
+            <!-- Быстрые пресеты -->
+            <div id="sub-presets-block" class="mb-3">
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Быстрый выбор</label>
+                <div class="flex gap-1.5 overflow-x-auto pb-1">
+                    <button type="button" onclick="fillSubPreset('PS Plus', '🎮', 'yearly')" class="spring-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 text-xs text-zinc-700 dark:text-zinc-300">
+                        🎮 PS Plus (год)
+                    </button>
+                    <button type="button" onclick="fillSubPreset('Яндекс Плюс', '🎵', 'monthly')" class="spring-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 text-xs text-zinc-700 dark:text-zinc-300">
+                        🎵 Яндекс Плюс
+                    </button>
+                    <button type="button" onclick="fillSubPreset('Telegram Premium', '✈️', 'monthly')" class="spring-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 text-xs text-zinc-700 dark:text-zinc-300">
+                        ✈️ TG Premium
+                    </button>
+                    <button type="button" onclick="fillSubPreset('VPN', '🛡️', 'monthly')" class="spring-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 text-xs text-zinc-700 dark:text-zinc-300">
+                        🛡️ VPN
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Название подписки</label>
+                <input id="sub-name-input" type="text" placeholder="Например: PS Plus или Яндекс Плюс" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white outline-none">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <div>
+                    <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Сумма (₽)</label>
+                    <input id="sub-amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 rounded-xl px-3.5 py-2.5 font-mono font-bold text-lg text-zinc-900 dark:text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Дата оформления / оплаты</label>
+                    <input id="sub-date-input" type="date" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 rounded-xl px-3 py-2.5 font-mono text-sm text-zinc-900 dark:text-white outline-none">
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Период оплаты</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="cycle-monthly-btn" onclick="selectSubCycle('monthly')" class="spring-btn py-2.5 rounded-xl border border-limeDark bg-limeDark/10 text-zinc-900 dark:border-limeNeon dark:bg-limeNeon/10 dark:text-white font-semibold text-xs">
+                        Каждый месяц
+                    </button>
+                    <button type="button" id="cycle-yearly-btn" onclick="selectSubCycle('yearly')" class="spring-btn py-2.5 rounded-xl border border-black/10 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-oled dark:text-zinc-400 font-semibold text-xs">
+                        Раз в год (PS Plus)
+                    </button>
+                </div>
+            </div>
+
+            <button id="sub-submit-btn" onclick="submitSubscription()" class="spring-btn w-full py-3 rounded-2xl font-bold text-sm bg-limeNeon text-oled">
+                Сохранить подписку
             </button>
         </div>
     </div>
@@ -490,6 +610,22 @@
                 body: bodyText
             }).catch(function() {});
         }
+
+        function sendSubscriptionReminderPush(sub, info) {
+            const whenText = info.daysLeft === 0
+                ? 'сегодня'
+                : (info.daysLeft === 1 ? 'завтра' : ('через ' + info.daysLeft + ' дн.'));
+            const bodyText = 'Напоминание: ' + sub.name + ' — ' + formatNumber(sub.amount) + ' ₽ (' + whenText + ', ' + info.dateLabel + ')';
+
+            fetch('https://ntfy.sh/' + NTFY_TOPIC, {
+                method: 'POST',
+                headers: {
+                    'Title': 'Spendly · Подписка',
+                    'Tags': 'sub_reminder'
+                },
+                body: bodyText
+            }).catch(function() {});
+        }
         // ---------------------------------
 
         const THEME_KEY = 'spendly_theme_v1';
@@ -529,7 +665,6 @@
         try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
         applyTheme(savedTheme);
 
-        // Определяем имя пользователя (явный выбор для этого устройства)
         let currentUserName = '';
         try { currentUserName = localStorage.getItem(USER_NAME_KEY) || ''; } catch (e) {}
         if (!currentUserName && tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) {
@@ -580,10 +715,16 @@
         }
 
         const MONTHS_RU = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+        const MONTHS_GEN_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
         function getCurrentMonthKey() {
             const now = new Date();
             return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        }
+
+        function getTodayIsoDate() {
+            const now = new Date();
+            return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
         }
 
         function formatMonthKeyLabel(monthKey) {
@@ -642,16 +783,21 @@
         ];
         let activeDbUrl = null;
         try { activeDbUrl = localStorage.getItem('spendly_active_db_url'); } catch (e) {}
-        const STORAGE_KEY = 'spendly_family_cache_v2';
+        const STORAGE_KEY = 'spendly_family_cache_v3';
 
         let state = {
+            activeTab: 'budget',
             selectedMonth: getCurrentMonthKey(),
             transactions: [],
+            subscriptions: [],
             updatedAt: 0,
             currentModalType: 'expense',
             selectedCategory: null,
             filterTag: null,
-            analyticsExpanded: false
+            analyticsExpanded: false,
+            subCycle: 'monthly',
+            subPresetEmoji: '🎧',
+            editingSubId: null
         };
 
         function normalizeTransactions(raw) {
@@ -671,6 +817,13 @@
                 }
                 return Object.assign({}, tx, { monthKey: fallbackMonth });
             });
+        }
+
+        function normalizeSubscriptions(raw) {
+            let arr = [];
+            if (Array.isArray(raw)) arr = raw;
+            else if (raw && typeof raw === 'object') arr = Object.values(raw);
+            return arr.filter(Boolean);
         }
 
         function getMonthSummary(monthKey) {
@@ -730,17 +883,19 @@
         }
 
         try {
-            const rawCache = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('spendly_family_cache_v1');
+            const rawCache = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('spendly_family_cache_v2') || localStorage.getItem('spendly_family_cache_v1');
             if (rawCache) {
                 const cached = JSON.parse(rawCache);
                 if (cached) {
                     state.transactions = normalizeTransactions(cached.transactions);
+                    state.subscriptions = normalizeSubscriptions(cached.subscriptions);
                     state.updatedAt = Number(cached.updatedAt) || 0;
                 }
             }
         } catch (e) {
             try {
                 localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem('spendly_family_cache_v2');
                 localStorage.removeItem('spendly_family_cache_v1');
             } catch (err) {}
         }
@@ -753,6 +908,7 @@
                     income: currentSummary.income,
                     expense: currentSummary.expense,
                     transactions: state.transactions,
+                    subscriptions: state.subscriptions,
                     updatedAt: state.updatedAt
                 }));
             } catch (e) {}
@@ -813,6 +969,7 @@
                         income: currentSummary.income,
                         expense: currentSummary.expense,
                         transactions: state.transactions,
+                        subscriptions: state.subscriptions,
                         updatedAt: state.updatedAt
                     })
                 });
@@ -848,18 +1005,23 @@
                 if (remoteUpdatedAt > state.updatedAt || (isInitial && state.transactions.length === 0 && data.transactions)) {
                     const prev = getMonthSummary(state.selectedMonth);
                     const remoteTx = normalizeTransactions(data.transactions);
+                    const remoteSubs = normalizeSubscriptions(data.subscriptions);
                     const latestTx = remoteTx[0];
 
+                    const prevTxCount = state.transactions.length;
                     state.transactions = remoteTx;
+                    state.subscriptions = remoteSubs;
                     state.updatedAt = remoteUpdatedAt || Date.now();
                     saveLocalCache();
 
-                    const isVisibleInSelectedMonth = latestTx && latestTx.monthKey === state.selectedMonth;
-                    if (!isInitial && isVisibleInSelectedMonth) {
+                    const isVisibleInSelectedMonth = latestTx && latestTx.monthKey === state.selectedMonth && remoteTx.length > prevTxCount;
+                    if (!isInitial && isVisibleInSelectedMonth && state.activeTab === 'budget') {
                         playEffect(latestTx.type, latestTx.amount);
                     }
                     renderUI(!isInitial && isVisibleInSelectedMonth ? prev : null);
                 }
+
+                checkAndSendSubscriptionReminders();
             } catch (e) {
                 setSyncStatus('offline');
             }
@@ -867,6 +1029,380 @@
 
         setInterval(function() { pullFromCloud(false); }, 3000);
 
+        // --- Переключение вкладок ---
+        function switchTab(tab) {
+            triggerHaptic('light');
+            state.activeTab = tab;
+
+            const budgetView = document.getElementById('view-budget');
+            const subsView = document.getElementById('view-subs');
+            const budgetBtn = document.getElementById('tab-budget-btn');
+            const subsBtn = document.getElementById('tab-subs-btn');
+            const resetBtn = document.getElementById('reset-btn');
+
+            if (tab === 'budget') {
+                budgetView.classList.remove('hidden');
+                subsView.classList.add('hidden');
+                budgetBtn.className = 'spring-btn py-2 rounded-xl text-xs font-bold transition-colors bg-zinc-900 text-white dark:bg-limeNeon dark:text-oled';
+                subsBtn.className = 'spring-btn py-2 rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 transition-colors flex items-center justify-center gap-1.5';
+                if (resetBtn) resetBtn.classList.remove('hidden');
+                renderUI();
+            } else {
+                budgetView.classList.add('hidden');
+                subsView.classList.remove('hidden');
+                subsBtn.className = 'spring-btn py-2 rounded-xl text-xs font-bold transition-colors bg-zinc-900 text-white dark:bg-limeNeon dark:text-oled flex items-center justify-center gap-1.5';
+                budgetBtn.className = 'spring-btn py-2 rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 transition-colors';
+                if (resetBtn) resetBtn.classList.add('hidden');
+                renderSubscriptions();
+            }
+        }
+
+        // --- Логика расчёта дат подписок и автонапоминаний за 2 дня ---
+        function parseLocalDate(isoStr) {
+            const parts = String(isoStr || getTodayIsoDate()).split('-').map(Number);
+            return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+        }
+
+        function addCycleStep(baseDate, anchorDay, cycle) {
+            const year = baseDate.getFullYear();
+            const month = baseDate.getMonth();
+            if (cycle === 'yearly') {
+                const targetYear = year + 1;
+                const maxDay = new Date(targetYear, month + 1, 0).getDate();
+                return new Date(targetYear, month, Math.min(anchorDay, maxDay));
+            } else {
+                const targetMonth = month + 1;
+                const maxDay = new Date(year, targetMonth + 1, 0).getDate();
+                return new Date(year, targetMonth, Math.min(anchorDay, maxDay));
+            }
+        }
+
+        function getNextBillingInfo(sub) {
+            const startDate = parseLocalDate(sub.startDate);
+            const anchorDay = startDate.getDate();
+            const cycle = sub.cycle === 'yearly' ? 'yearly' : 'monthly';
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            let nextDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+            let safety = 0;
+            while (nextDate < today && safety < 240) {
+                nextDate = addCycleStep(nextDate, anchorDay, cycle);
+                safety++;
+            }
+
+            const diffMs = nextDate.getTime() - today.getTime();
+            const daysLeft = Math.round(diffMs / 86400000);
+
+            const dateLabel = nextDate.getDate() + ' ' + MONTHS_GEN_RU[nextDate.getMonth()] + (cycle === 'yearly' ? (' ' + nextDate.getFullYear()) : '');
+            const nextIso = nextDate.getFullYear() + '-' + String(nextDate.getMonth() + 1).padStart(2, '0') + '-' + String(nextDate.getDate()).padStart(2, '0');
+
+            return {
+                nextDate: nextDate,
+                nextIso: nextIso,
+                daysLeft: daysLeft,
+                dateLabel: dateLabel
+            };
+        }
+
+        function checkAndSendSubscriptionReminders() {
+            if (!state.subscriptions || state.subscriptions.length === 0) return;
+            let changed = false;
+
+            for (let i = 0; i < state.subscriptions.length; i++) {
+                const sub = state.subscriptions[i];
+                if (!sub) continue;
+                const info = getNextBillingInfo(sub);
+
+                // Если до оплаты осталось 2 дня (или 1 / 0, если приложение не открывали раньше) и уведомление за этот цикл ещё не уходило
+                if (info.daysLeft >= 0 && info.daysLeft <= 2 && sub.lastNotifiedCycle !== info.nextIso) {
+                    const localGuardKey = 'spendly_sub_notified_' + sub.id + '_' + info.nextIso;
+                    let alreadySentLocally = false;
+                    try { alreadySentLocally = localStorage.getItem(localGuardKey) === '1'; } catch (e) {}
+
+                    sub.lastNotifiedCycle = info.nextIso;
+                    changed = true;
+
+                    if (!alreadySentLocally) {
+                        try { localStorage.setItem(localGuardKey, '1'); } catch (e) {}
+                        sendSubscriptionReminderPush(sub, info);
+                    }
+                }
+            }
+
+            if (changed) {
+                state.updatedAt = Date.now();
+                saveLocalCache();
+                pushToCloud();
+            }
+        }
+
+        function formatDaysLeftBadge(daysLeft) {
+            if (daysLeft === 0) return { text: 'сегодня', urgent: true };
+            if (daysLeft === 1) return { text: 'завтра', urgent: true };
+            if (daysLeft <= 2) return { text: 'через ' + daysLeft + ' дн.', urgent: true };
+            return { text: 'через ' + daysLeft + ' дн.', urgent: false };
+        }
+
+        function detectSubEmoji(nameVal, fallback) {
+            const lower = String(nameVal || '').toLowerCase();
+            if (lower.includes('ps') || lower.includes('playstation') || lower.includes('пс')) return '🎮';
+            if (lower.includes('яндекс') || lower.includes('музык')) return '🎵';
+            if (lower.includes('telegram') || lower.includes('тг')) return '✈️';
+            if (lower.includes('vpn') || lower.includes('впн')) return '🛡️';
+            if (lower.includes('кино') || lower.includes('netflix') || lower.includes('окко') || lower.includes('иви')) return '🎬';
+            if (lower.includes('icloud') || lower.includes('google') || lower.includes('облак')) return '☁️';
+            return fallback || '🎧';
+        }
+
+        function openSubModal(editSubId) {
+            triggerHaptic('light');
+            const titleEl = document.getElementById('sub-modal-title');
+            const submitBtn = document.getElementById('sub-submit-btn');
+            const presetsBlock = document.getElementById('sub-presets-block');
+
+            if (editSubId) {
+                const sub = state.subscriptions.find(function(s) { return s.id === editSubId; });
+                if (!sub) return;
+                state.editingSubId = sub.id;
+                state.subPresetEmoji = sub.emoji || '🎧';
+
+                if (titleEl) titleEl.textContent = 'Редактировать подписку';
+                if (submitBtn) submitBtn.textContent = 'Сохранить изменения';
+                if (presetsBlock) presetsBlock.classList.add('hidden');
+
+                document.getElementById('sub-name-input').value = sub.name || '';
+                document.getElementById('sub-amount-input').value = sub.amount || '';
+                document.getElementById('sub-date-input').value = sub.startDate || getTodayIsoDate();
+                selectSubCycle(sub.cycle === 'yearly' ? 'yearly' : 'monthly');
+            } else {
+                state.editingSubId = null;
+                state.subPresetEmoji = '🎧';
+
+                if (titleEl) titleEl.textContent = 'Новая подписка';
+                if (submitBtn) submitBtn.textContent = 'Сохранить подписку';
+                if (presetsBlock) presetsBlock.classList.remove('hidden');
+
+                document.getElementById('sub-name-input').value = '';
+                document.getElementById('sub-amount-input').value = '';
+                document.getElementById('sub-date-input').value = getTodayIsoDate();
+                selectSubCycle('monthly');
+            }
+
+            document.getElementById('sub-modal').classList.add('open');
+            setTimeout(function() { document.getElementById('sub-name-input').focus(); }, 150);
+        }
+
+        function closeSubModal() {
+            state.editingSubId = null;
+            document.getElementById('sub-modal').classList.remove('open');
+        }
+
+        function fillSubPreset(name, emoji, cycle) {
+            triggerHaptic('light');
+            document.getElementById('sub-name-input').value = name;
+            state.subPresetEmoji = emoji;
+            selectSubCycle(cycle);
+        }
+
+        function selectSubCycle(cycle) {
+            state.subCycle = cycle;
+            const mBtn = document.getElementById('cycle-monthly-btn');
+            const yBtn = document.getElementById('cycle-yearly-btn');
+            const activeCls = 'spring-btn py-2.5 rounded-xl border border-limeDark bg-limeDark/10 text-zinc-900 dark:border-limeNeon dark:bg-limeNeon/10 dark:text-white font-semibold text-xs';
+            const inactiveCls = 'spring-btn py-2.5 rounded-xl border border-black/10 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-oled dark:text-zinc-400 font-semibold text-xs';
+
+            if (cycle === 'monthly') {
+                mBtn.className = activeCls;
+                yBtn.className = inactiveCls;
+            } else {
+                yBtn.className = activeCls;
+                mBtn.className = inactiveCls;
+            }
+        }
+
+        function submitSubscription() {
+            const nameVal = document.getElementById('sub-name-input').value.trim();
+            const amountVal = parseFloat(document.getElementById('sub-amount-input').value);
+            const dateVal = document.getElementById('sub-date-input').value || getTodayIsoDate();
+
+            if (!nameVal) {
+                triggerHaptic('warning');
+                document.getElementById('sub-name-input').focus();
+                return;
+            }
+            if (!amountVal || amountVal <= 0) {
+                triggerHaptic('warning');
+                document.getElementById('sub-amount-input').focus();
+                return;
+            }
+
+            const emoji = detectSubEmoji(nameVal, state.subPresetEmoji);
+
+            if (state.editingSubId) {
+                const existing = state.subscriptions.find(function(s) { return s.id === state.editingSubId; });
+                if (existing) {
+                    const dateOrCycleChanged = existing.startDate !== dateVal || existing.cycle !== state.subCycle;
+                    existing.name = nameVal;
+                    existing.amount = amountVal;
+                    existing.cycle = state.subCycle;
+                    existing.startDate = dateVal;
+                    existing.emoji = emoji;
+                    if (dateOrCycleChanged) {
+                        existing.lastNotifiedCycle = '';
+                    }
+                }
+            } else {
+                state.subscriptions.push({
+                    id: Date.now(),
+                    name: nameVal,
+                    amount: amountVal,
+                    cycle: state.subCycle,
+                    startDate: dateVal,
+                    emoji: emoji,
+                    author: currentUserName || 'Семья',
+                    lastNotifiedCycle: ''
+                });
+            }
+
+            state.updatedAt = Date.now();
+            triggerHaptic('success');
+            closeSubModal();
+            renderSubscriptions();
+            pushToCloud();
+            checkAndSendSubscriptionReminders();
+        }
+
+        function paySubscriptionNow(subId) {
+            const sub = state.subscriptions.find(function(s) { return s.id === subId; });
+            if (!sub) return;
+
+            const info = getNextBillingInfo(sub);
+            const nextAnchor = addCycleStep(info.nextDate, parseLocalDate(sub.startDate).getDate(), sub.cycle);
+            sub.startDate = nextAnchor.getFullYear() + '-' + String(nextAnchor.getMonth() + 1).padStart(2, '0') + '-' + String(nextAnchor.getDate()).padStart(2, '0');
+            sub.lastNotifiedCycle = '';
+
+            // Добавляем трату в общий бюджет в категорию SUBS
+            addTransaction('expense', sub.amount, 'Подписка: ' + sub.name, 'SUBS', sub.emoji || '🎧');
+            renderSubscriptions();
+        }
+
+        function deleteSubscription(subId) {
+            triggerHaptic('warning');
+            state.subscriptions = state.subscriptions.filter(function(s) { return s.id !== subId; });
+            state.updatedAt = Date.now();
+            renderSubscriptions();
+            pushToCloud();
+        }
+
+        function renderSubscriptions() {
+            const badge = document.getElementById('subs-tab-badge');
+            if (badge) badge.textContent = state.subscriptions.length;
+
+            const countLabel = document.getElementById('subs-count-label');
+            if (countLabel) countLabel.textContent = state.subscriptions.length + ' шт.';
+
+            let monthlyTotal = 0;
+            let yearlyTotal = 0;
+
+            const enriched = state.subscriptions.map(function(sub) {
+                const amt = Number(sub.amount) || 0;
+                if (sub.cycle === 'yearly') {
+                    monthlyTotal += amt / 12;
+                    yearlyTotal += amt;
+                } else {
+                    monthlyTotal += amt;
+                    yearlyTotal += amt * 12;
+                }
+                return {
+                    sub: sub,
+                    info: getNextBillingInfo(sub)
+                };
+            }).sort(function(a, b) {
+                return a.info.daysLeft - b.info.daysLeft;
+            });
+
+            const monthlyEl = document.getElementById('subs-monthly-total');
+            const yearlyEl = document.getElementById('subs-yearly-hint');
+            if (monthlyEl) monthlyEl.textContent = formatNumber(monthlyTotal);
+            if (yearlyEl) yearlyEl.textContent = formatNumber(yearlyTotal) + ' ₽ / год';
+
+            const bannerEl = document.getElementById('subs-next-banner');
+            if (bannerEl) {
+                if (enriched.length === 0) {
+                    bannerEl.textContent = 'Добавь подписки, чтобы видеть ближайшие списания';
+                } else {
+                    const nearest = enriched[0];
+                    const dBadge = formatDaysLeftBadge(nearest.info.daysLeft);
+                    bannerEl.innerHTML = 'Ближайшее списание: <strong class="text-zinc-900 dark:text-white">' + nearest.sub.name + '</strong> (' + formatNumber(nearest.sub.amount) + ' ₽) — <span class="font-mono font-semibold text-limeDark dark:text-limeNeon">' + dBadge.text + '</span>';
+                }
+            }
+
+            const listEl = document.getElementById('subs-list');
+            if (!listEl) return;
+
+            if (enriched.length === 0) {
+                listEl.innerHTML =
+                    '<div class="bento-card rounded-2xl p-6 text-center">' +
+                        '<div class="text-2xl mb-1.5">🎮</div>' +
+                        '<div class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Подписок пока нет</div>' +
+                        '<div class="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">Добавь PS Plus, Яндекс Плюс или VPN — даты рассчитаются сами</div>' +
+                    '</div>';
+                return;
+            }
+
+            listEl.innerHTML = enriched.map(function(entry) {
+                const sub = entry.sub;
+                const info = entry.info;
+                const dBadge = formatDaysLeftBadge(info.daysLeft);
+                const cycleText = sub.cycle === 'yearly' ? 'раз в год' : 'ежемесячно';
+                const badgeStyle = dBadge.urgent
+                    ? 'bg-coralNeon/15 text-coralNeon'
+                    : 'bg-limeDark/10 text-limeDark dark:bg-limeNeon/10 dark:text-limeNeon';
+
+                return (
+                    '<div class="bento-card rounded-2xl p-3.5">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="flex items-center gap-3 min-w-0">' +
+                                '<div class="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/5 flex items-center justify-center text-lg shrink-0">' +
+                                    (sub.emoji || '🎧') +
+                                '</div>' +
+                                '<div class="min-w-0">' +
+                                    '<div class="text-sm font-semibold text-zinc-900 dark:text-white truncate">' + sub.name + '</div>' +
+                                    '<div class="flex items-center gap-1.5 mt-0.5 flex-wrap">' +
+                                        '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded ' + badgeStyle + '">' + dBadge.text + '</span>' +
+                                        '<span class="text-[11px] text-zinc-400 dark:text-zinc-500">' + info.dateLabel + ' · ' + cycleText + '</span>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="text-right shrink-0">' +
+                                '<div class="font-mono font-bold text-sm text-zinc-900 dark:text-white">' + formatNumber(sub.amount) + ' ₽</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-black/5 dark:border-white/5">' +
+                            '<div class="flex items-center gap-1">' +
+                                '<button onclick="openSubModal(' + sub.id + ')" class="spring-btn text-[11px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white px-2 py-1 rounded-lg bg-black/[0.04] dark:bg-white/[0.04]">' +
+                                    'изменить' +
+                                '</button>' +
+                                '<button onclick="deleteSubscription(' + sub.id + ')" class="spring-btn text-[11px] text-zinc-400 hover:text-coralNeon px-2 py-1 rounded-lg">' +
+                                    'удалить' +
+                                '</button>' +
+                            '</div>' +
+                            '<button onclick="paySubscriptionNow(' + sub.id + ')" class="spring-btn text-[11px] font-bold bg-limeDark/10 text-limeDark dark:bg-limeNeon/15 dark:text-limeNeon px-3 py-1 rounded-lg">' +
+                                '✓ Оплатил (в расход)' +
+                            '</button>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }).join('');
+        }
+
+        document.getElementById('sub-modal').addEventListener('click', function(e) {
+            if (e.target.id === 'sub-modal') closeSubModal();
+        });
+
+        // --- Остальная логика бюджета ---
         function changeMonth(delta) {
             triggerHaptic('light');
             const prev = getMonthSummary(state.selectedMonth);
@@ -1062,6 +1598,8 @@
         }
 
         function renderUI(animateFrom, animateNewItem) {
+            renderSubscriptions();
+
             const monthLabelEl = document.getElementById('selected-month-label');
             if (monthLabelEl) monthLabelEl.textContent = formatMonthKeyLabel(state.selectedMonth);
 
@@ -1192,7 +1730,9 @@
             state.updatedAt = Date.now();
             state.filterTag = null;
 
-            playEffect(type, numAmount);
+            if (state.activeTab === 'budget') {
+                playEffect(type, numAmount);
+            }
             renderUI(prev, true);
             pushToCloud();
             sendFamilyPush(authorLabel, finalTitle, numAmount, type);
@@ -1256,7 +1796,7 @@
             for (let i = 0; i < items.length; i++) {
                 const item = items[i];
                 const itemCenter = i * WHEEL_ITEM_HEIGHT;
-                const dist = (itemCenter - scrollTop) / WHEEL_ITEM_HEIGHT; // 0 в центре, -1 сверху, +1 снизу
+                const dist = (itemCenter - scrollTop) / WHEEL_ITEM_HEIGHT;
                 const absDist = Math.abs(dist);
 
                 const scale = Math.max(0.82, 1 - absDist * 0.11);
@@ -1325,28 +1865,44 @@
             if (e.target.id === 'tx-modal') closeModal();
         });
 
+        // --- Защита от случайного сброса с двумя подтверждениями ---
         let resetConfirmTimeout = null;
+        let resetStage = 0; // 0 = покой, 1 = первое подтверждение, 2 = второе подтверждение
         const resetBtn = document.getElementById('reset-btn');
 
+        function clearResetState() {
+            resetStage = 0;
+            resetBtn.textContent = 'сброс';
+            resetBtn.classList.remove('border-amber-400', 'text-amber-500', 'dark:text-amber-400', 'border-coralNeon', 'text-coralNeon', 'font-bold');
+        }
+
         resetBtn.addEventListener('click', function() {
-            if (!resetBtn.dataset.confirming) {
-                resetBtn.dataset.confirming = 'true';
-                resetBtn.textContent = 'месяц?';
-                resetBtn.classList.add('border-coralNeon', 'text-coralNeon');
+            if (resetStage === 0) {
+                resetStage = 1;
+                resetBtn.textContent = 'точно?';
+                resetBtn.classList.add('border-amber-400', 'text-amber-500', 'dark:text-amber-400', 'font-bold');
                 triggerHaptic('warning');
 
-                resetConfirmTimeout = setTimeout(function() {
-                    delete resetBtn.dataset.confirming;
-                    resetBtn.textContent = 'сброс';
-                    resetBtn.classList.remove('border-coralNeon', 'text-coralNeon');
-                }, 2500);
+                clearTimeout(resetConfirmTimeout);
+                resetConfirmTimeout = setTimeout(clearResetState, 2500);
                 return;
             }
 
+            if (resetStage === 1) {
+                resetStage = 2;
+                resetBtn.textContent = 'удалить?!';
+                resetBtn.classList.remove('border-amber-400', 'text-amber-500', 'dark:text-amber-400');
+                resetBtn.classList.add('border-coralNeon', 'text-coralNeon');
+                triggerHaptic('warning');
+
+                clearTimeout(resetConfirmTimeout);
+                resetConfirmTimeout = setTimeout(clearResetState, 2500);
+                return;
+            }
+
+            // Шаг 3: реальный сброс после двух подтверждений
             clearTimeout(resetConfirmTimeout);
-            delete resetBtn.dataset.confirming;
-            resetBtn.textContent = 'сброс';
-            resetBtn.classList.remove('border-coralNeon', 'text-coralNeon');
+            clearResetState();
 
             const prev = getMonthSummary(state.selectedMonth);
             state.transactions = state.transactions.filter(function(tx) { return tx.monthKey !== state.selectedMonth; });
@@ -1360,6 +1916,7 @@
 
         syncDeviceIdToAndroid();
         renderUI();
+        checkAndSendSubscriptionReminders();
         pullFromCloud(true);
     </script>
 </body>
