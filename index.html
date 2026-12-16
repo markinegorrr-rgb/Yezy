@@ -236,7 +236,7 @@
     </section>
 
     <!-- Bento сетка: Доходы и Расходы -->
-    <section class="grid grid-cols-2 gap-3 mb-6">
+    <section class="grid grid-cols-2 gap-3 mb-4">
         <div id="income-card" class="bento-card rounded-2xl p-4">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs text-zinc-500 dark:text-zinc-400">Доходы</span>
@@ -258,10 +258,32 @@
         </div>
     </section>
 
+    <!-- Аналитика расходов по категориям -->
+    <section id="analytics-section" class="hidden bento-card rounded-3xl p-4 mb-5">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Куда ушли деньги</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button id="clear-filter-btn" onclick="clearCategoryFilter()" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-full bg-coralNeon/15 text-coralNeon">
+                    сброс фильтра
+                </button>
+                <button id="toggle-analytics-btn" onclick="toggleAnalyticsExpand()" class="hidden text-[11px] font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/5">
+                    все
+                </button>
+            </div>
+        </div>
+
+        <div id="analytics-list" class="space-y-3"></div>
+    </section>
+
     <!-- История операций -->
     <section>
         <div class="flex items-center justify-between mb-3 px-0.5">
-            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Движ по карте</h2>
+            <div class="flex items-center gap-2">
+                <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Движ по карте</h2>
+                <span id="active-filter-pill" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-coralNeon/15 text-coralNeon"></span>
+            </div>
             <span id="tx-count" class="text-xs font-mono text-zinc-400 dark:text-zinc-500">0 операций</span>
         </div>
 
@@ -299,12 +321,12 @@
 
             <div class="mb-3">
                 <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Категория</label>
-                <div id="categories-grid" class="grid grid-cols-3 gap-1.5"></div>
+                <div id="categories-grid" class="grid grid-cols-3 gap-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
             </div>
 
             <div class="mb-4">
                 <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Комментарий (необязательно)</label>
-                <input id="title-input" type="text" placeholder="Например: Кофе с собой" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-black/30 dark:focus:border-white/30 rounded-xl px-3.5 py-2 text-sm text-zinc-900 dark:text-white outline-none">
+                <input id="title-input" type="text" placeholder="Например: Большой латте" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-black/30 dark:focus:border-white/30 rounded-xl px-3.5 py-2 text-sm text-zinc-900 dark:text-white outline-none">
             </div>
 
             <button id="submit-tx-btn" onclick="submitTransaction()" class="spring-btn w-full py-3 rounded-2xl font-bold text-sm bg-coralNeon text-white">
@@ -501,14 +523,32 @@
                 { id: 'INVEST', label: 'Инвест', emoji: '📈' }
             ],
             expense: [
-                { id: 'FOOD', label: 'Еда / кофе', emoji: '☕' },
-                { id: 'TAXI', label: 'Такси', emoji: '🚕' },
-                { id: 'CHILL', label: 'Чилл / туса', emoji: '🪩' },
-                { id: 'SHOP', label: 'Шмотки', emoji: '🛍️' },
-                { id: 'SUBS', label: 'Подписки', emoji: '🎧' },
-                { id: 'OTHER', label: 'Разное', emoji: '👾' }
+                { id: 'MEAL', label: 'Еда', emoji: '🍔', color: '#FF3B6B' },
+                { id: 'COFFEE', label: 'Кофе', emoji: '☕', color: '#D97706' },
+                { id: 'DODO', label: 'Додо Пицца', emoji: '🍕', color: '#FF6900' },
+                { id: 'VKUSNO', label: 'Вкусно и точка', emoji: '🍟', color: '#E11D48' },
+                { id: 'BK', label: 'Бургер Кинг', emoji: '👑', color: '#F59E0B' },
+                { id: 'KAIFA', label: 'kaifa', emoji: '🥡', color: '#10B981' },
+                { id: 'DIXY', label: 'Дикси', emoji: '🟠', color: '#F97316' },
+                { id: 'MAGNIT', label: 'Магнит', emoji: '🔴', color: '#EF4444' },
+                { id: 'PYATERKA', label: 'Пятёрочка', emoji: '🟢', color: '#22C55E' },
+                { id: 'FIXPRICE', label: 'Fix Price', emoji: '🏷️', color: '#06B6D4' },
+                { id: 'TOBACCO', label: 'Табачка', emoji: '🚬', color: '#8B5CF6' },
+                { id: 'TAXI', label: 'Такси', emoji: '🚕', color: '#EAB308' },
+                { id: 'CHILL', label: 'Чилл / туса', emoji: '🪩', color: '#EC4899' },
+                { id: 'SHOP', label: 'Шмотки', emoji: '🛍️', color: '#3B82F6' },
+                { id: 'SUBS', label: 'Подписки', emoji: '🎧', color: '#6366F1' },
+                { id: 'OTHER', label: 'Разное', emoji: '👾', color: '#71717A' }
             ]
         };
+
+        // Справочник для красивого отображения категорий в аналитике (включая старый тег FOOD)
+        const EXPENSE_META_MAP = {
+            FOOD: { id: 'FOOD', label: 'Еда / кофе', emoji: '☕', color: '#FF3B6B' }
+        };
+        CATEGORIES.expense.forEach(function(c) {
+            EXPENSE_META_MAP[c.id] = c;
+        });
 
         const DB_CANDIDATES = [
             'https://spendlyfam-default-rtdb.europe-west1.firebasedatabase.app',
@@ -524,7 +564,9 @@
             transactions: [],
             updatedAt: 0,
             currentModalType: 'expense',
-            selectedCategory: null
+            selectedCategory: null,
+            filterTag: null,
+            analyticsExpanded: false
         };
 
         function normalizeTransactions(raw) {
@@ -563,6 +605,43 @@
                 expense: expense,
                 transactions: monthTx
             };
+        }
+
+        function getExpenseBreakdown(monthTx, totalExpense) {
+            const map = {};
+            for (let i = 0; i < monthTx.length; i++) {
+                const tx = monthTx[i];
+                if (!tx || tx.type !== 'expense') continue;
+                const tag = tx.tag || 'OTHER';
+                const amt = Number(tx.amount) || 0;
+                if (!map[tag]) {
+                    const meta = EXPENSE_META_MAP[tag] || {
+                        id: tag,
+                        label: tx.title || tag,
+                        emoji: tx.emoji || '💸',
+                        color: '#FF3B6B'
+                    };
+                    map[tag] = {
+                        id: tag,
+                        label: meta.label,
+                        emoji: meta.emoji,
+                        color: meta.color,
+                        amount: 0,
+                        count: 0
+                    };
+                }
+                map[tag].amount += amt;
+                map[tag].count += 1;
+            }
+
+            const items = Object.values(map).sort(function(a, b) {
+                return b.amount - a.amount;
+            });
+
+            return items.map(function(item) {
+                const pct = totalExpense > 0 ? Math.round((item.amount / totalExpense) * 100) : 0;
+                return Object.assign({}, item, { percent: pct });
+            });
         }
 
         try {
@@ -707,6 +786,7 @@
             triggerHaptic('light');
             const prev = getMonthSummary(state.selectedMonth);
             state.selectedMonth = shiftMonthKey(state.selectedMonth, delta);
+            state.filterTag = null;
             renderUI(prev);
         }
 
@@ -714,7 +794,26 @@
             triggerHaptic('light');
             const prev = getMonthSummary(state.selectedMonth);
             state.selectedMonth = getCurrentMonthKey();
+            state.filterTag = null;
             renderUI(prev);
+        }
+
+        function toggleCategoryFilter(tag) {
+            triggerHaptic('light');
+            state.filterTag = state.filterTag === tag ? null : tag;
+            renderUI();
+        }
+
+        function clearCategoryFilter() {
+            triggerHaptic('light');
+            state.filterTag = null;
+            renderUI();
+        }
+
+        function toggleAnalyticsExpand() {
+            triggerHaptic('light');
+            state.analyticsExpanded = !state.analyticsExpanded;
+            renderUI();
         }
 
         function formatNumber(num) {
@@ -823,6 +922,60 @@
             return count + ' операций';
         }
 
+        function renderAnalytics(summary) {
+            const section = document.getElementById('analytics-section');
+            const listEl = document.getElementById('analytics-list');
+            const toggleBtn = document.getElementById('toggle-analytics-btn');
+            const clearFilterBtn = document.getElementById('clear-filter-btn');
+            if (!section || !listEl) return;
+
+            const breakdown = getExpenseBreakdown(summary.transactions, summary.expense);
+            if (breakdown.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+
+            if (clearFilterBtn) {
+                if (state.filterTag) clearFilterBtn.classList.remove('hidden');
+                else clearFilterBtn.classList.add('hidden');
+            }
+
+            const MAX_VISIBLE = 4;
+            if (toggleBtn) {
+                if (breakdown.length > MAX_VISIBLE) {
+                    toggleBtn.classList.remove('hidden');
+                    toggleBtn.textContent = state.analyticsExpanded ? 'свернуть' : 'все (' + breakdown.length + ')';
+                } else {
+                    toggleBtn.classList.add('hidden');
+                }
+            }
+
+            const visibleItems = state.analyticsExpanded ? breakdown : breakdown.slice(0, MAX_VISIBLE);
+
+            listEl.innerHTML = visibleItems.map(function(item) {
+                const isSelected = state.filterTag === item.id;
+                const barWidth = Math.max(item.percent, 3);
+                return (
+                    '<div onclick="toggleCategoryFilter(\'' + item.id + '\')" class="cursor-pointer rounded-xl p-2 -mx-2 transition-colors ' + (
+                        isSelected ? 'bg-coralNeon/10 ring-1 ring-coralNeon/40' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.03]'
+                    ) + '">' +
+                        '<div class="flex items-center justify-between text-xs mb-1.5">' +
+                            '<div class="flex items-center gap-2 min-w-0">' +
+                                '<span class="text-sm shrink-0">' + item.emoji + '</span>' +
+                                '<span class="font-medium text-zinc-800 dark:text-zinc-200 truncate">' + item.label + '</span>' +
+                                '<span class="font-mono text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0">' + item.percent + '%</span>' +
+                            '</div>' +
+                            '<span class="font-mono font-bold text-zinc-900 dark:text-white shrink-0 ml-2">' + formatNumber(item.amount) + ' ₽</span>' +
+                        '</div>' +
+                        '<div class="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800/90 rounded-full overflow-hidden">' +
+                            '<div class="h-full rounded-full transition-all duration-500" style="width: ' + barWidth + '%; background-color: ' + item.color + '"></div>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }).join('');
+        }
+
         function renderUI(animateFrom, animateNewItem) {
             const monthLabelEl = document.getElementById('selected-month-label');
             if (monthLabelEl) monthLabelEl.textContent = formatMonthKeyLabel(state.selectedMonth);
@@ -856,24 +1009,45 @@
                 : (summary.expense > 0 ? 100 : 0);
             document.getElementById('spend-percent').textContent = percent + '%';
             document.getElementById('spend-progress-bar').style.width = percent + '%';
-            document.getElementById('tx-count').textContent = getTxCountText(summary.transactions.length);
+
+            renderAnalytics(summary);
+
+            const visibleTx = state.filterTag
+                ? summary.transactions.filter(function(tx) { return tx.type === 'expense' && tx.tag === state.filterTag; })
+                : summary.transactions;
+
+            const filterPill = document.getElementById('active-filter-pill');
+            if (filterPill) {
+                if (state.filterTag) {
+                    const meta = EXPENSE_META_MAP[state.filterTag];
+                    filterPill.textContent = (meta ? meta.emoji + ' ' + meta.label : state.filterTag) + ' ×';
+                    filterPill.onclick = clearCategoryFilter;
+                    filterPill.classList.remove('hidden');
+                } else {
+                    filterPill.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('tx-count').textContent = getTxCountText(visibleTx.length);
 
             const listEl = document.getElementById('transactions-list');
-            if (summary.transactions.length === 0) {
+            if (visibleTx.length === 0) {
                 listEl.innerHTML =
                     '<div class="bento-card rounded-2xl p-6 text-center">' +
                         '<div class="text-2xl mb-1.5">🫧</div>' +
-                        '<div class="text-sm font-medium text-zinc-700 dark:text-zinc-300">В этом месяце пусто</div>' +
+                        '<div class="text-sm font-medium text-zinc-700 dark:text-zinc-300">' + (state.filterTag ? 'По этой категории пусто' : 'В этом месяце пусто') + '</div>' +
                         '<div class="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">Операции за ' + formatMonthKeyLabel(state.selectedMonth) + ' появятся здесь</div>' +
                     '</div>';
                 return;
             }
 
-            listEl.innerHTML = summary.transactions.map(function(tx, index) {
+            listEl.innerHTML = visibleTx.map(function(tx, index) {
                 const isInc = tx.type === 'income';
                 const authorBadge = tx.author
                     ? '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-limeDark/10 text-limeDark dark:bg-limeNeon/10 dark:text-limeNeon">' + tx.author + '</span>'
                     : '';
+                const tagMeta = EXPENSE_META_MAP[tx.tag];
+                const tagLabel = tagMeta ? tagMeta.label : (tx.tag || '');
                 return (
                     '<div class="bento-card rounded-2xl p-3.5 flex items-center justify-between ' + (index === 0 && animateNewItem ? 'tx-enter' : '') + '">' +
                         '<div class="flex items-center gap-3 min-w-0">' +
@@ -884,7 +1058,7 @@
                                 '<div class="text-sm font-medium text-zinc-900 dark:text-white truncate">' + (tx.title || '') + '</div>' +
                                 '<div class="flex items-center gap-1.5 mt-0.5 flex-wrap">' +
                                     authorBadge +
-                                    '<span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/5 text-zinc-500 dark:text-zinc-400">' + (tx.tag || '') + '</span>' +
+                                    '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/5 text-zinc-500 dark:text-zinc-400">' + tagLabel + '</span>' +
                                     '<span class="text-[11px] text-zinc-400 dark:text-zinc-500">' + (tx.time || '') + '</span>' +
                                 '</div>' +
                             '</div>' +
@@ -931,6 +1105,7 @@
             });
 
             state.updatedAt = Date.now();
+            state.filterTag = null;
 
             playEffect(type, numAmount);
             renderUI(prev, true);
@@ -975,12 +1150,12 @@
             grid.innerHTML = cats.map(function(cat) {
                 const isSelected = state.selectedCategory && state.selectedCategory.id === cat.id;
                 return (
-                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex items-center gap-2 p-2 rounded-xl border text-xs text-left transition-colors ' + (
+                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex items-center gap-1.5 p-2 rounded-xl border text-xs text-left transition-colors ' + (
                         isSelected
                             ? activeBorder
                             : 'border-black/10 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-oled dark:text-zinc-400'
                     ) + '">' +
-                        '<span>' + cat.emoji + '</span>' +
+                        '<span class="shrink-0">' + cat.emoji + '</span>' +
                         '<span class="truncate">' + cat.label + '</span>' +
                     '</button>'
                 );
@@ -1039,6 +1214,7 @@
             const prev = getMonthSummary(state.selectedMonth);
             state.transactions = state.transactions.filter(function(tx) { return tx.monthKey !== state.selectedMonth; });
             state.updatedAt = Date.now();
+            state.filterTag = null;
 
             triggerHaptic('success');
             renderUI(prev);
