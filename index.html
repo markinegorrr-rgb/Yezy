@@ -166,6 +166,83 @@
         .modal-backdrop.open .modal-sheet {
             transform: translateY(0);
         }
+
+        /* --- iOS Wheel Picker --- */
+        .ios-wheel-wrapper {
+            position: relative;
+            height: 132px;
+            border-radius: 18px;
+            overflow: hidden;
+            perspective: 900px;
+        }
+
+        .ios-wheel-scroll {
+            height: 100%;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-top: 44px;
+            padding-bottom: 44px;
+            overscroll-behavior-y: contain;
+        }
+
+        .ios-wheel-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ios-wheel-item {
+            height: 44px;
+            scroll-snap-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: transform 0.08s linear, opacity 0.08s linear, color 0.12s ease;
+            cursor: pointer;
+        }
+
+        .ios-wheel-highlight {
+            position: absolute;
+            top: 44px;
+            left: 8px;
+            right: 8px;
+            height: 44px;
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 1;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .ios-wheel-fade-top,
+        .ios-wheel-fade-bottom {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 42px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .ios-wheel-fade-top {
+            top: 0;
+            background: linear-gradient(to bottom, rgba(244, 244, 245, 0.96) 15%, rgba(244, 244, 245, 0) 100%);
+        }
+
+        .ios-wheel-fade-bottom {
+            bottom: 0;
+            background: linear-gradient(to top, rgba(244, 244, 245, 0.96) 15%, rgba(244, 244, 245, 0) 100%);
+        }
+
+        html.dark .ios-wheel-fade-top {
+            background: linear-gradient(to bottom, rgba(9, 9, 11, 0.96) 15%, rgba(9, 9, 11, 0) 100%);
+        }
+
+        html.dark .ios-wheel-fade-bottom {
+            background: linear-gradient(to top, rgba(9, 9, 11, 0.96) 15%, rgba(9, 9, 11, 0) 100%);
+        }
     </style>
 </head>
 <body class="min-h-screen pb-28 px-4 pt-4 max-w-md mx-auto bg-zinc-50 text-zinc-900 dark:bg-oled dark:text-zinc-50">
@@ -319,9 +396,18 @@
                 <input id="amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-limeDark dark:focus:border-limeNeon rounded-2xl px-4 py-2.5 font-mono font-bold text-2xl text-zinc-900 dark:text-white outline-none transition-colors">
             </div>
 
+            <!-- iOS Барабан выбора категории -->
             <div class="mb-3">
-                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Категория</label>
-                <div id="categories-grid" class="grid grid-cols-3 gap-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="text-xs text-zinc-500 dark:text-zinc-400">Категория</label>
+                    <span class="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">крути барабан ↕</span>
+                </div>
+                <div class="ios-wheel-wrapper bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10">
+                    <div id="wheel-highlight" class="ios-wheel-highlight border border-coralNeon/40 bg-coralNeon/10"></div>
+                    <div class="ios-wheel-fade-top"></div>
+                    <div id="wheel-scroll" class="ios-wheel-scroll"></div>
+                    <div class="ios-wheel-fade-bottom"></div>
+                </div>
             </div>
 
             <div class="mb-4">
@@ -542,7 +628,6 @@
             ]
         };
 
-        // Справочник для красивого отображения категорий в аналитике (включая старый тег FOOD)
         const EXPENSE_META_MAP = {
             FOOD: { id: 'FOOD', label: 'Еда / кофе', emoji: '☕', color: '#FF3B6B' }
         };
@@ -1113,6 +1198,86 @@
             sendFamilyPush(authorLabel, finalTitle, numAmount, type);
         }
 
+        // --- iOS Wheel Picker Логика ---
+        const WHEEL_ITEM_HEIGHT = 44;
+        let lastWheelIndex = -1;
+
+        function buildCategoryWheel() {
+            const scrollEl = document.getElementById('wheel-scroll');
+            const highlightEl = document.getElementById('wheel-highlight');
+            const cats = CATEGORIES[state.currentModalType];
+
+            if (highlightEl) {
+                highlightEl.className = 'ios-wheel-highlight border ' + (
+                    state.currentModalType === 'income'
+                        ? 'border-limeDark/40 bg-limeDark/10 dark:border-limeNeon/40 dark:bg-limeNeon/10'
+                        : 'border-coralNeon/40 bg-coralNeon/10'
+                );
+            }
+
+            scrollEl.innerHTML = cats.map(function(cat, idx) {
+                return (
+                    '<div class="ios-wheel-item" data-index="' + idx + '" onclick="scrollWheelToIndex(' + idx + ')">' +
+                        '<span class="text-lg leading-none">' + cat.emoji + '</span>' +
+                        '<span>' + cat.label + '</span>' +
+                    '</div>'
+                );
+            }).join('');
+
+            lastWheelIndex = 0;
+            state.selectedCategory = cats[0];
+            scrollEl.scrollTop = 0;
+            updateWheelVisuals();
+        }
+
+        function scrollWheelToIndex(idx) {
+            const scrollEl = document.getElementById('wheel-scroll');
+            if (!scrollEl) return;
+            scrollEl.scrollTo({
+                top: idx * WHEEL_ITEM_HEIGHT,
+                behavior: 'smooth'
+            });
+        }
+
+        function updateWheelVisuals() {
+            const scrollEl = document.getElementById('wheel-scroll');
+            if (!scrollEl) return;
+            const cats = CATEGORIES[state.currentModalType];
+            const items = scrollEl.querySelectorAll('.ios-wheel-item');
+            const scrollTop = scrollEl.scrollTop;
+
+            const activeIdx = Math.max(0, Math.min(cats.length - 1, Math.round(scrollTop / WHEEL_ITEM_HEIGHT)));
+            if (activeIdx !== lastWheelIndex) {
+                lastWheelIndex = activeIdx;
+                state.selectedCategory = cats[activeIdx];
+                triggerHaptic('light');
+            }
+
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i];
+                const itemCenter = i * WHEEL_ITEM_HEIGHT;
+                const dist = (itemCenter - scrollTop) / WHEEL_ITEM_HEIGHT; // 0 в центре, -1 сверху, +1 снизу
+                const absDist = Math.abs(dist);
+
+                const scale = Math.max(0.82, 1 - absDist * 0.11);
+                const rotateX = Math.max(-45, Math.min(45, dist * -24));
+                const opacity = Math.max(0.28, 1 - absDist * 0.42);
+
+                item.style.transform = 'scale(' + scale + ') rotateX(' + rotateX + 'deg)';
+                item.style.opacity = opacity;
+
+                if (i === activeIdx) {
+                    item.classList.add('font-bold', 'text-zinc-900', 'dark:text-white');
+                    item.classList.remove('text-zinc-500', 'dark:text-zinc-400');
+                } else {
+                    item.classList.remove('font-bold', 'text-zinc-900', 'dark:text-white');
+                    item.classList.add('text-zinc-500', 'dark:text-zinc-400');
+                }
+            }
+        }
+
+        document.getElementById('wheel-scroll').addEventListener('scroll', updateWheelVisuals, { passive: true });
+
         function openModal(type) {
             triggerHaptic('light');
             state.currentModalType = type;
@@ -1125,48 +1290,20 @@
                 isIncome ? 'bg-limeNeon text-oled' : 'bg-coralNeon text-white'
             );
 
-            const cats = CATEGORIES[type];
-            state.selectedCategory = cats[0];
-            renderCategories();
+            buildCategoryWheel();
 
             document.getElementById('amount-input').value = '';
             document.getElementById('title-input').value = '';
             document.getElementById('tx-modal').classList.add('open');
-            setTimeout(function() { document.getElementById('amount-input').focus(); }, 150);
+            setTimeout(function() {
+                updateWheelVisuals();
+                document.getElementById('amount-input').focus();
+            }, 150);
         }
 
         function closeModal() {
             document.getElementById('tx-modal').classList.remove('open');
             document.getElementById('amount-input').blur();
-        }
-
-        function renderCategories() {
-            const grid = document.getElementById('categories-grid');
-            const cats = CATEGORIES[state.currentModalType];
-            const activeBorder = state.currentModalType === 'income'
-                ? 'border-limeDark bg-limeDark/10 text-zinc-900 dark:border-limeNeon dark:bg-limeNeon/10 dark:text-white'
-                : 'border-coralNeon bg-coralNeon/10 text-zinc-900 dark:text-white';
-
-            grid.innerHTML = cats.map(function(cat) {
-                const isSelected = state.selectedCategory && state.selectedCategory.id === cat.id;
-                return (
-                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex items-center gap-1.5 p-2 rounded-xl border text-xs text-left transition-colors ' + (
-                        isSelected
-                            ? activeBorder
-                            : 'border-black/10 bg-zinc-100 text-zinc-600 dark:border-white/10 dark:bg-oled dark:text-zinc-400'
-                    ) + '">' +
-                        '<span class="shrink-0">' + cat.emoji + '</span>' +
-                        '<span class="truncate">' + cat.label + '</span>' +
-                    '</button>'
-                );
-            }).join('');
-        }
-
-        function selectCategory(catId) {
-            triggerHaptic('light');
-            const cats = CATEGORIES[state.currentModalType];
-            state.selectedCategory = cats.find(function(c) { return c.id === catId; }) || cats[0];
-            renderCategories();
         }
 
         function submitTransaction() {
