@@ -324,7 +324,6 @@
 
     <!-- ==================== ВКЛАДКА 2: ПОДПИСКИ (БЕЗ ПОДСЧЁТА РАСХОДОВ) ==================== -->
     <div id="view-subs" class="hidden">
-        <!-- Заголовок списка подписок -->
         <div class="flex items-center justify-between mb-3 px-0.5">
             <div class="flex items-center gap-2">
                 <h2 class="text-base font-semibold text-zinc-900 dark:text-white">Активные сервисы</h2>
@@ -335,7 +334,6 @@
 
         <div id="subs-list" class="space-y-2.5"></div>
 
-        <!-- Нижняя кнопка добавления подписки -->
         <div class="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-zinc-50 via-zinc-50/95 dark:from-oled dark:via-oled/95 to-transparent max-w-md mx-auto z-30">
             <button onclick="openSubModal()" class="spring-btn w-full flex items-center justify-center gap-2 bg-limeNeon text-oled font-bold text-sm py-3.5 rounded-2xl shadow-[0_6px_20px_rgba(198,255,0,0.3)] dark:shadow-[0_0_25px_rgba(198,255,0,0.25)]">
                 <span class="text-lg leading-none">+</span>
@@ -344,33 +342,32 @@
         </div>
     </div>
 
-    <!-- Модальное окно добавления операции -->
+    <!-- Модальное окно добавления операции (КОМПАКТНОЕ — ВСЁ НА ОДНОМ ЭКРАНЕ) -->
     <div id="tx-modal" class="modal-backdrop fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center">
-        <div class="modal-sheet w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-3xl p-4 pb-6">
-            <div class="w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-3"></div>
+        <div class="modal-sheet w-full max-w-md bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-3xl px-3.5 pt-2.5 pb-4">
+            <div class="w-9 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-2"></div>
             
-            <div class="flex items-center justify-between mb-3">
-                <h3 id="modal-title" class="text-base font-bold text-zinc-900 dark:text-white">Новый расход</h3>
-                <button onclick="closeModal()" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-sm px-2 py-1">Закрыть</button>
+            <div class="flex items-center justify-between mb-2">
+                <h3 id="modal-title" class="text-sm font-bold text-zinc-900 dark:text-white">Новый расход</h3>
+                <button onclick="closeModal()" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-xs px-2 py-0.5">Закрыть</button>
             </div>
 
-            <div class="mb-3">
-                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Сумма (₽)</label>
-                <input id="amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-limeDark dark:focus:border-limeNeon rounded-2xl px-4 py-2.5 font-mono font-bold text-2xl text-zinc-900 dark:text-white outline-none transition-colors">
+            <div class="mb-2">
+                <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-0.5">Сумма (₽)</label>
+                <input id="amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-limeDark dark:focus:border-limeNeon rounded-xl px-3 py-1.5 font-mono font-bold text-xl text-zinc-900 dark:text-white outline-none transition-colors">
             </div>
 
-            <!-- Обычная сетка категорий -->
-            <div class="mb-3">
-                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Категория</label>
-                <div id="categories-grid" class="grid grid-cols-3 gap-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+            <!-- Компактная сетка категорий в 4 колонки — всё видно без прокрутки -->
+            <div class="mb-2">
+                <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Категория</label>
+                <div id="categories-grid" class="grid grid-cols-4 gap-1"></div>
             </div>
 
-            <div class="mb-4">
-                <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1">Комментарий (необязательно)</label>
-                <input id="title-input" type="text" placeholder="Например: Большой латте" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-black/30 dark:focus:border-white/30 rounded-xl px-3.5 py-2 text-sm text-zinc-900 dark:text-white outline-none">
+            <div class="mb-2.5">
+                <input id="title-input" type="text" placeholder="Комментарий (необязательно)" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-black/30 dark:focus:border-white/30 rounded-xl px-3 py-1.5 text-xs text-zinc-900 dark:text-white outline-none">
             </div>
 
-            <button id="submit-tx-btn" onclick="submitTransaction()" class="spring-btn w-full py-3 rounded-2xl font-bold text-sm bg-coralNeon text-white">
+            <button id="submit-tx-btn" onclick="submitTransaction()" class="spring-btn w-full py-2.5 rounded-2xl font-bold text-sm bg-coralNeon text-white">
                 Добавить расход
             </button>
         </div>
@@ -386,7 +383,6 @@
                 <button onclick="closeSubModal()" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-sm px-2 py-1">Закрыть</button>
             </div>
 
-            <!-- Быстрые пресеты -->
             <div id="sub-presets-block" class="mb-3">
                 <label class="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Быстрый выбор</label>
                 <div class="flex gap-1.5 overflow-x-auto pb-1">
@@ -602,13 +598,31 @@
             setTimeout(openNameModal, 250);
         }
 
+        // --- Виброотклик (Telegram + AndroidBridge + Web Vibration API) ---
         function triggerHaptic(type) {
             type = type || 'light';
+
             try {
                 if (tg && tg.HapticFeedback) {
                     if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
                     else if (type === 'warning') tg.HapticFeedback.notificationOccurred('warning');
                     else tg.HapticFeedback.impactOccurred(type);
+                }
+            } catch (e) {}
+
+            try {
+                if (window.AndroidBridge && window.AndroidBridge.vibrate) {
+                    window.AndroidBridge.vibrate(type);
+                    return;
+                }
+            } catch (e) {}
+
+            try {
+                if (navigator && navigator.vibrate) {
+                    if (type === 'success') navigator.vibrate([25, 45, 35]);
+                    else if (type === 'medium') navigator.vibrate(40);
+                    else if (type === 'warning') navigator.vibrate([50, 30, 50]);
+                    else navigator.vibrate(15);
                 }
             } catch (e) {}
         }
@@ -653,7 +667,7 @@
                 { id: 'COFFEE', label: 'Кофе', emoji: '☕', color: '#D97706' },
                 { id: 'SHOPPING', label: 'Шоппинг', emoji: '🛒', color: '#A855F7' },
                 { id: 'DODO', label: 'Додо Пицца', emoji: '🍕', color: '#FF6900' },
-                { id: 'VKUSNO', label: 'Вкусно и точка', emoji: '🍟', color: '#E11D48' },
+                { id: 'VKUSNO', label: 'Вкусно', emoji: '🍟', color: '#E11D48' },
                 { id: 'BK', label: 'Бургер Кинг', emoji: '👑', color: '#F59E0B' },
                 { id: 'KAIFA', label: 'kaifa', emoji: '🥡', color: '#10B981' },
                 { id: 'DIXY', label: 'Дикси', emoji: '🟠', color: '#F97316' },
@@ -662,7 +676,7 @@
                 { id: 'FIXPRICE', label: 'Fix Price', emoji: '🏷️', color: '#06B6D4' },
                 { id: 'TOBACCO', label: 'Табачка', emoji: '🚬', color: '#8B5CF6' },
                 { id: 'TAXI', label: 'Такси', emoji: '🚕', color: '#EAB308' },
-                { id: 'CHILL', label: 'Чилл / туса', emoji: '🪩', color: '#EC4899' },
+                { id: 'CHILL', label: 'Чилл', emoji: '🪩', color: '#EC4899' },
                 { id: 'SHOP', label: 'Шмотки', emoji: '🛍️', color: '#3B82F6' },
                 { id: 'SUBS', label: 'Подписки', emoji: '🎧', color: '#6366F1' },
                 { id: 'OTHER', label: 'Разное', emoji: '👾', color: '#71717A' }
@@ -937,7 +951,6 @@
 
         setInterval(function() { pullFromCloud(false); }, 3000);
 
-        // --- Переключение вкладок с сохранением в текущей сессии ---
         function applyActiveTabUI(tab) {
             state.activeTab = tab;
             try { sessionStorage.setItem(SESSION_TAB_KEY, tab); } catch (e) {}
@@ -978,7 +991,6 @@
             }
         });
 
-        // --- Логика расчёта дат подписок и автонапоминаний за 2 дня ---
         function parseLocalDate(isoStr) {
             const parts = String(isoStr || getTodayIsoDate()).split('-').map(Number);
             return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
@@ -1111,7 +1123,6 @@
             }
 
             document.getElementById('sub-modal').classList.add('open');
-            setTimeout(function() { document.getElementById('sub-name-input').focus(); }, 150);
         }
 
         function closeSubModal() {
@@ -1294,7 +1305,6 @@
             if (e.target.id === 'sub-modal') closeSubModal();
         });
 
-        // --- Остальная логика бюджета ---
         function changeMonth(delta) {
             triggerHaptic('light');
             const prev = getMonthSummary(state.selectedMonth);
@@ -1630,12 +1640,14 @@
             sendFamilyPush(authorLabel, finalTitle, numAmount, type);
         }
 
-        // --- Обычная сетка выбора категорий ---
+        // --- Компактная сетка выбора категорий (4 колонки, без скролла) ---
         function renderCategoryGrid() {
             const gridEl = document.getElementById('categories-grid');
             if (!gridEl) return;
             const cats = CATEGORIES[state.currentModalType];
             const isIncome = state.currentModalType === 'income';
+
+            gridEl.className = isIncome ? 'grid grid-cols-3 gap-1.5' : 'grid grid-cols-4 gap-1';
 
             if (!state.selectedCategory || !cats.some(function(c) { return c.id === state.selectedCategory.id; })) {
                 state.selectedCategory = cats[0];
@@ -1649,8 +1661,8 @@
                 const inactiveCls = 'border-black/10 bg-zinc-100 text-zinc-700 dark:border-white/10 dark:bg-oled dark:text-zinc-300';
 
                 return (
-                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl border text-[11px] leading-tight text-center ' + (isSelected ? activeCls : inactiveCls) + '">' +
-                        '<span class="text-base leading-none">' + cat.emoji + '</span>' +
+                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-lg border text-[10px] leading-tight text-center ' + (isSelected ? activeCls : inactiveCls) + '">' +
+                        '<span class="text-sm leading-none">' + cat.emoji + '</span>' +
                         '<span class="truncate w-full">' + cat.label + '</span>' +
                     '</button>'
                 );
@@ -1674,7 +1686,7 @@
             document.getElementById('modal-title').textContent = isIncome ? 'Пополнить общий счёт' : 'Новый расход';
             const submitBtn = document.getElementById('submit-tx-btn');
             submitBtn.textContent = isIncome ? 'Пополнить' : 'Добавить расход';
-            submitBtn.className = 'spring-btn w-full py-3 rounded-2xl font-bold text-sm ' + (
+            submitBtn.className = 'spring-btn w-full py-2.5 rounded-2xl font-bold text-sm ' + (
                 isIncome ? 'bg-limeNeon text-oled' : 'bg-coralNeon text-white'
             );
 
@@ -1684,9 +1696,6 @@
             document.getElementById('amount-input').value = '';
             document.getElementById('title-input').value = '';
             document.getElementById('tx-modal').classList.add('open');
-            setTimeout(function() {
-                document.getElementById('amount-input').focus();
-            }, 150);
         }
 
         function closeModal() {
@@ -1713,7 +1722,6 @@
             if (e.target.id === 'tx-modal') closeModal();
         });
 
-        // --- Защита от случайного сброса с двумя подтверждениями ---
         let resetConfirmTimeout = null;
         let resetStage = 0;
         const resetBtn = document.getElementById('reset-btn');
