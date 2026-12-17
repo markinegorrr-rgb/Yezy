@@ -342,32 +342,30 @@
         </div>
     </div>
 
-    <!-- Модальное окно добавления операции (КОМПАКТНОЕ — ВСЁ НА ОДНОМ ЭКРАНЕ) -->
+    <!-- Модальное окно добавления операции (УЛЬТРАКОМПАКТНОЕ — ВСЁ ВИДНО НАД КЛАВИАТУРОЙ) -->
     <div id="tx-modal" class="modal-backdrop fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center">
-        <div class="modal-sheet w-full max-w-md bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-3xl px-3.5 pt-2.5 pb-4">
-            <div class="w-9 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-2"></div>
+        <div class="modal-sheet w-full max-w-md bg-white dark:bg-[#121215] border-t border-black/10 dark:border-white/10 rounded-t-2xl px-3 pt-2 pb-2.5">
+            <div class="w-8 h-0.5 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-1.5"></div>
             
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-1.5">
                 <h3 id="modal-title" class="text-sm font-bold text-zinc-900 dark:text-white">Новый расход</h3>
-                <button onclick="closeModal()" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-xs px-2 py-0.5">Закрыть</button>
+                <button onclick="closeModal()" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-xs px-1.5 py-0.5">Закрыть</button>
+            </div>
+
+            <div class="mb-1.5">
+                <input id="amount-input" type="number" inputmode="decimal" placeholder="Сумма (₽)" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-limeDark dark:focus:border-limeNeon rounded-xl px-3 py-1.5 font-mono font-bold text-lg text-zinc-900 dark:text-white outline-none transition-colors">
+            </div>
+
+            <!-- Плотная сетка категорий (5 колонок для расходов) — не уезжает при открытой клавиатуре -->
+            <div class="mb-1.5">
+                <div id="categories-grid" class="grid grid-cols-5 gap-1"></div>
             </div>
 
             <div class="mb-2">
-                <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-0.5">Сумма (₽)</label>
-                <input id="amount-input" type="number" inputmode="decimal" placeholder="0" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-limeDark dark:focus:border-limeNeon rounded-xl px-3 py-1.5 font-mono font-bold text-xl text-zinc-900 dark:text-white outline-none transition-colors">
+                <input id="title-input" type="text" placeholder="Комментарий (необязательно)" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-black/30 dark:focus:border-white/30 rounded-lg px-2.5 py-1 text-xs text-zinc-900 dark:text-white outline-none">
             </div>
 
-            <!-- Компактная сетка категорий в 4 колонки — всё видно без прокрутки -->
-            <div class="mb-2">
-                <label class="block text-[11px] text-zinc-500 dark:text-zinc-400 mb-1">Категория</label>
-                <div id="categories-grid" class="grid grid-cols-4 gap-1"></div>
-            </div>
-
-            <div class="mb-2.5">
-                <input id="title-input" type="text" placeholder="Комментарий (необязательно)" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-black/30 dark:focus:border-white/30 rounded-xl px-3 py-1.5 text-xs text-zinc-900 dark:text-white outline-none">
-            </div>
-
-            <button id="submit-tx-btn" onclick="submitTransaction()" class="spring-btn w-full py-2.5 rounded-2xl font-bold text-sm bg-coralNeon text-white">
+            <button id="submit-tx-btn" onclick="submitTransaction()" class="spring-btn w-full py-2 rounded-xl font-bold text-xs bg-coralNeon text-white">
                 Добавить расход
             </button>
         </div>
@@ -666,14 +664,14 @@
                 { id: 'MEAL', label: 'Еда', emoji: '🍔', color: '#FF3B6B' },
                 { id: 'COFFEE', label: 'Кофе', emoji: '☕', color: '#D97706' },
                 { id: 'SHOPPING', label: 'Шоппинг', emoji: '🛒', color: '#A855F7' },
-                { id: 'DODO', label: 'Додо Пицца', emoji: '🍕', color: '#FF6900' },
+                { id: 'DODO', label: 'Додо', emoji: '🍕', color: '#FF6900' },
                 { id: 'VKUSNO', label: 'Вкусно', emoji: '🍟', color: '#E11D48' },
-                { id: 'BK', label: 'Бургер Кинг', emoji: '👑', color: '#F59E0B' },
+                { id: 'BK', label: 'БК', emoji: '👑', color: '#F59E0B' },
                 { id: 'KAIFA', label: 'kaifa', emoji: '🥡', color: '#10B981' },
                 { id: 'DIXY', label: 'Дикси', emoji: '🟠', color: '#F97316' },
                 { id: 'MAGNIT', label: 'Магнит', emoji: '🔴', color: '#EF4444' },
-                { id: 'PYATERKA', label: 'Пятёрочка', emoji: '🟢', color: '#22C55E' },
-                { id: 'FIXPRICE', label: 'Fix Price', emoji: '🏷️', color: '#06B6D4' },
+                { id: 'PYATERKA', label: 'Пятёрка', emoji: '🟢', color: '#22C55E' },
+                { id: 'FIXPRICE', label: 'FixPrice', emoji: '🏷️', color: '#06B6D4' },
                 { id: 'TOBACCO', label: 'Табачка', emoji: '🚬', color: '#8B5CF6' },
                 { id: 'TAXI', label: 'Такси', emoji: '🚕', color: '#EAB308' },
                 { id: 'CHILL', label: 'Чилл', emoji: '🪩', color: '#EC4899' },
@@ -1640,14 +1638,14 @@
             sendFamilyPush(authorLabel, finalTitle, numAmount, type);
         }
 
-        // --- Компактная сетка выбора категорий (4 колонки, без скролла) ---
+        // --- Ультракомпактная сетка категорий (5 колонок для расходов) ---
         function renderCategoryGrid() {
             const gridEl = document.getElementById('categories-grid');
             if (!gridEl) return;
             const cats = CATEGORIES[state.currentModalType];
             const isIncome = state.currentModalType === 'income';
 
-            gridEl.className = isIncome ? 'grid grid-cols-3 gap-1.5' : 'grid grid-cols-4 gap-1';
+            gridEl.className = isIncome ? 'grid grid-cols-3 gap-1' : 'grid grid-cols-5 gap-1';
 
             if (!state.selectedCategory || !cats.some(function(c) { return c.id === state.selectedCategory.id; })) {
                 state.selectedCategory = cats[0];
@@ -1661,7 +1659,7 @@
                 const inactiveCls = 'border-black/10 bg-zinc-100 text-zinc-700 dark:border-white/10 dark:bg-oled dark:text-zinc-300';
 
                 return (
-                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-lg border text-[10px] leading-tight text-center ' + (isSelected ? activeCls : inactiveCls) + '">' +
+                    '<button type="button" onclick="selectCategory(\'' + cat.id + '\')" class="spring-btn flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 rounded-lg border text-[9.5px] leading-none text-center ' + (isSelected ? activeCls : inactiveCls) + '">' +
                         '<span class="text-sm leading-none">' + cat.emoji + '</span>' +
                         '<span class="truncate w-full">' + cat.label + '</span>' +
                     '</button>'
@@ -1686,7 +1684,7 @@
             document.getElementById('modal-title').textContent = isIncome ? 'Пополнить общий счёт' : 'Новый расход';
             const submitBtn = document.getElementById('submit-tx-btn');
             submitBtn.textContent = isIncome ? 'Пополнить' : 'Добавить расход';
-            submitBtn.className = 'spring-btn w-full py-2.5 rounded-2xl font-bold text-sm ' + (
+            submitBtn.className = 'spring-btn w-full py-2 rounded-xl font-bold text-xs ' + (
                 isIncome ? 'bg-limeNeon text-oled' : 'bg-coralNeon text-white'
             );
 
@@ -1696,6 +1694,11 @@
             document.getElementById('amount-input').value = '';
             document.getElementById('title-input').value = '';
             document.getElementById('tx-modal').classList.add('open');
+
+            // Клавиатура появляется сразу при открытии окна
+            setTimeout(function() {
+                document.getElementById('amount-input').focus();
+            }, 120);
         }
 
         function closeModal() {
