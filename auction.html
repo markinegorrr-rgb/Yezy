@@ -119,4 +119,338 @@
 
             <div class="flex flex-wrap gap-1 mb-2.5">
                 <button type="button" onclick="quickReward('Кофе утром ☕')" class="text-[11px] px-2 py-1 rounded-lg bg-zinc-100 dark:bg-surfaceLight text-zinc-600 dark:text-zinc-300">Кофе ☕</button>
-                <button type="button" onclick="quickReward('Выбор фильма 🎬')" class="text-[11px] px-2 py-1 rounded-lg bg-zinc-1
+                <button type="button" onclick="quickReward('Выбор фильма 🎬')" class="text-[11px] px-2 py-1 rounded-lg bg-zinc-100 dark:bg-surfaceLight text-zinc-600 dark:text-zinc-300">Фильм 🎬</button>
+                <button type="button" onclick="quickReward('Массаж 15 мин 💆')" class="text-[11px] px-2 py-1 rounded-lg bg-zinc-100 dark:bg-surfaceLight text-zinc-600 dark:text-zinc-300">Массаж 💆</button>
+                <button type="button" onclick="quickReward('Вкусняшка 🍫')" class="text-[11px] px-2 py-1 rounded-lg bg-zinc-100 dark:bg-surfaceLight text-zinc-600 dark:text-zinc-300">Вкусняшка 🍫</button>
+            </div>
+
+            <button onclick="submitNewLot()" class="spring-btn w-full py-2.5 rounded-xl font-bold text-xs bg-limeNeon text-oled">
+                Выставить и отправить пуш
+            </button>
+        </div>
+    </div>
+
+    <!-- Модалка встречного торга -->
+    <div id="bid-modal" class="modal-backdrop fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm z-50 flex items-end justify-center">
+        <div class="modal-sheet w-full max-w-md bg-white dark:bg-surface border-t border-black/10 dark:border-white/10 rounded-t-2xl px-3.5 pt-2.5 pb-3.5">
+            <div class="w-8 h-0.5 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-2"></div>
+            <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-bold">Поторговаться</h3>
+                <button onclick="closeBidModal()" class="text-zinc-400 text-xs px-1.5 py-0.5">Закрыть</button>
+            </div>
+            <p id="bid-task-label" class="text-[11px] text-zinc-400 mb-2"></p>
+            <input id="bid-reward-input" type="text" placeholder="Твоё условие / награда" class="w-full bg-zinc-100 dark:bg-oled border border-black/10 dark:border-white/10 focus:border-limeNeon rounded-xl px-3 py-2 text-sm outline-none mb-2.5">
+            <button onclick="submitCounterBid()" class="spring-btn w-full py-2.5 rounded-xl bg-limeNeon text-oled text-xs font-bold">
+                Предложить
+            </button>
+        </div>
+    </div>
+
+<script>
+    // Настройки Firebase и ntfy (такие же, как в Spendly)
+    const DB_URL = 'https://spendlyfam-default-rtdb.europe-west1.firebasedatabase.app/family_auction.json';
+    const NTFY_TOPIC = 'spendly_markin_8841_secret';
+
+    let currentUser = localStorage.getItem('auction_user') || 'Егор';
+    let currentFilter = 'active';
+    let biddingLotId = null;
+
+    let state = {
+        lots: [],
+        updatedAt: 0
+    };
+
+    // Тема
+    function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        document.getElementById('theme-btn').textContent = dark ? '☀️' : '🌙';
+        localStorage.setItem('auction_theme', dark ? 'dark' : 'light');
+    }
+    function toggleTheme() {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+    }
+    applyTheme(localStorage.getItem('auction_theme') !== 'light');
+
+    // Переключение пользователя (Егор / Вера)
+    function updateUserBtn() {
+        document.getElementById('user-btn').textContent = '👤 ' + currentUser;
+    }
+    function switchUser() {
+        currentUser = currentUser === 'Егор' ? 'Вера' : 'Егор';
+        localStorage.setItem('auction_user', currentUser);
+        updateUserBtn();
+        render();
+    }
+    updateUserBtn();
+
+    // Пуши
+    function sendPush(title, message) {
+        fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+            method: 'POST',
+            headers: { 'Title': title },
+            body: message
+        }).catch(() => {});
+    }
+
+    // Статус синхронизации
+    function setDot(status) {
+        const dot = document.getElementById('sync-dot');
+        dot.className = status === 'ok'
+            ? 'w-2.5 h-2.5 rounded-full bg-limeDark dark:bg-limeNeon'
+            : status === 'sync'
+                ? 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse'
+                : 'w-2.5 h-2.5 rounded-full bg-coralNeon';
+    }
+
+    async function pushCloud() {
+        state.updatedAt = Date.now();
+        setDot('sync');
+        localStorage.setItem('auction_cache', JSON.stringify(state));
+        try {
+            const res = await fetch(DB_URL, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(state)
+            });
+            setDot(res.ok ? 'ok' : 'err');
+        } catch (e) {
+            setDot('err');
+        }
+    }
+
+    async function pullCloud() {
+        try {
+            const res = await fetch(DB_URL + '?t=' + Date.now());
+            if (!res.ok) return setDot('err');
+            const data = await res.json();
+            setDot('ok');
+            if (data && (data.updatedAt || 0) > state.updatedAt) {
+                state.lots = Array.isArray(data.lots) ? data.lots : [];
+                state.updatedAt = data.updatedAt || Date.now();
+                localStorage.setItem('auction_cache', JSON.stringify(state));
+                render();
+            }
+        } catch (e) {
+            setDot('err');
+        }
+    }
+
+    // Загрузка кэша
+    try {
+        const cached = JSON.parse(localStorage.getItem('auction_cache'));
+        if (cached && Array.isArray(cached.lots)) {
+            state.lots = cached.lots;
+            state.updatedAt = cached.updatedAt || 0;
+        }
+    } catch (e) {}
+
+    // Фильтр
+    function setFilter(f) {
+        currentFilter = f;
+        ['active', 'done'].forEach(t => {
+            const btn = document.getElementById('tab-' + t);
+            if (t === f) {
+                btn.className = 'spring-btn py-2 rounded-xl text-xs font-semibold transition-colors bg-zinc-100 dark:bg-surfaceLight text-zinc-900 dark:text-white';
+            } else {
+                btn.className = 'spring-btn py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-500 dark:text-zinc-400';
+            }
+        });
+        render();
+    }
+
+    // Модалка создания (с плавным открытием и автофокусом)
+    function openCreateModal() {
+        document.getElementById('lot-task').value = '';
+        document.getElementById('lot-reward').value = '';
+        document.getElementById('create-modal').classList.add('open');
+        setTimeout(() => document.getElementById('lot-task').focus(), 150);
+    }
+    function closeCreateModal() {
+        document.getElementById('create-modal').classList.remove('open');
+        document.getElementById('lot-task').blur();
+        document.getElementById('lot-reward').blur();
+    }
+    function quickReward(val) {
+        document.getElementById('lot-reward').value = val;
+    }
+
+    function submitNewLot() {
+        const task = document.getElementById('lot-task').value.trim();
+        const reward = document.getElementById('lot-reward').value.trim();
+        if (!task || !reward) return;
+
+        const now = new Date();
+        const timeLabel = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+        state.lots.unshift({
+            id: Date.now(),
+            task,
+            reward,
+            author: currentUser,
+            lastBy: currentUser,
+            acceptedBy: null,
+            status: 'open',
+            time: timeLabel
+        });
+
+        closeCreateModal();
+        render();
+        pushCloud();
+        sendPush('Новый лот на аукционе!', `${currentUser}: "${task}" → Награда: ${reward}`);
+    }
+
+    // Действия с лотом
+    function acceptLot(id) {
+        const lot = state.lots.find(l => l.id === id);
+        if (!lot) return;
+        lot.status = 'accepted';
+        lot.acceptedBy = currentUser;
+        render();
+        pushCloud();
+        sendPush('Сделка принята! 🤝', `${currentUser} берёт "${lot.task}" за "${lot.reward}"`);
+    }
+
+    function openBidModal(id) {
+        const lot = state.lots.find(l => l.id === id);
+        if (!lot) return;
+        biddingLotId = id;
+        document.getElementById('bid-task-label').textContent = `Задача: ${lot.task} (сейчас: ${lot.reward})`;
+        document.getElementById('bid-reward-input').value = '';
+        document.getElementById('bid-modal').classList.add('open');
+        setTimeout(() => document.getElementById('bid-reward-input').focus(), 150);
+    }
+
+    function closeBidModal() {
+        document.getElementById('bid-modal').classList.remove('open');
+        document.getElementById('bid-reward-input').blur();
+        biddingLotId = null;
+    }
+
+    function submitCounterBid() {
+        const newReward = document.getElementById('bid-reward-input').value.trim();
+        if (!newReward || !biddingLotId) return;
+        const lot = state.lots.find(l => l.id === biddingLotId);
+        if (!lot) return;
+        lot.reward = newReward;
+        lot.lastBy = currentUser;
+        closeBidModal();
+        render();
+        pushCloud();
+        sendPush('Встречный торг! 🔄', `${currentUser} по "${lot.task}" предлагает: ${newReward}`);
+    }
+
+    function completeLot(id) {
+        const lot = state.lots.find(l => l.id === id);
+        if (!lot) return;
+        lot.status = 'done';
+        render();
+        pushCloud();
+        sendPush('Выполнено! ✅', `Лот "${lot.task}" закрыт. Награда: ${lot.reward}`);
+    }
+
+    function deleteLot(id) {
+        state.lots = state.lots.filter(l => l.id !== id);
+        render();
+        pushCloud();
+    }
+
+    // Закрытие шторок по клику на фон
+    document.getElementById('create-modal').addEventListener('click', e => {
+        if (e.target.id === 'create-modal') closeCreateModal();
+    });
+    document.getElementById('bid-modal').addEventListener('click', e => {
+        if (e.target.id === 'bid-modal') closeBidModal();
+    });
+
+    // Рендер
+    function render() {
+        const activeCount = state.lots.filter(l => l.status !== 'done').length;
+        const badgeEl = document.getElementById('active-badge');
+        badgeEl.textContent = activeCount;
+        badgeEl.classList.toggle('hidden', activeCount === 0);
+
+        const filtered = state.lots.filter(l =>
+            currentFilter === 'active' ? l.status !== 'done' : l.status === 'done'
+        );
+
+        const listEl = document.getElementById('lots-list');
+        if (filtered.length === 0) {
+            listEl.innerHTML = `
+                <div class="bg-white dark:bg-surface border border-black/5 dark:border-white/5 rounded-2xl p-8 text-center">
+                    <div class="text-3xl mb-2">${currentFilter === 'active' ? '🤝' : '🫧'}</div>
+                    <div class="text-sm font-medium text-zinc-600 dark:text-zinc-300">
+                        ${currentFilter === 'active' ? 'Нет активных лотов' : 'История пока пуста'}
+                    </div>
+                    <div class="text-xs text-zinc-400 mt-1">
+                        ${currentFilter === 'active' ? 'Выставьте задачу, если лень делать самому' : 'Выполненные сделки появятся здесь'}
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        listEl.innerHTML = filtered.map(lot => {
+            const isOpen = lot.status === 'open';
+            const isAccepted = lot.status === 'accepted';
+            const statusBadge = isOpen
+                ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">торг</span>`
+                : isAccepted
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-limeDark/15 text-limeDark dark:bg-limeNeon/15 dark:text-limeNeon">в работе (${lot.acceptedBy})</span>`
+                    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-white/10 text-zinc-500 dark:text-zinc-400">готово</span>`;
+
+            let actionsHtml = '';
+            if (isOpen) {
+                actionsHtml = `
+                    <div class="grid grid-cols-2 gap-2 mt-3">
+                        <button onclick="openBidModal(${lot.id})" class="spring-btn py-2 rounded-xl bg-zinc-100 dark:bg-surfaceLight text-xs font-semibold text-zinc-700 dark:text-zinc-200">
+                            🔄 Торг
+                        </button>
+                        <button onclick="acceptLot(${lot.id})" class="spring-btn py-2 rounded-xl bg-limeNeon text-oled text-xs font-bold">
+                            🤝 Принимаю
+                        </button>
+                    </div>
+                `;
+            } else if (isAccepted) {
+                actionsHtml = `
+                    <button onclick="completeLot(${lot.id})" class="spring-btn mt-3 w-full py-2 rounded-xl bg-limeNeon/15 text-limeDark dark:text-limeNeon text-xs font-bold">
+                        ✅ Отметить выполненным
+                    </button>
+                `;
+            } else {
+                actionsHtml = `
+                    <button onclick="deleteLot(${lot.id})" class="mt-2.5 text-[11px] text-zinc-400 hover:text-coralNeon">
+                        Удалить из истории
+                    </button>
+                `;
+            }
+
+            return `
+                <div class="bg-white dark:bg-surface border border-black/5 dark:border-white/5 rounded-2xl p-4">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <div class="text-sm font-bold leading-snug">${lot.task}</div>
+                            <div class="text-[11px] text-zinc-400 mt-0.5">
+                                От: <span class="text-zinc-600 dark:text-zinc-300 font-medium">${lot.author}</span> · ${lot.time}
+                                ${lot.lastBy !== lot.author && isOpen ? ` · <span class="text-amber-500">перебил(а) ${lot.lastBy}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="shrink-0">${statusBadge}</div>
+                    </div>
+
+                    <div class="bg-zinc-50 dark:bg-oled border border-black/5 dark:border-white/5 rounded-xl px-3 py-2 text-xs">
+                        <span class="text-zinc-400">Награда:</span>
+                        <span class="font-semibold text-limeDark dark:text-limeNeon ml-1">${lot.reward}</span>
+                    </div>
+
+                    ${actionsHtml}
+                </div>
+            `;
+        }).join('');
+    }
+
+    render();
+    pullCloud();
+    setInterval(pullCloud, 4000);
+</script>
+</body>
+</html>
