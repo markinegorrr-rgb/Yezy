@@ -36,7 +36,6 @@
     input,textarea{width:100%;background:var(--card-2);color:var(--text);border:1px solid var(--border-soft);border-radius:12px;padding:11px 12px;font-size:14px;outline:none}
     input:focus,textarea:focus{border-color:var(--accent)}
     textarea{resize:vertical;min-height:64px}
-    /* Кастомный селект в теме приложения */
     .custom-select{width:100%;background:var(--card-2);color:var(--text);border:1px solid var(--border-soft);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:500;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left;transition:.15s}
     .custom-select:active{border-color:var(--accent);transform:scale(.99)}
     .custom-select .chev{color:var(--muted);font-size:11px;margin-left:8px}
@@ -55,7 +54,6 @@
     .btn-sm{padding:7px 10px;font-size:12px;border-radius:10px}
     .chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
     .chips::-webkit-scrollbar{display:none}
-    /* Фильтры магазинов в одну строку без обрезки */
     #storeFilters{display:flex;gap:5px;overflow-x:visible;justify-content:space-between;padding-bottom:4px}
     #storeFilters .chip{flex:1 1 auto;text-align:center;padding:7px 6px;font-size:11.5px;min-width:0}
     .chip{white-space:nowrap;padding:7px 11px;border-radius:999px;background:var(--card);border:1px solid var(--border-soft);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
@@ -81,6 +79,7 @@
     .tag{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.04);border:1px solid var(--border-soft);color:var(--muted);margin:2px 4px 2px 0}
     .tag.have{border-color:rgba(34,197,94,.45);color:#86efac;background:rgba(34,197,94,.08)}
     .tag.miss{border-color:rgba(245,158,11,.45);color:#fcd34d;background:rgba(245,158,11,.08)}
+    .tag.rej{border-color:rgba(239,68,68,.45);color:#fca5a5;background:rgba(239,68,68,.08)}
     .tinder-card{background:var(--grad-soft),var(--card);border:1px solid var(--border);border-radius:24px;padding:24px 18px;text-align:center;min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:10px}
     .bottom-nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 4px calc(10px + var(--safe-bottom));background:rgba(11,12,18,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--border-soft);z-index:30}
     .nav-btn{flex:1;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:600;cursor:pointer;padding:4px 0}
@@ -93,6 +92,8 @@
     .modal{width:100%;max-height:82vh;overflow-y:auto;background:#131520;background-image:radial-gradient(ellipse 90% 45% at 15% 0%,rgba(124,92,255,.16),transparent 65%),radial-gradient(ellipse 80% 40% at 95% 0%,rgba(34,197,94,.10),transparent 65%);border-top:1px solid var(--border);border-radius:26px 26px 0 0;padding:18px 18px calc(26px + var(--safe-bottom));animation:slideUp .2s cubic-bezier(.2,.8,.2,1)}
     @keyframes slideUp{from{transform:translateY(24px);opacity:.6}to{transform:translateY(0);opacity:1}}
     .muted{color:var(--muted);font-size:12px}
+    .lot-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+    .lot-actions .btn{flex:1;min-width:80px;text-align:center}
   </style>
 </head>
 <body>
@@ -262,9 +263,10 @@
         <div class="card">
           <div class="row">
             <input id="lotTitle" placeholder="Новое дело" />
-            <input id="lotPts" type="number" value="20" style="max-width:74px;" />
+            <input id="lotPts" type="number" value="25" style="max-width:74px;" />
             <button class="btn" onclick="addLot()">+</button>
           </div>
+          <div class="muted" style="margin-top:8px;">Партнёр сможет согласиться, поторговаться или отказаться.</div>
         </div>
         <div id="lotsList"></div>
       </div>
@@ -292,7 +294,7 @@
     <button class="nav-btn" id="nav-auction" onclick="switchTab('auction')"><span class="ico">🔨</span><span>Аукцион</span></button>
   </nav>
 
-  <!-- Модалка кастомного выбора (в теме Nest) -->
+  <!-- Модалка кастомного выбора -->
   <div class="modal-bg" id="pickerModal" onclick="if(event.target===this) closePicker()">
     <div class="modal">
       <div class="between" style="margin-bottom:14px;">
@@ -300,6 +302,39 @@
         <button class="btn btn-secondary btn-sm" onclick="closePicker()">✕</button>
       </div>
       <div id="pickerList"></div>
+    </div>
+  </div>
+
+  <!-- Модалка редактирования лота -->
+  <div class="modal-bg" id="editLotModal" onclick="if(event.target===this) closeEditLotModal()">
+    <div class="modal">
+      <div class="between" style="margin-bottom:12px;">
+        <div style="font-weight:800;font-size:16px;">✏️ Редактировать лот</div>
+        <button class="btn btn-secondary btn-sm" onclick="closeEditLotModal()">✕</button>
+      </div>
+      <div class="col">
+        <input id="editLotTitle" placeholder="Название дела" />
+        <input id="editLotPts" type="number" placeholder="Баллы" />
+        <div class="row" style="margin-top:6px;">
+          <button class="btn" style="flex:1;" onclick="saveEditedLot()">Сохранить</button>
+          <button class="btn btn-danger" onclick="deleteCurrentLot()">Удалить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка торга -->
+  <div class="modal-bg" id="bargainModal" onclick="if(event.target===this) closeBargainModal()">
+    <div class="modal">
+      <div class="between" style="margin-bottom:10px;">
+        <div style="font-weight:800;font-size:16px;">💬 Предложить свою цену</div>
+        <button class="btn btn-secondary btn-sm" onclick="closeBargainModal()">✕</button>
+      </div>
+      <div class="muted" id="bargainLotInfo" style="margin-bottom:10px;"></div>
+      <div class="col">
+        <input id="bargainPts" type="number" placeholder="Сколько баллов хочешь?" />
+        <button class="btn" onclick="submitBargain()">Отправить предложение</button>
+      </div>
     </div>
   </div>
 
@@ -341,69 +376,39 @@
     let storeFilter = 'Все', fridgeCatFilter = 'Все', houseCatFilter = 'Все';
     let selectedShopStore = 'Любой', selectedFridgeCat = 'auto', selectedHouseCat = 'Ванная';
     let wakeLock = null, unreadEvents = 0, lastEventTs = Date.now(), tinderIdx = 0;
+    let activeEditLotId = null, activeBargainLotId = null;
 
     const PICKERS = {
       shopStore: {
         title: 'Выбери магазин',
         get: () => selectedShopStore,
         set: (val, label) => { selectedShopStore = val; document.getElementById('shopStoreLabel').textContent = label; },
-        options: [
-          ['Любой', 'Любой магазин'],
-          ['Пятерочка', 'Пятерочка'],
-          ['Магнит', 'Магнит'],
-          ['Дикси', 'Дикси'],
-          ['Фикспрайс', 'Фикспрайс']
-        ]
+        options: [['Любой','Любой магазин'],['Пятерочка','Пятерочка'],['Магнит','Магнит'],['Дикси','Дикси'],['Фикспрайс','Фикспрайс']]
       },
       fridgeCat: {
         title: 'Категория продукта',
         get: () => selectedFridgeCat,
         set: (val, label) => { selectedFridgeCat = val; document.getElementById('fridgeCatLabel').textContent = label; },
-        options: [
-          ['auto', 'Категория: Автоопределение'],
-          ['Мясо', '🥩 Мясо'],
-          ['Рыба', '🐟 Рыба'],
-          ['Овощи', '🥦 Овощи'],
-          ['Фрукты', '🍎 Фрукты'],
-          ['Молочка', '🥛 Молочка и яйца'],
-          ['Бакалея', '🍝 Бакалея и крупы'],
-          ['Сладости', '🍫 Сладости'],
-          ['Напитки', '🥤 Напитки'],
-          ['Алкоголь', '🍷 Алкоголь'],
-          ['Прочее', '📦 Прочее']
-        ]
+        options: [['auto','Категория: Автоопределение'],['Мясо','🥩 Мясо'],['Рыба','🐟 Рыба'],['Овощи','🥦 Овощи'],['Фрукты','🍎 Фрукты'],['Молочка','🥛 Молочка и яйца'],['Бакалея','🍝 Бакалея и крупы'],['Сладости','🍫 Сладости'],['Напитки','🥤 Напитки'],['Алкоголь','🍷 Алкоголь'],['Прочее','📦 Прочее']]
       },
       houseCat: {
         title: 'Категория быта',
         get: () => selectedHouseCat,
         set: (val, label) => { selectedHouseCat = val; document.getElementById('houseCatLabel').textContent = label; },
-        options: [
-          ['Ванная', '🧻 Ванная и туалет'],
-          ['Кухня', '🧽 Кухня'],
-          ['Стирка', '🧺 Стирка'],
-          ['Уборка', '🧹 Уборка'],
-          ['Прочее', '📦 Прочее']
-        ]
+        options: [['Ванная','🧻 Ванная и туалет'],['Кухня','🧽 Кухня'],['Стирка','🧺 Стирка'],['Уборка','🧹 Уборка'],['Прочее','📦 Прочее']]
       }
     };
 
     function openPicker(key) {
-      const cfg = PICKERS[key];
-      const cur = cfg.get();
+      const cfg = PICKERS[key], cur = cfg.get();
       document.getElementById('pickerTitle').textContent = cfg.title;
       document.getElementById('pickerList').innerHTML = cfg.options.map(([val, label]) => `
         <div class="pick-item ${cur===val?'selected':''}" onclick="selectPickerOption('${key}','${val}','${esc(label)}')">
-          <span>${esc(label)}</span>
-          <span class="pick-radio"></span>
+          <span>${esc(label)}</span><span class="pick-radio"></span>
         </div>`).join('');
-      document.getElementById('pickerModal').classList.add('open');
-      haptic(8);
+      document.getElementById('pickerModal').classList.add('open'); haptic(8);
     }
-    function selectPickerOption(key, val, label) {
-      PICKERS[key].set(val, label);
-      closePicker();
-      haptic(12);
-    }
+    function selectPickerOption(key, val, label) { PICKERS[key].set(val, label); closePicker(); haptic(12); }
     function closePicker() { document.getElementById('pickerModal').classList.remove('open'); }
 
     const PAGE_SIZE = 24;
@@ -424,16 +429,8 @@
       {id:'hh7',name:'Кондиционер для белья',cat:'Стирка',status:'ok'},
       {id:'hh8',name:'Влажные салфетки',cat:'Уборка',status:'ok'}
     ];
-    const DEFAULT_RECIPES = [{
-      id:'r1',title:'Паста с курицей и сливками',
-      ings:['макароны','курица','сливки','сыр','чеснок','масло'],
-      steps:'1. Отвари 250 г макарон.\n2. Обжарь курицу 6–7 мин.\n3. Добавь чеснок и 200 мл сливок, туши 3–4 мин.\n4. Смешай с макаронами и сыром.'
-    }];
-    const DEFAULT_REWARDS = [
-      {id:'rw1',title:'Выбор фильма на вечер',cost:40},
-      {id:'rw2',title:'Освобождение от готовки',cost:80},
-      {id:'rw3',title:'Массаж 20 минут',cost:100}
-    ];
+    const DEFAULT_RECIPES = [{id:'r1',title:'Паста с курицей и сливками',ings:['макароны','курица','сливки','сыр','чеснок','масло'],steps:'1. Отвари 250 г макарон.\n2. Обжарь курицу 6–7 мин.\n3. Добавь чеснок и 200 мл сливок, туши 3–4 мин.\n4. Смешай с макаронами и сыром.'}];
+    const DEFAULT_REWARDS = [{id:'rw1',title:'Выбор фильма на вечер',cost:40},{id:'rw2',title:'Освобождение от готовки',cost:80},{id:'rw3',title:'Массаж 20 минут',cost:100}];
 
     let state = {
       shop:[],fridge:['яйца','рис','макароны','лук','чеснок'],fridgeCats:{},
@@ -540,8 +537,7 @@
       state.shop = list; syncPath('shop', list);
     }
     function addShopItem() {
-      const name = document.getElementById('shopInput').value;
-      const qty = document.getElementById('shopQty').value.trim();
+      const name = document.getElementById('shopInput').value, qty = document.getElementById('shopQty').value.trim();
       if (!name.trim()) return;
       addShopItemRaw(name, qty, selectedShopStore);
       document.getElementById('shopInput').value=''; document.getElementById('shopQty').value='';
@@ -634,24 +630,124 @@
       }).join('') : '<div class="card muted" style="text-align:center;">Пусто</div>';
     }
 
-    // АУКЦИОН
+    // ====== АУКЦИОН И ЗАДАЧИ С ТОРГОМ ======
     function addLot() {
-      const title = document.getElementById('lotTitle').value.trim(); const pts = Math.max(1, parseInt(document.getElementById('lotPts').value)||10); if (!title) return;
-      state.lots = [{id:'l'+Date.now(),title,pts,by:currentUser,bidder:null}, ...(state.lots||[])];
-      syncPath('lots', state.lots); document.getElementById('lotTitle').value=''; pushEvent('Аукцион', `${currentUser} выставил(а) лот: ${title} (${pts} б.)`);
+      const title = document.getElementById('lotTitle').value.trim();
+      const pts = Math.max(1, parseInt(document.getElementById('lotPts').value)||10);
+      if (!title) return;
+      const partner = currentUser === 'Егор' ? 'Вера' : 'Егор';
+      state.lots = [{
+        id: 'l' + Date.now(),
+        title,
+        pts,
+        by: currentUser,       // кто предложил задачу
+        to: partner,           // кому предложено
+        turn: partner,         // чей сейчас ход ответить (согласен / торг / отказ)
+        status: 'pending',     // pending | bargain | accepted | rejected
+        bidder: null
+      }, ...(state.lots||[])];
+      syncPath('lots', state.lots);
+      document.getElementById('lotTitle').value = '';
+      haptic(14);
+      pushEvent('Новое предложение', `${currentUser} предложил(а): «${title}» за ${pts} б.`);
     }
-    function takeLot(id) {
-      const list = [...(state.lots||[])]; const lot = list.find(l=>l.id===id); if (!lot) return;
-      lot.bidder = currentUser; lot.pts += 5; state.lots = list; syncPath('lots', list); haptic(15); pushEvent('Ставка', `${currentUser} берет дело «${lot.title}» за ${lot.pts} б.`);
+
+    function openEditLotModal(id) {
+      const lot = (state.lots||[]).find(l=>l.id===id); if (!lot) return;
+      activeEditLotId = id;
+      document.getElementById('editLotTitle').value = lot.title;
+      document.getElementById('editLotPts').value = lot.pts;
+      document.getElementById('editLotModal').classList.add('open');
+      haptic(8);
     }
+    function closeEditLotModal() { document.getElementById('editLotModal').classList.remove('open'); activeEditLotId = null; }
+    function saveEditedLot() {
+      if (!activeEditLotId) return;
+      const title = document.getElementById('editLotTitle').value.trim();
+      const pts = Math.max(1, parseInt(document.getElementById('editLotPts').value)||10);
+      if (!title) return showToast('Введите название');
+      const list = [...(state.lots||[])];
+      const lot = list.find(l=>l.id===activeEditLotId);
+      if (lot) {
+        lot.title = title;
+        lot.pts = pts;
+        state.lots = list;
+        syncPath('lots', list);
+        pushEvent('Лот изменён', `${currentUser} обновил(а): «${title}» (${pts} б.)`);
+        showToast('Сохранено');
+      }
+      closeEditLotModal();
+    }
+    function deleteCurrentLot() {
+      if (!activeEditLotId) return;
+      state.lots = (state.lots||[]).filter(l=>l.id!==activeEditLotId);
+      syncPath('lots', state.lots);
+      closeEditLotModal();
+      showToast('Лот удалён');
+    }
+
+    function acceptLot(id) {
+      const list = [...(state.lots||[])];
+      const lot = list.find(l=>l.id===id); if (!lot) return;
+      lot.status = 'accepted';
+      lot.bidder = lot.to || currentUser; // исполнитель — тот, кому предложена задача
+      lot.turn = null;
+      state.lots = list;
+      syncPath('lots', list);
+      haptic(16);
+      pushEvent('Договорились!', `${currentUser} согласился(ась) на «${lot.title}» за ${lot.pts} б.`);
+    }
+
+    function rejectLot(id) {
+      const list = [...(state.lots||[])];
+      const lot = list.find(l=>l.id===id); if (!lot) return;
+      lot.status = 'rejected';
+      lot.turn = null;
+      state.lots = list;
+      syncPath('lots', list);
+      haptic(16);
+      pushEvent('Отказ', `${currentUser} отказался(ась) от «${lot.title}»`);
+    }
+
+    function openBargainModal(id) {
+      const lot = (state.lots||[]).find(l=>l.id===id); if (!lot) return;
+      activeBargainLotId = id;
+      document.getElementById('bargainLotInfo').textContent = `«${lot.title}» · сейчас: ${lot.pts} б.`;
+      document.getElementById('bargainPts').value = lot.pts + 10;
+      document.getElementById('bargainModal').classList.add('open');
+      haptic(8);
+    }
+    function closeBargainModal() { document.getElementById('bargainModal').classList.remove('open'); activeBargainLotId = null; }
+    function submitBargain() {
+      if (!activeBargainLotId) return;
+      const newPts = Math.max(1, parseInt(document.getElementById('bargainPts').value)||10);
+      const list = [...(state.lots||[])];
+      const lot = list.find(l=>l.id===activeBargainLotId);
+      if (lot) {
+        const other = currentUser === 'Егор' ? 'Вера' : 'Егор';
+        lot.pts = newPts;
+        lot.status = 'bargain';
+        lot.turn = other;
+        state.lots = list;
+        syncPath('lots', list);
+        pushEvent('Торг', `${currentUser} предлагает ${newPts} б. за «${lot.title}»`);
+        showToast(`Предложено: ${newPts} б.`);
+      }
+      closeBargainModal();
+    }
+
     function completeLot(id) {
-      const lot = (state.lots||[]).find(l=>l.id===id); if (!lot) return; const winner = lot.bidder || currentUser;
-      state.points = {...(state.points||{'Егор':0,'Вера':0})}; state.points[winner] = (state.points[winner]||0) + lot.pts;
+      const lot = (state.lots||[]).find(l=>l.id===id); if (!lot) return;
+      const winner = lot.bidder || lot.to || currentUser;
+      state.points = {...(state.points||{'Егор':0,'Вера':0})};
+      state.points[winner] = (state.points[winner]||0) + lot.pts;
       state.history = [{id:'h'+Date.now(),title:`${winner}: ${lot.title} (+${lot.pts} б.)`,ts:Date.now()}, ...(state.history||[])].slice(0,50);
       state.lots = (state.lots||[]).filter(l=>l.id!==id);
       syncPath('points',state.points); syncPath('history',state.history); syncPath('lots',state.lots);
-      pushEvent('Готово', `${winner} выполнил(а): ${lot.title} (+${lot.pts} б.)`);
+      haptic(20);
+      pushEvent('Выполнено!', `${winner} закрыл(а) «${lot.title}» (+${lot.pts} б.)`);
     }
+
     function addReward() {
       const title = document.getElementById('rewardTitle').value.trim(); const cost = Math.max(1, parseInt(document.getElementById('rewardCost').value)||50); if (!title) return;
       state.rewards = [{id:'rw'+Date.now(),title,cost}, ...(state.rewards||[])]; syncPath('rewards',state.rewards); document.getElementById('rewardTitle').value='';
@@ -663,14 +759,52 @@
       state.history = [{id:'h'+Date.now(),title:`${currentUser} купил(а) награду: ${rw.title} (-${rw.cost} б.)`,ts:Date.now()}, ...(state.history||[])].slice(0,50);
       syncPath('points',state.points); syncPath('history',state.history); pushEvent('Награда', `${currentUser} обменял(а) баллы на: ${rw.title}`);
     }
+
     function renderAuction() {
       const ePts = state.points['Егор']||0, vPts = state.points['Вера']||0, sum = Math.max(1, ePts+vPts);
       document.getElementById('balanceLabel').textContent = `Егор ${ePts} : ${vPts} Вера`;
       document.getElementById('ptsEgor').textContent = `Егор: ${ePts} б.`; document.getElementById('ptsVera').textContent = `Вера: ${vPts} б.`;
       document.getElementById('barEgor').style.width = `${(ePts/sum)*100}%`; document.getElementById('barVera').style.width = `${(vPts/sum)*100}%`;
-      document.getElementById('lotsList').innerHTML = (state.lots||[]).length ? state.lots.map(l=>`
-        <div class="card"><div class="between"><div><div style="font-weight:700;">${esc(l.title)}</div><div class="muted">От: ${esc(l.by)} · <b>${l.pts} б.</b>${l.bidder?` · Берет: ${esc(l.bidder)}`:''}</div></div>
-        <div class="row"><button class="btn btn-secondary btn-sm" onclick="takeLot('${l.id}')">Беру</button><button class="btn btn-green btn-sm" onclick="completeLot('${l.id}')">✓</button></div></div></div>`).join('') : '<div class="card muted" style="text-align:center;">Активных лотов пока нет</div>';
+
+      document.getElementById('lotsList').innerHTML = (state.lots||[]).length ? state.lots.map(l => {
+        const st = l.status || 'pending';
+        const turn = l.turn || (l.by === 'Егор' ? 'Вера' : 'Егор');
+        const isMyTurn = turn === currentUser;
+
+        let statusTag = '';
+        if (st === 'pending') statusTag = `<span class="tag miss">Ждёт ${esc(turn)}</span>`;
+        else if (st === 'bargain') statusTag = `<span class="tag miss">Торг · ход ${esc(turn)}</span>`;
+        else if (st === 'accepted') statusTag = `<span class="tag have">В работе (${esc(l.bidder||l.to||'—')})</span>`;
+        else if (st === 'rejected') statusTag = `<span class="tag rej">Отклонено</span>`;
+
+        let actions = '';
+        if (st === 'accepted') {
+          actions = `<div class="lot-actions"><button class="btn btn-green btn-sm" onclick="completeLot('${l.id}')">✓ Выполнено (+${l.pts} б.)</button></div>`;
+        } else if (st === 'rejected') {
+          actions = `<div class="lot-actions"><button class="btn btn-secondary btn-sm" onclick="openEditLotModal('${l.id}')">Изменить</button><button class="btn btn-danger btn-sm" onclick="state.lots=state.lots.filter(x=>x.id!=='${l.id}');syncPath('lots',state.lots)">Убрать</button></div>`;
+        } else if (isMyTurn) {
+          actions = `<div class="lot-actions">
+            <button class="btn btn-green btn-sm" onclick="acceptLot('${l.id}')">${st==='bargain'?'Принять':'Согласен'}</button>
+            <button class="btn btn-warn btn-sm" onclick="openBargainModal('${l.id}')">Торг</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectLot('${l.id}')">Отказ</button>
+          </div>`;
+        } else {
+          actions = `<div class="muted" style="margin-top:8px;">Ждём ответа от ${esc(turn)}…</div>`;
+        }
+
+        return `<div class="card">
+          <div class="between" style="align-items:flex-start;">
+            <div style="flex:1;">
+              <div style="font-weight:700;font-size:15px;">${esc(l.title)}</div>
+              <div class="muted" style="margin-top:3px;">От: ${esc(l.by)} · <b>${l.pts} б.</b></div>
+              <div style="margin-top:6px;">${statusTag}</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="openEditLotModal('${l.id}')" title="Редактировать">✎</button>
+          </div>
+          ${actions}
+        </div>`;
+      }).join('') : '<div class="card muted" style="text-align:center;">Активных лотов пока нет</div>';
+
       document.getElementById('rewardsList').innerHTML = (state.rewards||[]).map(r=>`<div class="card between"><div><div style="font-weight:700;">${esc(r.title)}</div><div class="muted">${r.cost} б.</div></div><button class="btn btn-sm" onclick="buyReward('${r.id}')">Купить</button></div>`).join('');
       document.getElementById('historyList').innerHTML = (state.history||[]).length ? state.history.map(h=>`<div class="card" style="padding:10px 14px;font-size:13px;">${esc(h.title)}</div>`).join('') : '<div class="card muted" style="text-align:center;">История пуста</div>';
     }
