@@ -6,307 +6,82 @@
   <meta name="theme-color" content="#0b0c12" />
   <title>Nest</title>
   <style>
-    :root {
-      --bg: #0b0c12;
-      --card: rgba(20, 22, 32, 0.78);
-      --card-2: rgba(28, 31, 46, 0.85);
-      --border: rgba(124, 92, 255, 0.18);
-      --border-soft: rgba(255, 255, 255, 0.08);
-      --text: #f3f4f6;
-      --muted: #939ab0;
-      --accent: #7c5cff;
-      --accent-2: #22c55e;
-      --grad: linear-gradient(135deg, #7c5cff 0%, #22c55e 100%);
-      --grad-soft: linear-gradient(135deg, rgba(124,92,255,0.16) 0%, rgba(34,197,94,0.12) 100%);
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 18px;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; height: 100%;
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      overscroll-behavior-y: none;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 10% -5%, rgba(124, 92, 255, 0.18), transparent 60%),
-        radial-gradient(ellipse 70% 45% at 95% 12%, rgba(34, 197, 94, 0.12), transparent 60%),
-        radial-gradient(ellipse 90% 50% at 50% 105%, rgba(124, 92, 255, 0.10), transparent 60%);
-      background-attachment: fixed;
-    }
-
-    body {
-      display: flex; flex-direction: column;
-      padding-top: var(--safe-top);
-    }
-
-    /* Header */
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px;
-      background: rgba(11, 12, 18, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border-soft);
-      position: sticky; top: 0; z-index: 20;
-    }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; }
-    .brand {
-      font-weight: 900; font-size: 22px; letter-spacing: -0.5px;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-    }
-    .sync-dot {
-      display: inline-block;
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
-      transition: background 0.25s ease, box-shadow 0.25s ease;
-    }
-    .sync-dot.online {
-      background: #22c55e;
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
-    }
-    .sync-dot.offline {
-      background: #ef4444;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
-    }
-
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-
-    .user-toggle {
-      display: flex; background: var(--card); border: 1px solid var(--border-soft);
-      border-radius: 999px; padding: 3px;
-    }
-    .user-btn {
-      border: 0; background: transparent; color: var(--muted);
-      font-size: 12px; font-weight: 600; padding: 6px 12px;
-      border-radius: 999px; cursor: pointer; transition: 0.2s cubic-bezier(.2,.8,.2,1);
-    }
-    .user-btn.active {
-      background: var(--grad); color: #fff;
-      box-shadow: 0 2px 12px rgba(124, 92, 255, 0.35);
-    }
-
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 12px;
-      background: var(--card); border: 1px solid var(--border-soft);
-      color: var(--text); display: grid; place-items: center;
-      cursor: pointer; position: relative; font-size: 16px;
-    }
-    .badge {
-      position: absolute; top: -4px; right: -4px;
-      min-width: 17px; height: 17px; padding: 0 4px;
-      background: var(--danger); color: #fff; border-radius: 999px;
-      font-size: 10px; font-weight: 700; display: none; place-items: center;
-    }
-    .badge.show { display: grid; }
-
-    /* Main Content */
-    .content {
-      flex: 1; overflow-y: auto;
-      padding: 14px 16px calc(86px + var(--safe-bottom));
-    }
-    .tab-pane { display: none; animation: fadeUp 0.22s ease; }
-    .tab-pane.active { display: block; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards & Inputs */
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
-    }
-    .card.clickable {
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-    .card.clickable:active { transform: scale(0.98); border-color: rgba(124, 92, 255, 0.45); }
-
-    .row { display: flex; gap: 8px; align-items: center; }
-    .col { display: flex; flex-direction: column; gap: 8px; }
-    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-
-    input, select, textarea {
-      width: 100%; background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border-soft); border-radius: 12px;
-      padding: 11px 12px; font-size: 14px; outline: none;
-      transition: border-color 0.2s ease;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 64px; }
-
-    .btn {
-      border: 0; border-radius: 12px; padding: 11px 14px;
-      font-size: 14px; font-weight: 600; cursor: pointer;
-      background: var(--grad); color: #fff;
-      box-shadow: 0 4px 16px rgba(124, 92, 255, 0.28);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn-secondary {
-      background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border-soft); box-shadow: none;
-    }
-    .btn-green {
-      background: linear-gradient(135deg, #22c55e, #10b981);
-      color: #052e16; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25);
-    }
-    .btn-danger {
-      background: rgba(239,68,68,0.14); color: #fca5a5;
-      border: 1px solid rgba(239,68,68,0.28); box-shadow: none;
-    }
-    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
-
-    /* Chips */
-    .chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      white-space: nowrap; padding: 6px 10px; border-radius: 999px;
-      background: var(--card); border: 1px solid var(--border-soft);
-      color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .chip.active {
-      background: var(--grad-soft); border-color: rgba(124,92,255,0.55); color: #fff;
-    }
-
-    /* Shopping & Fridge items */
-    .shop-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 12px; background: var(--card); border: 1px solid var(--border-soft);
-      border-radius: 14px; margin-bottom: 8px; transition: 0.2s;
-    }
-    .shop-item.done { opacity: 0.48; }
-    .shop-item.done .shop-title { text-decoration: line-through; }
-    .check {
-      width: 24px; height: 24px; border-radius: 8px;
-      border: 2px solid var(--muted); display: grid; place-items: center;
-      flex-shrink: 0; cursor: pointer; font-size: 14px;
-    }
-    .shop-item.done .check {
-      background: var(--accent-2); border-color: var(--accent-2);
-      color: #052e16; font-weight: 800;
-    }
-    .shop-title { font-size: 15px; font-weight: 600; }
-    .shop-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* In-store mode */
-    body.in-store .hide-in-store { display: none !important; }
-    body.in-store .shop-item { padding: 16px; }
-    body.in-store .shop-title { font-size: 18px; }
-    body.in-store .check { width: 32px; height: 32px; font-size: 18px; }
-
-    /* Subtabs */
-    .subtabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .subtab {
-      flex: 1; text-align: center; padding: 9px 6px; border-radius: 12px;
-      background: var(--card); border: 1px solid var(--border-soft);
-      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .subtab.active {
-      background: var(--grad); color: #fff; border-color: transparent;
-      box-shadow: 0 3px 12px rgba(124, 92, 255, 0.28);
-    }
-
-    /* Balance bar */
-    .balance-track {
-      height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08);
-      overflow: hidden; display: flex; margin: 8px 0 4px;
-    }
-    .bar-egor { background: var(--accent); transition: width 0.3s ease; }
-    .bar-vera { background: var(--accent-2); transition: width 0.3s ease; }
-
-    /* Recipe & Tinder */
-    .recipe-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-    .tag {
-      display: inline-block; padding: 4px 9px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border-soft); color: var(--muted); margin: 2px 4px 2px 0;
-    }
-    .tag.have { border-color: rgba(34,197,94,0.45); color: #86efac; background: rgba(34,197,94,0.08); }
-    .tag.miss { border-color: rgba(245,158,11,0.45); color: #fcd34d; background: rgba(245,158,11,0.08); }
-
-    .tinder-card {
-      background: var(--grad-soft), var(--card);
-      border: 1px solid var(--border); border-radius: 24px;
-      padding: 24px 18px; text-align: center; min-height: 230px;
-      display: flex; flex-direction: column; justify-content: center; gap: 10px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      display: flex; justify-content: space-around;
-      padding: 8px 6px calc(10px + var(--safe-bottom));
-      background: rgba(11, 12, 18, 0.84);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border-soft);
-      z-index: 30;
-    }
-    .nav-btn {
-      flex: 1; border: 0; background: transparent; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 0;
-      transition: color 0.2s ease;
-    }
-    .nav-btn .ico { font-size: 20px; }
-    .nav-btn.active { color: #a78bfa; }
-
-    /* Toast & Modal */
-    .toast {
-      position: fixed; top: calc(64px + var(--safe-top)); left: 16px; right: 16px;
-      background: rgba(24, 27, 40, 0.96); border: 1px solid rgba(124,92,255,0.55);
-      color: #fff; padding: 12px 14px; border-radius: 14px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-      z-index: 100; transform: translateY(-130%); opacity: 0;
-      transition: 0.25s cubic-bezier(.2,.8,.2,1);
-      font-size: 13px; font-weight: 600;
-    }
-    .toast.show { transform: translateY(0); opacity: 1; }
-
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(5, 6, 10, 0.72);
-      backdrop-filter: blur(6px);
-      display: none; align-items: flex-end; z-index: 90;
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      width: 100%; max-height: 85vh; overflow-y: auto;
-      background: #131520;
-      background-image:
-        radial-gradient(ellipse 90% 45% at 15% 0%, rgba(124,92,255,0.16), transparent 65%),
-        radial-gradient(ellipse 80% 40% at 95% 0%, rgba(34,197,94,0.10), transparent 65%);
-      border-top: 1px solid var(--border);
-      border-radius: 26px 26px 0 0;
-      padding: 18px 18px calc(26px + var(--safe-bottom));
-      animation: slideUp 0.22s cubic-bezier(.2,.8,.2,1);
-    }
-    @keyframes slideUp {
-      from { transform: translateY(28px); opacity: 0.6; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .muted { color: var(--muted); font-size: 12px; }
+    :root{--bg:#0b0c12;--card:rgba(20,22,32,.78);--card-2:rgba(28,31,46,.85);--border:rgba(124,92,255,.18);--border-soft:rgba(255,255,255,.08);--text:#f3f4f6;--muted:#939ab0;--accent:#7c5cff;--accent-2:#22c55e;--grad:linear-gradient(135deg,#7c5cff 0%,#22c55e 100%);--grad-soft:linear-gradient(135deg,rgba(124,92,255,.16) 0%,rgba(34,197,94,.12) 100%);--warn:#f59e0b;--danger:#ef4444;--radius:18px;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;height:100%;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;overscroll-behavior-y:none;background-color:var(--bg);background-image:radial-gradient(ellipse 80% 50% at 10% -5%,rgba(124,92,255,.18),transparent 60%),radial-gradient(ellipse 70% 45% at 95% 12%,rgba(34,197,94,.12),transparent 60%),radial-gradient(ellipse 90% 50% at 50% 105%,rgba(124,92,255,.10),transparent 60%);background-attachment:fixed}
+    body{display:flex;flex-direction:column;padding-top:var(--safe-top)}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(11,12,18,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border-soft);position:sticky;top:0;z-index:20}
+    .brand-wrap{display:flex;align-items:center;gap:8px}
+    .brand{font-weight:900;font-size:22px;letter-spacing:-.5px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+    .sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.7);transition:.25s}
+    .sync-dot.online{background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,.85)}
+    .sync-dot.offline{background:#ef4444;box-shadow:0 0 10px rgba(239,68,68,.85)}
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .user-toggle{display:flex;background:var(--card);border:1px solid var(--border-soft);border-radius:999px;padding:3px}
+    .user-btn{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;transition:.2s}
+    .user-btn.active{background:var(--grad);color:#fff;box-shadow:0 2px 12px rgba(124,92,255,.35)}
+    .icon-btn{width:36px;height:36px;border-radius:12px;background:var(--card);border:1px solid var(--border-soft);color:var(--text);display:grid;place-items:center;cursor:pointer;position:relative;font-size:16px}
+    .badge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;background:var(--danger);color:#fff;border-radius:999px;font-size:10px;font-weight:700;display:none;place-items:center}
+    .badge.show{display:grid}
+    .content{flex:1;overflow-y:auto;padding:14px 16px calc(86px + var(--safe-bottom))}
+    .tab-pane{display:none;animation:fadeUp .22s ease}
+    .tab-pane.active{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-soft);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+    .card.clickable{cursor:pointer;transition:.14s}
+    .card.clickable:active{transform:scale(.98);border-color:rgba(124,92,255,.45)}
+    .row{display:flex;gap:8px;align-items:center}
+    .col{display:flex;flex-direction:column;gap:8px}
+    .between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    input,select,textarea{width:100%;background:var(--card-2);color:var(--text);border:1px solid var(--border-soft);border-radius:12px;padding:11px 12px;font-size:14px;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+    textarea{resize:vertical;min-height:64px}
+    .btn{border:0;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer;background:var(--grad);color:#fff;box-shadow:0 4px 16px rgba(124,92,255,.28)}
+    .btn:active{transform:scale(.96)}
+    .btn-secondary{background:var(--card-2);color:var(--text);border:1px solid var(--border-soft);box-shadow:none}
+    .btn-green{background:linear-gradient(135deg,#22c55e,#10b981);color:#052e16;box-shadow:none}
+    .btn-warn{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.35);box-shadow:none}
+    .btn-danger{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.28);box-shadow:none}
+    .btn-sm{padding:7px 10px;font-size:12px;border-radius:10px}
+    .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{white-space:nowrap;padding:7px 11px;border-radius:999px;background:var(--card);border:1px solid var(--border-soft);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
+    .chip.active{background:var(--grad-soft);border-color:rgba(124,92,255,.55);color:#fff}
+    .shop-item{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border-soft);border-radius:14px;margin-bottom:8px;transition:.2s}
+    .shop-item.done{opacity:.48}
+    .shop-item.done .shop-title{text-decoration:line-through}
+    .check{width:24px;height:24px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;flex-shrink:0;cursor:pointer;font-size:14px}
+    .shop-item.done .check{background:var(--accent-2);border-color:var(--accent-2);color:#052e16;font-weight:800}
+    .shop-title{font-size:15px;font-weight:600}
+    .shop-meta{font-size:11px;color:var(--muted);margin-top:2px}
+    body.in-store .hide-in-store{display:none!important}
+    body.in-store .shop-item{padding:16px}
+    body.in-store .shop-title{font-size:18px}
+    body.in-store .check{width:32px;height:32px;font-size:18px}
+    .subtabs{display:flex;gap:6px;margin-bottom:12px}
+    .subtab{flex:1;text-align:center;padding:9px 6px;border-radius:12px;background:var(--card);border:1px solid var(--border-soft);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+    .subtab.active{background:var(--grad);color:#fff;border-color:transparent}
+    .balance-track{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;display:flex;margin:8px 0 4px}
+    .bar-egor{background:var(--accent);transition:width .3s}
+    .bar-vera{background:var(--accent-2);transition:width .3s}
+    .recipe-title{font-size:16px;font-weight:700;margin-bottom:4px}
+    .tag{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.04);border:1px solid var(--border-soft);color:var(--muted);margin:2px 4px 2px 0}
+    .tag.have{border-color:rgba(34,197,94,.45);color:#86efac;background:rgba(34,197,94,.08)}
+    .tag.miss{border-color:rgba(245,158,11,.45);color:#fcd34d;background:rgba(245,158,11,.08)}
+    .tinder-card{background:var(--grad-soft),var(--card);border:1px solid var(--border);border-radius:24px;padding:24px 18px;text-align:center;min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+    .bottom-nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 4px calc(10px + var(--safe-bottom));background:rgba(11,12,18,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--border-soft);z-index:30}
+    .nav-btn{flex:1;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:600;cursor:pointer;padding:4px 0}
+    .nav-btn .ico{font-size:19px}
+    .nav-btn.active{color:#a78bfa}
+    .toast{position:fixed;top:calc(64px + var(--safe-top));left:16px;right:16px;background:rgba(24,27,40,.96);border:1px solid rgba(124,92,255,.55);color:#fff;padding:12px 14px;border-radius:14px;z-index:100;transform:translateY(-130%);opacity:0;transition:.25s;font-size:13px;font-weight:600}
+    .toast.show{transform:translateY(0);opacity:1}
+    .modal-bg{position:fixed;inset:0;background:rgba(5,6,10,.72);backdrop-filter:blur(6px);display:none;align-items:flex-end;z-index:90}
+    .modal-bg.open{display:flex}
+    .modal{width:100%;max-height:85vh;overflow-y:auto;background:#131520;border-top:1px solid var(--border);border-radius:26px 26px 0 0;padding:18px 18px calc(26px + var(--safe-bottom))}
+    .muted{color:var(--muted);font-size:12px}
   </style>
 </head>
 <body>
-
-  <!-- Header -->
   <header class="topbar">
     <div class="brand-wrap">
       <div class="brand">Nest</div>
@@ -317,25 +92,20 @@
         <button class="user-btn active" id="uEgor" onclick="setUser('Егор')">Егор</button>
         <button class="user-btn" id="uVera" onclick="setUser('Вера')">Вера</button>
       </div>
-      <button class="icon-btn" id="btnEvents" onclick="openEvents()" title="Уведомления">
-        🔔<span class="badge" id="evtBadge">0</span>
-      </button>
+      <button class="icon-btn" id="btnEvents" onclick="openEvents()">🔔<span class="badge" id="evtBadge">0</span></button>
     </div>
   </header>
 
   <div class="toast" id="toast"></div>
 
-  <!-- Main -->
   <main class="content">
-
-    <!-- TAB 1: ПОКУПКИ -->
+    <!-- ПОКУПКИ -->
     <section class="tab-pane active" id="tab-shop">
       <div class="card">
         <div class="between" style="margin-bottom:10px;">
           <div style="font-weight:700;">Список покупок</div>
           <button class="btn btn-secondary btn-sm" id="btnInStore" onclick="toggleInStore()">🛒 В магазине</button>
         </div>
-
         <div class="col hide-in-store">
           <div class="row">
             <input id="shopInput" placeholder="Что купить?" />
@@ -353,7 +123,6 @@
           </div>
         </div>
       </div>
-
       <div class="chips" id="storeFilters" style="margin-bottom:10px;">
         <div class="chip active" onclick="setStoreFilter('Все')">Все</div>
         <div class="chip" onclick="setStoreFilter('Пятерочка')">Пятерочка</div>
@@ -361,39 +130,76 @@
         <div class="chip" onclick="setStoreFilter('Дикси')">Дикси</div>
         <div class="chip" onclick="setStoreFilter('Фикспрайс')">Фикспрайс</div>
       </div>
-
       <div id="shopList"></div>
-
       <div class="row hide-in-store" style="margin-top:8px;">
         <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="moveBoughtToFridge()">🧊 Купленное → в холодильник</button>
         <button class="btn btn-danger btn-sm" onclick="clearBought()">Очистить</button>
       </div>
     </section>
 
-    <!-- TAB 2: ХОЛОДИЛЬНИК -->
+    <!-- ХОЛОДИЛЬНИК -->
     <section class="tab-pane" id="tab-fridge">
       <div class="card">
         <div class="between" style="margin-bottom:10px;">
-          <div style="font-weight:700;">Что есть в холодильнике</div>
+          <div style="font-weight:700;">Холодильник и запасы</div>
           <span class="muted" id="fridgeCount">0 прод.</span>
         </div>
-        <div class="row">
-          <input id="fridgeTabInput" placeholder="Добавить продукт" />
-          <button class="btn" onclick="addFridgeFromTab()">+</button>
+        <div class="col">
+          <div class="row">
+            <input id="fridgeTabInput" placeholder="Добавить продукт (например: курица)" />
+            <button class="btn" onclick="addFridgeFromTab()">+</button>
+          </div>
+          <select id="fridgeTabCat">
+            <option value="auto">Категория: Автоопределение</option>
+            <option value="Мясо">🥩 Мясо</option>
+            <option value="Рыба">🐟 Рыба</option>
+            <option value="Овощи">🥦 Овощи</option>
+            <option value="Фрукты">🍎 Фрукты</option>
+            <option value="Молочка">🥛 Молочка и яйца</option>
+            <option value="Бакалея">🍝 Бакалея и крупы</option>
+            <option value="Сладости">🍫 Сладости</option>
+            <option value="Напитки">🥤 Напитки</option>
+            <option value="Алкоголь">🍷 Алкоголь</option>
+            <option value="Прочее">📦 Прочее</option>
+          </select>
         </div>
       </div>
+      <div class="chips" id="fridgeCatChips" style="margin-bottom:10px;"></div>
       <div id="fridgeTabList"></div>
     </section>
 
-    <!-- TAB 3: ЧТО ГОТОВИТЬ -->
+    <!-- БЫТ -->
+    <section class="tab-pane" id="tab-household">
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <div style="font-weight:700;">Бытовые штуки</div>
+          <span class="muted" id="houseCount">0 шт.</span>
+        </div>
+        <div class="col">
+          <div class="row">
+            <input id="houseInput" placeholder="Например: губки, порошок, бумага..." />
+            <button class="btn" onclick="addHouseItem()">+</button>
+          </div>
+          <select id="houseCatInput">
+            <option value="Ванная">🧻 Ванная и туалет</option>
+            <option value="Кухня">🧽 Кухня</option>
+            <option value="Стирка">🧺 Стирка</option>
+            <option value="Уборка">🧹 Уборка</option>
+            <option value="Прочее">📦 Прочее</option>
+          </select>
+        </div>
+      </div>
+      <div class="chips" id="houseCatChips" style="margin-bottom:10px;"></div>
+      <div id="houseList"></div>
+    </section>
+
+    <!-- ГОТОВИТЬ -->
     <section class="tab-pane" id="tab-cook">
       <div class="subtabs">
         <div class="subtab active" id="ctCatalog" onclick="setCookSub('catalog')">Рецепты</div>
         <div class="subtab" id="ctFridge" onclick="setCookSub('fridge')">Из того что есть</div>
         <div class="subtab" id="ctTinder" onclick="setCookSub('tinder')">Тиндер ужина</div>
       </div>
-
-      <!-- Каталог -->
       <div id="cookCatalogPane">
         <div class="card">
           <div class="between" style="margin-bottom:8px;">
@@ -405,7 +211,7 @@
             <button class="btn btn-secondary btn-sm" style="white-space:nowrap;" onclick="pickRandomRecipe()">🎲 Случайный</button>
           </div>
           <details>
-            <summary class="muted" style="cursor:pointer; font-weight:600; padding:4px 0;">+ Добавить свой рецепт</summary>
+            <summary class="muted" style="cursor:pointer;font-weight:600;padding:4px 0;">+ Добавить свой рецепт</summary>
             <div class="col" style="margin-top:8px;">
               <input id="recTitle" placeholder="Название блюда" />
               <input id="recIngs" placeholder="Ингредиенты через запятую" />
@@ -415,13 +221,11 @@
           </details>
         </div>
         <div id="recipesList"></div>
-        <button class="btn btn-secondary" id="btnMoreCatalog" style="width:100%; display:none; margin-top:4px;" onclick="loadMoreCatalog()">Показать ещё</button>
+        <button class="btn btn-secondary" id="btnMoreCatalog" style="width:100%;display:none;margin-top:4px;" onclick="loadMoreCatalog()">Показать ещё</button>
       </div>
-
-      <!-- Из того что есть -->
       <div id="cookFridgePane" style="display:none;">
         <div class="card">
-          <div style="font-weight:700; margin-bottom:8px;">Сейчас в холодильнике</div>
+          <div style="font-weight:700;margin-bottom:8px;">Сейчас в холодильнике</div>
           <div class="row" style="margin-bottom:8px;">
             <input id="fridgeInput" placeholder="Добавить продукт" />
             <button class="btn" onclick="addFridgeItem()">+</button>
@@ -430,16 +234,14 @@
           <div class="muted">Нажми на рецепт, чтобы открыть подробную карточку.</div>
         </div>
         <div id="fridgeMatches"></div>
-        <button class="btn btn-secondary" id="btnMoreFridge" style="width:100%; display:none; margin-top:4px;" onclick="loadMoreFridge()">Показать ещё</button>
+        <button class="btn btn-secondary" id="btnMoreFridge" style="width:100%;display:none;margin-top:4px;" onclick="loadMoreFridge()">Показать ещё</button>
       </div>
-
-      <!-- Тиндер ужина -->
       <div id="cookTinderPane" style="display:none;">
         <div id="tinderArea"></div>
       </div>
     </section>
 
-    <!-- TAB 4: АУКЦИОН ДЕЛ -->
+    <!-- АУКЦИОН -->
     <section class="tab-pane" id="tab-auction">
       <div class="card">
         <div class="between">
@@ -455,13 +257,11 @@
           <span id="ptsVera">Вера: 0 б.</span>
         </div>
       </div>
-
       <div class="subtabs">
         <div class="subtab active" id="stLots" onclick="setAuctionSub('lots')">Активные лоты</div>
         <div class="subtab" id="stRewards" onclick="setAuctionSub('rewards')">Награды</div>
         <div class="subtab" id="stHistory" onclick="setAuctionSub('history')">История</div>
       </div>
-
       <div id="auctionLotsPane">
         <div class="card">
           <div class="row">
@@ -472,7 +272,6 @@
         </div>
         <div id="lotsList"></div>
       </div>
-
       <div id="auctionRewardsPane" style="display:none;">
         <div class="card">
           <div class="row">
@@ -483,46 +282,34 @@
         </div>
         <div id="rewardsList"></div>
       </div>
-
       <div id="auctionHistoryPane" style="display:none;">
         <div id="historyList"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- Bottom Nav -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-shop" onclick="switchTab('shop')">
-      <span class="ico">🛒</span><span>Покупки</span>
-    </button>
-    <button class="nav-btn" id="nav-fridge" onclick="switchTab('fridge')">
-      <span class="ico">🧊</span><span>Холодильник</span>
-    </button>
-    <button class="nav-btn" id="nav-cook" onclick="switchTab('cook')">
-      <span class="ico">🍳</span><span>Что готовить</span>
-    </button>
-    <button class="nav-btn" id="nav-auction" onclick="switchTab('auction')">
-      <span class="ico">🔨</span><span>Аукцион</span>
-    </button>
+    <button class="nav-btn active" id="nav-shop" onclick="switchTab('shop')"><span class="ico">🛒</span><span>Покупки</span></button>
+    <button class="nav-btn" id="nav-fridge" onclick="switchTab('fridge')"><span class="ico">🧊</span><span>Холод.</span></button>
+    <button class="nav-btn" id="nav-household" onclick="switchTab('household')"><span class="ico">🧴</span><span>Быт</span></button>
+    <button class="nav-btn" id="nav-cook" onclick="switchTab('cook')"><span class="ico">🍳</span><span>Готовить</span></button>
+    <button class="nav-btn" id="nav-auction" onclick="switchTab('auction')"><span class="ico">🔨</span><span>Аукцион</span></button>
   </nav>
 
-  <!-- Modal: Карточка рецепта / Случайный рецепт -->
   <div class="modal-bg" id="recipeModal" onclick="if(event.target===this) closeRecipeModal()">
     <div class="modal">
       <div class="between" style="margin-bottom:10px;">
-        <div style="font-weight:800; font-size:15px; color:var(--muted);" id="recipeModalLabel">📖 Рецепт</div>
+        <div style="font-weight:800;font-size:15px;color:var(--muted);" id="recipeModalLabel">📖 Рецепт</div>
         <button class="btn btn-secondary btn-sm" onclick="closeRecipeModal()">✕</button>
       </div>
       <div id="recipeModalBody"></div>
     </div>
   </div>
 
-  <!-- Modal: Лента уведомлений -->
   <div class="modal-bg" id="eventsModal" onclick="if(event.target===this) closeEvents()">
     <div class="modal">
       <div class="between" style="margin-bottom:12px;">
-        <div style="font-weight:800; font-size:16px;">События и пуши</div>
+        <div style="font-weight:800;font-size:16px;">События и пуши</div>
         <div class="row">
           <button class="btn btn-secondary btn-sm" onclick="enableWebNotif()">Включить пуши</button>
           <button class="btn btn-secondary btn-sm" onclick="closeEvents()">✕</button>
@@ -532,700 +319,513 @@
     </div>
   </div>
 
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
   <script>
-    // ====== 1. ТВОЙ FIREBASE ======
-    const firebaseConfig = {
+    firebase.initializeApp({
       databaseURL: "https://hometogether-1955e-default-rtdb.europe-west1.firebasedatabase.app/",
       projectId: "hometogether-1955e"
-    };
-
-    firebase.initializeApp(firebaseConfig);
+    });
     const db = firebase.database();
 
-    // ====== 2. БАЗОВЫЕ ДАННЫЕ И СОСТОЯНИЕ ======
     let currentUser = localStorage.getItem('ht_user') || 'Егор';
-    let storeFilter = 'Все';
-    let wakeLock = null;
-    let unreadEvents = 0;
-    let lastEventTs = Date.now();
-    let tinderIdx = 0;
+    let storeFilter = 'Все', fridgeCatFilter = 'Все', houseCatFilter = 'Все';
+    let wakeLock = null, unreadEvents = 0, lastEventTs = Date.now(), tinderIdx = 0;
 
-    // Переменные для быстрой работы с базой 1500+ рецептов из recipes.json
     const PAGE_SIZE = 24;
-    let jsonRecipes = [];
-    let catalogLimit = PAGE_SIZE;
-    let fridgeLimit = PAGE_SIZE;
-    let recipeSearchQuery = '';
-    let searchTimer = null;
+    let jsonRecipes = [], catalogLimit = PAGE_SIZE, fridgeLimit = PAGE_SIZE, recipeSearchQuery = '', searchTimer = null;
 
-    const DEFAULT_RECIPES = [
-      {
-        id: 'r1',
-        title: 'Паста с курицей и сливками',
-        ings: ['макароны', 'курица', 'сливки', 'сыр', 'чеснок', 'масло'],
-        steps:
-          '1. Отвари 250 г макарон в подсоленной воде до состояния аль денте.\n' +
-          '2. Нарежь 300 г куриного филе, обжарь 6–7 минут до золотистой корочки.\n' +
-          '3. Добавь чеснок, влей 200 мл сливок, туши 3–4 минуты.\n' +
-          '4. Переложи макароны, добавь сыр и прогрей 1 минуту.'
-      }
+    const FRIDGE_CATS = ['Все','Мясо','Рыба','Овощи','Фрукты','Молочка','Бакалея','Сладости','Напитки','Алкоголь','Прочее'];
+    const FRIDGE_ICONS = {'Мясо':'🥩','Рыба':'🐟','Овощи':'🥦','Фрукты':'🍎','Молочка':'🥛','Бакалея':'🍝','Сладости':'🍫','Напитки':'🥤','Алкоголь':'🍷','Прочее':'📦'};
+
+    const HOUSE_CATS = ['Все','Ванная','Кухня','Стирка','Уборка','Прочее'];
+    const HOUSE_ICONS = {'Ванная':'🧻','Кухня':'🧽','Стирка':'🧺','Уборка':'🧹','Прочее':'📦'};
+
+    const DEFAULT_HOUSEHOLD = [
+      {id:'hh1',name:'Туалетная бумага',cat:'Ванная',status:'ok'},
+      {id:'hh2',name:'Освежитель воздуха',cat:'Ванная',status:'low'},
+      {id:'hh3',name:'Губки для посуды',cat:'Кухня',status:'ok'},
+      {id:'hh4',name:'Средство для посуды',cat:'Кухня',status:'ok'},
+      {id:'hh5',name:'Пакеты для мусора',cat:'Кухня',status:'low'},
+      {id:'hh6',name:'Стиральный порошок / гель',cat:'Стирка',status:'ok'},
+      {id:'hh7',name:'Кондиционер для белья',cat:'Стирка',status:'ok'},
+      {id:'hh8',name:'Влажные салфетки',cat:'Уборка',status:'ok'}
     ];
 
+    const DEFAULT_RECIPES = [{
+      id:'r1',title:'Паста с курицей и сливками',
+      ings:['макароны','курица','сливки','сыр','чеснок','масло'],
+      steps:'1. Отвари 250 г макарон.\n2. Обжарь курицу 6–7 мин.\n3. Добавь чеснок и 200 мл сливок, туши 3–4 мин.\n4. Смешай с макаронами и сыром.'
+    }];
+
     const DEFAULT_REWARDS = [
-      { id: 'rw1', title: 'Выбор фильма на вечер', cost: 40 },
-      { id: 'rw2', title: 'Освобождение от готовки', cost: 80 },
-      { id: 'rw3', title: 'Массаж 20 минут', cost: 100 }
+      {id:'rw1',title:'Выбор фильма на вечер',cost:40},
+      {id:'rw2',title:'Освобождение от готовки',cost:80},
+      {id:'rw3',title:'Массаж 20 минут',cost:100}
     ];
 
     let state = {
-      shop: [],
-      fridge: ['яйца', 'рис', 'макароны', 'лук', 'чеснок'],
-      lots: [],
-      rewards: DEFAULT_REWARDS,
-      history: [],
-      points: { 'Егор': 0, 'Вера': 0 },
-      recipes: DEFAULT_RECIPES,
-      swipes: {},
-      events: []
+      shop:[],fridge:['яйца','рис','макароны','лук','чеснок'],fridgeCats:{},
+      household:DEFAULT_HOUSEHOLD,lots:[],rewards:DEFAULT_REWARDS,history:[],
+      points:{'Егор':0,'Вера':0},recipes:DEFAULT_RECIPES,swipes:{},events:[]
     };
+
+    function guessFridgeCategory(name) {
+      const s = String(name || '').toLowerCase();
+      if (/(пив|вин|водк|виск|ром|джин|коньяк|текил|шампан|просекко|сидр|ликер|настойк|вермут|аперол|бренди|алкогол)/.test(s)) return 'Алкоголь';
+      if (/(куриц|филе|говядин|свинин|индейк|фарш|бекон|колбас|сосиск|ветчин|тушенк|мяс|утк|баранин|печен|крылышк|грудк|наггетс)/.test(s)) return 'Мясо';
+      if (/(рыб|лосос|семг|форел|треск|минтай|креветк|кальмар|тунец|селедк|скумбр|икр|краб|морепрод)/.test(s)) return 'Рыба';
+      if (/(помидор|томат|огур|картош|картоф|лук|чеснок|морков|капуст|перец|кабач|баклаж|свекл|броккол|гриб|шампиньон|укроп|петрушк|салат|зелень|редис|горох|кукуруз|фасол)/.test(s)) return 'Овощи';
+      if (/(яблок|банан|апельсин|мандарин|лимон|груш|виноград|клубник|малин|черник|киви|манго|персик|арбуз|дын|ягод|авокадо|ананас|гранат)/.test(s)) return 'Фрукты';
+      if (/(молок|сыр|творог|сметан|йогурт|кефир|сливк|масл|яйц|ряженк|сгущенк|морожен)/.test(s)) return 'Молочка';
+      if (/(рис|гречк|макарон|паст|спагетти|мук|сахар|соль|хлеб|батон|лаваш|булк|овсян|хлопья|соус|майонез|кетчуп|специ)/.test(s)) return 'Бакалея';
+      if (/(шоколад|конфет|печень|торт|пирож|вафл|мармелад|зефир|чипс|сухар|орех|слад|халв|мед|варень)/.test(s)) return 'Сладости';
+      if (/(вод|сок|чай|кофе|кола|лимонад|энергетик|напит|квас|компот|энерг)/.test(s)) return 'Напитки';
+      return 'Прочее';
+    }
+    function getFridgeCategory(name) {
+      const k = name.toLowerCase();
+      return (state.fridgeCats && state.fridgeCats[k]) || guessFridgeCategory(k);
+    }
 
     function normalizeRecipe(raw, idx) {
       let ings = raw.ings || raw.ingredients || raw.items || [];
-      if (typeof ings === 'string') {
-        ings = ings.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-      } else if (Array.isArray(ings)) {
-        ings = ings.map(s => String(s).trim().toLowerCase()).filter(Boolean);
-      } else {
-        ings = [];
-      }
-
+      ings = typeof ings === 'string' ? ings.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean) : (Array.isArray(ings) ? ings.map(s=>String(s).trim().toLowerCase()).filter(Boolean) : []);
       let steps = raw.steps || raw.instructions || raw.directions || raw.method || '';
       if (Array.isArray(steps)) steps = steps.join('\n');
-
-      return {
-        id: raw.id || ('j' + idx),
-        title: raw.title || raw.name || raw.recipe_name || ('Рецепт #' + (idx + 1)),
-        ings,
-        steps: String(steps || '')
-      };
+      return { id: raw.id || ('j'+idx), title: raw.title || raw.name || ('Рецепт #'+(idx+1)), ings, steps: String(steps||'') };
     }
-
-    // Объединяем пользовательские рецепты из Firebase + базу из recipes.json
     function getAllRecipes() {
-      const fbRecipes = (state.recipes || []).map((r, i) => normalizeRecipe(r, 'fb' + i));
-      if (!jsonRecipes.length) return fbRecipes;
-      const seen = new Set(fbRecipes.map(r => r.title.toLowerCase()));
-      const merged = [...fbRecipes];
-      for (let i = 0; i < jsonRecipes.length; i++) {
-        const jr = jsonRecipes[i];
-        if (!seen.has(jr.title.toLowerCase())) {
-          merged.push(jr);
-        }
-      }
-      return merged;
+      const fb = (state.recipes || []).map((r,i)=>normalizeRecipe(r,'fb'+i));
+      if (!jsonRecipes.length) return fb;
+      const seen = new Set(fb.map(r=>r.title.toLowerCase()));
+      const out = [...fb];
+      jsonRecipes.forEach(j => { if (!seen.has(j.title.toLowerCase())) out.push(j); });
+      return out;
     }
-
     async function loadRecipesJson() {
-      const badge = document.getElementById('recipesCountBadge');
       try {
         const res = await fetch(`./recipes.json?v=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const list = Array.isArray(data)
-          ? data
-          : (data.recipes || data.items || data.data || Object.values(data));
-        jsonRecipes = list.map((item, i) => normalizeRecipe(item, i));
+        const list = Array.isArray(data) ? data : (data.recipes || data.items || data.data || Object.values(data));
+        jsonRecipes = list.map((item,i)=>normalizeRecipe(item,i));
         renderCook();
-      } catch (err) {
-        console.error('Ошибка загрузки recipes.json:', err);
-        if (badge) badge.textContent = 'Только свои рецепты';
+      } catch (e) {
+        const b = document.getElementById('recipesCountBadge');
+        if (b) b.textContent = 'Только свои рецепты';
       }
     }
 
-    function syncPath(path, val) {
-      db.ref('homeTogether/' + path).set(val).catch(err => {
-        showToast('Ошибка записи в Firebase: ' + err.message);
-      });
-    }
-
-    function haptic(ms = 12) {
-      if (navigator.vibrate) navigator.vibrate(ms);
-    }
-
+    function syncPath(path, val) { db.ref('homeTogether/' + path).set(val).catch(e => showToast('Ошибка Firebase: ' + e.message)); }
+    function haptic(ms=12) { if (navigator.vibrate) navigator.vibrate(ms); }
     function showToast(text) {
       const el = document.getElementById('toast');
-      el.textContent = text;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 3200);
+      el.textContent = text; el.classList.add('show');
+      clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 3200);
     }
-
     function pushEvent(title, body) {
-      const ev = { id: 'e' + Date.now(), author: currentUser, title, body, ts: Date.now() };
-      const next = [ev, ...(state.events || [])].slice(0, 40);
-      state.events = next;
-      syncPath('events', next);
+      const next = [{id:'e'+Date.now(),author:currentUser,title,body,ts:Date.now()}, ...(state.events||[])].slice(0,40);
+      state.events = next; syncPath('events', next);
     }
-
     function notifyUser(title, body) {
-      haptic(25);
-      showToast(`${title}: ${body}`);
-      if (window.AndroidBridge && window.AndroidBridge.showNotification) {
-        window.AndroidBridge.showNotification(title, body);
-      } else if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(title, { body });
-      }
+      haptic(25); showToast(`${title}: ${body}`);
+      if (window.AndroidBridge && window.AndroidBridge.showNotification) window.AndroidBridge.showNotification(title, body);
+      else if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body });
     }
-
     function enableWebNotif() {
-      if ('Notification' in window) {
-        Notification.requestPermission().then(p => {
-          showToast(p === 'granted' ? 'Пуш-уведомления включены' : 'Уведомления заблокированы');
-        });
-      }
+      if ('Notification' in window) Notification.requestPermission().then(p => showToast(p==='granted'?'Пуши включены':'Заблокировано'));
     }
 
-    // ====== 3. НАВИГАЦИЯ И ПОЛЬЗОВАТЕЛЬ ======
     function setUser(u) {
-      currentUser = u;
-      localStorage.setItem('ht_user', u);
-      document.getElementById('uEgor').classList.toggle('active', u === 'Егор');
-      document.getElementById('uVera').classList.toggle('active', u === 'Вера');
-      haptic(10);
-      renderAll();
+      currentUser = u; localStorage.setItem('ht_user', u);
+      document.getElementById('uEgor').classList.toggle('active', u==='Егор');
+      document.getElementById('uVera').classList.toggle('active', u==='Вера');
+      haptic(10); renderAll();
     }
-
     function switchTab(t) {
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + t).classList.add('active');
-      document.getElementById('nav-' + t).classList.add('active');
+      document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      document.getElementById('tab-'+t).classList.add('active');
+      document.getElementById('nav-'+t).classList.add('active');
       haptic(8);
     }
-
     function setAuctionSub(s) {
-      ['lots', 'rewards', 'history'].forEach(k => {
-        document.getElementById('st' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === s);
-        document.getElementById('auction' + k[0].toUpperCase() + k.slice(1) + 'Pane').style.display = k === s ? 'block' : 'none';
+      ['lots','rewards','history'].forEach(k=>{
+        document.getElementById('st'+k[0].toUpperCase()+k.slice(1)).classList.toggle('active',k===s);
+        document.getElementById('auction'+k[0].toUpperCase()+k.slice(1)+'Pane').style.display=k===s?'block':'none';
       });
     }
-
     function setCookSub(s) {
-      ['catalog', 'fridge', 'tinder'].forEach(k => {
-        document.getElementById('ct' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === s);
-        document.getElementById('cook' + k[0].toUpperCase() + k.slice(1) + 'Pane').style.display = k === s ? 'block' : 'none';
+      ['catalog','fridge','tinder'].forEach(k=>{
+        document.getElementById('ct'+k[0].toUpperCase()+k.slice(1)).classList.toggle('active',k===s);
+        document.getElementById('cook'+k[0].toUpperCase()+k.slice(1)+'Pane').style.display=k===s?'block':'none';
       });
       renderCook();
     }
 
-    // ====== 4. ВКЛАДКА ПОКУПКИ ======
+    // ПОКУПКИ
     function setStoreFilter(f) {
       storeFilter = f;
-      document.querySelectorAll('#storeFilters .chip').forEach(c => c.classList.toggle('active', c.textContent === f));
+      document.querySelectorAll('#storeFilters .chip').forEach(c=>c.classList.toggle('active',c.textContent===f));
       renderShop();
     }
-
-    function addShopItemRaw(name, qty = '', store = 'Любой', note = '') {
-      const clean = name.trim();
-      if (!clean) return;
-      const list = [...(state.shop || [])];
-      const existing = list.find(i => !i.done && i.name.toLowerCase() === clean.toLowerCase());
-      if (existing) {
-        existing.qty = [existing.qty, qty].filter(Boolean).join(' + ');
-        if (note && !(existing.note || '').includes(note)) {
-          existing.note = [existing.note, note].filter(Boolean).join(', ');
-        }
+    function addShopItemRaw(name, qty='', store='Любой', note='') {
+      const clean = name.trim(); if (!clean) return;
+      const list = [...(state.shop||[])];
+      const ex = list.find(i=>!i.done && i.name.toLowerCase()===clean.toLowerCase());
+      if (ex) {
+        ex.qty = [ex.qty, qty].filter(Boolean).join(' + ');
+        if (note && !(ex.note||'').includes(note)) ex.note = [ex.note, note].filter(Boolean).join(', ');
       } else {
-        list.unshift({
-          id: 's' + Date.now() + Math.random().toString(16).slice(2, 5),
-          name: clean, qty, store, note,
-          by: currentUser, done: false
-        });
+        list.unshift({id:'s'+Date.now()+Math.random().toString(16).slice(2,5),name:clean,qty,store,note,by:currentUser,done:false});
       }
-      state.shop = list;
-      syncPath('shop', list);
+      state.shop = list; syncPath('shop', list);
     }
-
     function addShopItem() {
       const name = document.getElementById('shopInput').value;
       const qty = document.getElementById('shopQty').value.trim();
       const store = document.getElementById('shopStore').value;
       if (!name.trim()) return;
       addShopItemRaw(name, qty, store);
-      document.getElementById('shopInput').value = '';
-      document.getElementById('shopQty').value = '';
-      haptic(15);
-      pushEvent('Покупки', `${currentUser} добавил(а): ${name.trim()}`);
+      document.getElementById('shopInput').value=''; document.getElementById('shopQty').value='';
+      haptic(15); pushEvent('Покупки', `${currentUser} добавил(а): ${name.trim()}`);
     }
-
     function toggleShopDone(id) {
-      const list = [...(state.shop || [])];
-      const item = list.find(i => i.id === id);
-      if (!item) return;
-      item.done = !item.done;
-      state.shop = list;
-      syncPath('shop', list);
-      haptic(14);
-      if (item.done) pushEvent('Куплено', `${currentUser} купил(а): ${item.name}`);
+      const list = [...(state.shop||[])];
+      const item = list.find(i=>i.id===id); if (!item) return;
+      item.done = !item.done; state.shop = list; syncPath('shop', list);
+      haptic(14); if (item.done) pushEvent('Куплено', `${currentUser} купил(а): ${item.name}`);
     }
-
-    function deleteShopItem(id) {
-      state.shop = (state.shop || []).filter(i => i.id !== id);
-      syncPath('shop', state.shop);
-    }
-
+    function deleteShopItem(id) { state.shop=(state.shop||[]).filter(i=>i.id!==id); syncPath('shop',state.shop); }
     function moveBoughtToFridge() {
-      const bought = (state.shop || []).filter(i => i.done);
+      const bought = (state.shop||[]).filter(i=>i.done);
       if (!bought.length) return showToast('Нет отмеченных товаров');
-      const set = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      bought.forEach(b => set.add(b.name.toLowerCase()));
+      const set = new Set((state.fridge||[]).map(x=>x.toLowerCase()));
+      bought.forEach(b=>set.add(b.name.toLowerCase()));
       state.fridge = Array.from(set);
-      state.shop = (state.shop || []).filter(i => !i.done);
-      syncPath('fridge', state.fridge);
-      syncPath('shop', state.shop);
+      state.shop = (state.shop||[]).filter(i=>!i.done);
+      syncPath('fridge', state.fridge); syncPath('shop', state.shop);
       showToast(`Перенесено в холодильник: ${bought.length}`);
-      pushEvent('Холодильник', `${currentUser} перенес(ла) ${bought.length} прод. в холодильник`);
+      pushEvent('Холодильник', `${currentUser} перенес(ла) ${bought.length} прод.`);
     }
-
-    function clearBought() {
-      state.shop = (state.shop || []).filter(i => !i.done);
-      syncPath('shop', state.shop);
-      showToast('Купленное очищено');
-    }
-
+    function clearBought() { state.shop=(state.shop||[]).filter(i=>!i.done); syncPath('shop',state.shop); showToast('Купленное очищено'); }
     async function toggleInStore() {
       const active = document.body.classList.toggle('in-store');
       document.getElementById('btnInStore').textContent = active ? '✅ Обычный режим' : '🛒 В магазине';
-      try {
-        if (active && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-        else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
-      } catch (e) {}
+      try { if (active && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); else if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch(e){}
     }
-
     function renderShop() {
       const el = document.getElementById('shopList');
-      let items = (state.shop || []);
-      if (storeFilter !== 'Все') items = items.filter(i => i.store === storeFilter || i.store === 'Любой');
-      items.sort((a, b) => Number(a.done) - Number(b.done));
-      if (!items.length) {
-        el.innerHTML = '<div class="card muted" style="text-align:center;">Список пока пуст</div>';
-        return;
-      }
-      el.innerHTML = items.map(i => `
-        <div class="shop-item ${i.done ? 'done' : ''}">
-          <div class="check" onclick="toggleShopDone('${i.id}')">${i.done ? '✓' : ''}</div>
+      let items = [...(state.shop||[])];
+      if (storeFilter!=='Все') items = items.filter(i=>i.store===storeFilter || i.store==='Любой');
+      items.sort((a,b)=>Number(a.done)-Number(b.done));
+      el.innerHTML = items.length ? items.map(i=>`
+        <div class="shop-item ${i.done?'done':''}">
+          <div class="check" onclick="toggleShopDone('${i.id}')">${i.done?'✓':''}</div>
           <div style="flex:1;" onclick="toggleShopDone('${i.id}')">
-            <div class="shop-title">${esc(i.name)} ${i.qty ? `<span class="muted">(${esc(i.qty)})</span>` : ''}</div>
-            <div class="shop-meta">${esc(i.store)} · ${esc(i.by)}${i.note ? ' · ' + esc(i.note) : ''}</div>
+            <div class="shop-title">${esc(i.name)} ${i.qty?`<span class="muted">(${esc(i.qty)})</span>`:''}</div>
+            <div class="shop-meta">${esc(i.store)} · ${esc(i.by)}${i.note?' · '+esc(i.note):''}</div>
           </div>
           <button class="btn btn-danger btn-sm hide-in-store" onclick="deleteShopItem('${i.id}')">✕</button>
-        </div>
-      `).join('');
+        </div>`).join('') : '<div class="card muted" style="text-align:center;">Список пока пуст</div>';
     }
 
-    // ====== 5. ВКЛАДКА ХОЛОДИЛЬНИК ======
+    // ХОЛОДИЛЬНИК
+    function setFridgeCatFilter(c) { fridgeCatFilter = c; renderFridgeTab(); }
     function addFridgeFromTab() {
       const v = document.getElementById('fridgeTabInput').value.trim().toLowerCase();
       if (!v) return;
-      const set = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      set.add(v);
-      state.fridge = Array.from(set);
+      const selCat = document.getElementById('fridgeTabCat').value;
+      const set = new Set((state.fridge||[]).map(x=>x.toLowerCase()));
+      set.add(v); state.fridge = Array.from(set);
+      if (selCat !== 'auto') {
+        state.fridgeCats = {...(state.fridgeCats||{}), [v]: selCat};
+        syncPath('fridgeCats', state.fridgeCats);
+      }
       syncPath('fridge', state.fridge);
       document.getElementById('fridgeTabInput').value = '';
-      haptic(12);
-      pushEvent('Холодильник', `${currentUser} добавил(а): ${v}`);
+      haptic(12); pushEvent('Холодильник', `${currentUser} добавил(а): ${v}`);
     }
-
     function renderFridgeTab() {
-      const items = (state.fridge || []).slice().sort((a, b) => a.localeCompare(b, 'ru'));
-      document.getElementById('fridgeCount').textContent = `${items.length} прод.`;
-      const el = document.getElementById('fridgeTabList');
-      if (!items.length) {
-        el.innerHTML = '<div class="card muted" style="text-align:center;">В холодильнике пока пусто</div>';
-        return;
-      }
-      el.innerHTML = items.map(f => `
-        <div class="shop-item">
-          <div style="flex:1; font-weight:600; font-size:15px;">${esc(f[0].toUpperCase() + f.slice(1))}</div>
+      const all = (state.fridge||[]).slice().sort((a,b)=>a.localeCompare(b,'ru'));
+      document.getElementById('fridgeCount').textContent = `${all.length} прод.`;
+      const counts = {'Все': all.length};
+      all.forEach(f => { const c = getFridgeCategory(f); counts[c] = (counts[c]||0)+1; });
+      document.getElementById('fridgeCatChips').innerHTML = FRIDGE_CATS.map(c => {
+        const cnt = counts[c] || 0;
+        if (c!=='Все' && cnt===0 && fridgeCatFilter!==c) return '';
+        const ico = FRIDGE_ICONS[c] ? FRIDGE_ICONS[c]+' ' : '';
+        return `<div class="chip ${fridgeCatFilter===c?'active':''}" onclick="setFridgeCatFilter('${c}')">${ico}${c}${cnt?` (${cnt})`:''}</div>`;
+      }).join('');
+      const shown = fridgeCatFilter==='Все' ? all : all.filter(f=>getFridgeCategory(f)===fridgeCatFilter);
+      document.getElementById('fridgeTabList').innerHTML = shown.length ? shown.map(f => {
+        const cat = getFridgeCategory(f);
+        return `<div class="shop-item">
+          <div style="flex:1;">
+            <div class="shop-title">${esc(f[0].toUpperCase()+f.slice(1))}</div>
+            <div class="shop-meta">${FRIDGE_ICONS[cat]||''} ${cat}</div>
+          </div>
           <button class="btn btn-danger btn-sm" onclick="removeFridgeItem('${esc(f)}')">✕</button>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('') : '<div class="card muted" style="text-align:center;">В этой категории пока пусто</div>';
     }
 
-    // ====== 6. ВКЛАДКА АУКЦИОН ДЕЛ ======
+    // БЫТ
+    function setHouseCatFilter(c) { houseCatFilter = c; renderHousehold(); }
+    function addHouseItem() {
+      const name = document.getElementById('houseInput').value.trim();
+      const cat = document.getElementById('houseCatInput').value;
+      if (!name) return;
+      state.household = [{id:'hh'+Date.now(), name, cat, status:'ok'}, ...(state.household||[])];
+      syncPath('household', state.household);
+      document.getElementById('houseInput').value = '';
+      haptic(12); pushEvent('Быт', `${currentUser} добавил(а): ${name}`);
+    }
+    function cycleHouseStatus(id) {
+      const list = [...(state.household||[])];
+      const item = list.find(x=>x.id===id); if (!item) return;
+      const order = ['ok','low','out'];
+      item.status = order[(order.indexOf(item.status)+1)%order.length];
+      state.household = list; syncPath('household', list); haptic(10);
+    }
+    function deleteHouseItem(id) { state.household=(state.household||[]).filter(x=>x.id!==id); syncPath('household',state.household); }
+    function addHouseToShop(name) {
+      addShopItemRaw(name, '', 'Любой', 'быт');
+      showToast(`Добавлено в покупки: ${name}`);
+      pushEvent('Покупки', `${currentUser} добавил(а) из быта: ${name}`);
+    }
+    function renderHousehold() {
+      const all = state.household || [];
+      document.getElementById('houseCount').textContent = `${all.length} шт.`;
+      document.getElementById('houseCatChips').innerHTML = HOUSE_CATS.map(c => {
+        const ico = HOUSE_ICONS[c] ? HOUSE_ICONS[c]+' ' : '';
+        return `<div class="chip ${houseCatFilter===c?'active':''}" onclick="setHouseCatFilter('${c}')">${ico}${c}</div>`;
+      }).join('');
+      const shown = houseCatFilter==='Все' ? all : all.filter(x=>x.cat===houseCatFilter);
+      const stMap = { ok:['Есть','btn-green'], low:['Кончается','btn-warn'], out:['Нет','btn-danger'] };
+      document.getElementById('houseList').innerHTML = shown.length ? shown.map(h => {
+        const [label, cls] = stMap[h.status] || stMap.ok;
+        return `<div class="shop-item">
+          <div style="flex:1;">
+            <div class="shop-title">${esc(h.name)}</div>
+            <div class="shop-meta">${HOUSE_ICONS[h.cat]||''} ${esc(h.cat)}</div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button class="btn ${cls} btn-sm" onclick="cycleHouseStatus('${h.id}')">${label}</button>
+            <button class="btn btn-secondary btn-sm" onclick="addHouseToShop('${esc(h.name)}')" title="В покупки">🛒</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteHouseItem('${h.id}')">✕</button>
+          </div>
+        </div>`;
+      }).join('') : '<div class="card muted" style="text-align:center;">Пусто</div>';
+    }
+
+    // АУКЦИОН
     function addLot() {
       const title = document.getElementById('lotTitle').value.trim();
-      const pts = Math.max(1, parseInt(document.getElementById('lotPts').value) || 10);
+      const pts = Math.max(1, parseInt(document.getElementById('lotPts').value)||10);
       if (!title) return;
-      const list = [{ id: 'l' + Date.now(), title, pts, by: currentUser, bidder: null }, ...(state.lots || [])];
-      state.lots = list;
-      syncPath('lots', list);
-      document.getElementById('lotTitle').value = '';
+      state.lots = [{id:'l'+Date.now(),title,pts,by:currentUser,bidder:null}, ...(state.lots||[])];
+      syncPath('lots', state.lots); document.getElementById('lotTitle').value='';
       pushEvent('Аукцион', `${currentUser} выставил(а) лот: ${title} (${pts} б.)`);
     }
-
     function takeLot(id) {
-      const list = [...(state.lots || [])];
-      const lot = list.find(l => l.id === id);
-      if (!lot) return;
-      lot.bidder = currentUser;
-      lot.pts += 5;
-      state.lots = list;
-      syncPath('lots', list);
-      haptic(15);
+      const list = [...(state.lots||[])]; const lot = list.find(l=>l.id===id); if (!lot) return;
+      lot.bidder = currentUser; lot.pts += 5; state.lots = list; syncPath('lots', list); haptic(15);
       pushEvent('Ставка', `${currentUser} берет дело «${lot.title}» за ${lot.pts} б.`);
     }
-
     function completeLot(id) {
-      const lot = (state.lots || []).find(l => l.id === id);
-      if (!lot) return;
+      const lot = (state.lots||[]).find(l=>l.id===id); if (!lot) return;
       const winner = lot.bidder || currentUser;
-      state.points = { ...(state.points || { 'Егор': 0, 'Вера': 0 }) };
-      state.points[winner] = (state.points[winner] || 0) + lot.pts;
-      state.history = [{ id: 'h' + Date.now(), title: `${winner}: ${lot.title} (+${lot.pts} б.)`, ts: Date.now() }, ...(state.history || [])].slice(0, 50);
-      state.lots = (state.lots || []).filter(l => l.id !== id);
-      syncPath('points', state.points);
-      syncPath('history', state.history);
-      syncPath('lots', state.lots);
+      state.points = {...(state.points||{'Егор':0,'Вера':0})};
+      state.points[winner] = (state.points[winner]||0) + lot.pts;
+      state.history = [{id:'h'+Date.now(),title:`${winner}: ${lot.title} (+${lot.pts} б.)`,ts:Date.now()}, ...(state.history||[])].slice(0,50);
+      state.lots = (state.lots||[]).filter(l=>l.id!==id);
+      syncPath('points',state.points); syncPath('history',state.history); syncPath('lots',state.lots);
       pushEvent('Готово', `${winner} выполнил(а): ${lot.title} (+${lot.pts} б.)`);
     }
-
     function addReward() {
       const title = document.getElementById('rewardTitle').value.trim();
-      const cost = Math.max(1, parseInt(document.getElementById('rewardCost').value) || 50);
+      const cost = Math.max(1, parseInt(document.getElementById('rewardCost').value)||50);
       if (!title) return;
-      state.rewards = [{ id: 'rw' + Date.now(), title, cost }, ...(state.rewards || [])];
-      syncPath('rewards', state.rewards);
-      document.getElementById('rewardTitle').value = '';
+      state.rewards = [{id:'rw'+Date.now(),title,cost}, ...(state.rewards||[])];
+      syncPath('rewards',state.rewards); document.getElementById('rewardTitle').value='';
     }
-
     function buyReward(id) {
-      const rw = (state.rewards || []).find(r => r.id === id);
-      if (!rw) return;
-      const pts = state.points[currentUser] || 0;
+      const rw = (state.rewards||[]).find(r=>r.id===id); if (!rw) return;
+      const pts = state.points[currentUser]||0;
       if (pts < rw.cost) return showToast(`Не хватает баллов (нужно ${rw.cost})`);
       state.points[currentUser] = pts - rw.cost;
-      state.history = [{ id: 'h' + Date.now(), title: `${currentUser} купил(а) награду: ${rw.title} (-${rw.cost} б.)`, ts: Date.now() }, ...(state.history || [])].slice(0, 50);
-      syncPath('points', state.points);
-      syncPath('history', state.history);
+      state.history = [{id:'h'+Date.now(),title:`${currentUser} купил(а) награду: ${rw.title} (-${rw.cost} б.)`,ts:Date.now()}, ...(state.history||[])].slice(0,50);
+      syncPath('points',state.points); syncPath('history',state.history);
       pushEvent('Награда', `${currentUser} обменял(а) баллы на: ${rw.title}`);
     }
-
     function renderAuction() {
-      const ePts = state.points['Егор'] || 0;
-      const vPts = state.points['Вера'] || 0;
-      const sum = Math.max(1, ePts + vPts);
+      const ePts = state.points['Егор']||0, vPts = state.points['Вера']||0, sum = Math.max(1, ePts+vPts);
       document.getElementById('balanceLabel').textContent = `Егор ${ePts} : ${vPts} Вера`;
       document.getElementById('ptsEgor').textContent = `Егор: ${ePts} б.`;
       document.getElementById('ptsVera').textContent = `Вера: ${vPts} б.`;
-      document.getElementById('barEgor').style.width = `${(ePts / sum) * 100}%`;
-      document.getElementById('barVera').style.width = `${(vPts / sum) * 100}%`;
-
-      document.getElementById('lotsList').innerHTML = (state.lots || []).length
-        ? state.lots.map(l => `
-          <div class="card">
-            <div class="between">
-              <div>
-                <div style="font-weight:700;">${esc(l.title)}</div>
-                <div class="muted">От: ${esc(l.by)} · Ставка: <b>${l.pts} б.</b>${l.bidder ? ` · Берет: ${esc(l.bidder)}` : ''}</div>
-              </div>
-              <div class="row">
-                <button class="btn btn-secondary btn-sm" onclick="takeLot('${l.id}')">Беру</button>
-                <button class="btn btn-green btn-sm" onclick="completeLot('${l.id}')">✓</button>
-              </div>
-            </div>
-          </div>
-        `).join('')
-        : '<div class="card muted" style="text-align:center;">Активных лотов пока нет</div>';
-
-      document.getElementById('rewardsList').innerHTML = (state.rewards || []).map(r => `
-        <div class="card between">
-          <div>
-            <div style="font-weight:700;">${esc(r.title)}</div>
-            <div class="muted">Стоимость: ${r.cost} б.</div>
-          </div>
-          <button class="btn btn-sm" onclick="buyReward('${r.id}')">Купить</button>
-        </div>
-      `).join('');
-
-      document.getElementById('historyList').innerHTML = (state.history || []).length
-        ? state.history.map(h => `<div class="card" style="padding:10px 14px; font-size:13px;">${esc(h.title)}</div>`).join('')
-        : '<div class="card muted" style="text-align:center;">История пуста</div>';
+      document.getElementById('barEgor').style.width = `${(ePts/sum)*100}%`;
+      document.getElementById('barVera').style.width = `${(vPts/sum)*100}%`;
+      document.getElementById('lotsList').innerHTML = (state.lots||[]).length ? state.lots.map(l=>`
+        <div class="card"><div class="between">
+          <div><div style="font-weight:700;">${esc(l.title)}</div><div class="muted">От: ${esc(l.by)} · <b>${l.pts} б.</b>${l.bidder?` · Берет: ${esc(l.bidder)}`:''}</div></div>
+          <div class="row"><button class="btn btn-secondary btn-sm" onclick="takeLot('${l.id}')">Беру</button><button class="btn btn-green btn-sm" onclick="completeLot('${l.id}')">✓</button></div>
+        </div></div>`).join('') : '<div class="card muted" style="text-align:center;">Активных лотов пока нет</div>';
+      document.getElementById('rewardsList').innerHTML = (state.rewards||[]).map(r=>`
+        <div class="card between"><div><div style="font-weight:700;">${esc(r.title)}</div><div class="muted">${r.cost} б.</div></div><button class="btn btn-sm" onclick="buyReward('${r.id}')">Купить</button></div>`).join('');
+      document.getElementById('historyList').innerHTML = (state.history||[]).length ? state.history.map(h=>`<div class="card" style="padding:10px 14px;font-size:13px;">${esc(h.title)}</div>`).join('') : '<div class="card muted" style="text-align:center;">История пуста</div>';
     }
 
-    // ====== 7. ВКЛАДКА ЧТО ГОТОВИТЬ ======
+    // ГОТОВИТЬ
     function addRecipe() {
       const title = document.getElementById('recTitle').value.trim();
-      const ings = document.getElementById('recIngs').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+      const ings = document.getElementById('recIngs').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
       const steps = document.getElementById('recSteps').value.trim();
       if (!title || !ings.length) return showToast('Укажи название и ингредиенты');
-      state.recipes = [{ id: 'r' + Date.now(), title, ings, steps }, ...(state.recipes || [])];
+      state.recipes = [{id:'r'+Date.now(),title,ings,steps}, ...(state.recipes||[])];
       syncPath('recipes', state.recipes);
-      document.getElementById('recTitle').value = '';
-      document.getElementById('recIngs').value = '';
-      document.getElementById('recSteps').value = '';
+      document.getElementById('recTitle').value=''; document.getElementById('recIngs').value=''; document.getElementById('recSteps').value='';
       showToast('Рецепт добавлен');
     }
-
     function onRecipeSearch() {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        recipeSearchQuery = document.getElementById('recSearch').value.trim().toLowerCase();
-        catalogLimit = PAGE_SIZE;
-        renderCook();
-      }, 150);
+      searchTimer = setTimeout(()=>{ recipeSearchQuery=document.getElementById('recSearch').value.trim().toLowerCase(); catalogLimit=PAGE_SIZE; renderCook(); }, 150);
     }
-
-    function loadMoreCatalog() {
-      catalogLimit += PAGE_SIZE;
-      renderCook();
-    }
-
-    function loadMoreFridge() {
-      fridgeLimit += PAGE_SIZE;
-      renderCook();
-    }
-
+    function loadMoreCatalog() { catalogLimit += PAGE_SIZE; renderCook(); }
+    function loadMoreFridge() { fridgeLimit += PAGE_SIZE; renderCook(); }
     function sendMissingToShop(recipeId) {
-      const r = getAllRecipes().find(x => x.id === recipeId);
-      if (!r) return;
-      const have = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      const miss = r.ings.filter(i => !have.has(i.toLowerCase()));
+      const r = getAllRecipes().find(x=>x.id===recipeId); if (!r) return;
+      const have = new Set((state.fridge||[]).map(x=>x.toLowerCase()));
+      const miss = r.ings.filter(i=>!have.has(i.toLowerCase()));
       const target = miss.length ? miss : r.ings;
-      target.forEach(m => addShopItemRaw(m, '', 'Любой', `для «${r.title}»`));
+      target.forEach(m=>addShopItemRaw(m,'','Любой',`для «${r.title}»`));
       showToast(`Добавлено в покупки: ${target.length}`);
       pushEvent('Рецепт', `${currentUser} добавил(а) продукты для «${r.title}»`);
     }
-
-    function openRecipeModal(recipeId, isRandom = false) {
-      const r = getAllRecipes().find(x => x.id === recipeId);
-      if (!r) return;
-      const haveSet = new Set((state.fridge || []).map(x => x.toLowerCase()));
+    function openRecipeModal(recipeId, isRandom=false) {
+      const r = getAllRecipes().find(x=>x.id===recipeId); if (!r) return;
+      const haveSet = new Set((state.fridge||[]).map(x=>x.toLowerCase()));
       document.getElementById('recipeModalLabel').textContent = isRandom ? '🎲 Идея на ужин' : '📖 Рецепт';
       document.getElementById('recipeModalBody').innerHTML = `
-        <div style="font-size:21px; font-weight:800; margin-bottom:12px; line-height:1.25;">${esc(r.title)}</div>
-        <div style="font-weight:700; font-size:13px; margin-bottom:6px; color:var(--muted);">Что нужно:</div>
-        <div style="margin-bottom:14px;">
-          ${r.ings.map(i => `<span class="tag ${haveSet.has(i.toLowerCase()) ? 'have' : 'miss'}">${esc(i)}</span>`).join('')}
-        </div>
-        <div style="font-weight:700; font-size:13px; margin-bottom:6px; color:var(--muted);">Как готовить:</div>
-        <div style="font-size:14px; line-height:1.6; white-space:pre-line; color:#e5e7eb; margin-bottom:18px;">${esc(r.steps || 'Описание не добавлено')}</div>
+        <div style="font-size:21px;font-weight:800;margin-bottom:12px;">${esc(r.title)}</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted);">Что нужно:</div>
+        <div style="margin-bottom:14px;">${r.ings.map(i=>`<span class="tag ${haveSet.has(i.toLowerCase())?'have':'miss'}">${esc(i)}</span>`).join('')}</div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted);">Как готовить:</div>
+        <div style="font-size:14px;line-height:1.6;white-space:pre-line;color:#e5e7eb;margin-bottom:18px;">${esc(r.steps||'Описание не добавлено')}</div>
         <div class="row">
-          <button class="btn" style="flex:1;" onclick="sendMissingToShop('${esc(r.id)}'); closeRecipeModal();">+ Недостающее в покупки</button>
-          ${isRandom ? `<button class="btn btn-secondary" onclick="pickRandomRecipe()">🎲 Еще</button>` : ''}
-        </div>
-      `;
-      document.getElementById('recipeModal').classList.add('open');
-      haptic(12);
+          <button class="btn" style="flex:1;" onclick="sendMissingToShop('${esc(r.id)}');closeRecipeModal();">+ Недостающее в покупки</button>
+          ${isRandom?`<button class="btn btn-secondary" onclick="pickRandomRecipe()">🎲 Еще</button>`:''}
+        </div>`;
+      document.getElementById('recipeModal').classList.add('open'); haptic(12);
     }
-
     function pickRandomRecipe() {
-      const list = getAllRecipes();
-      if (!list.length) return;
-      const r = list[Math.floor(Math.random() * list.length)];
+      const list = getAllRecipes(); if (!list.length) return;
+      const r = list[Math.floor(Math.random()*list.length)];
       openRecipeModal(r.id, true);
-      pushEvent('Ужин', `${currentUser} вытянул(а) рандом: ${r.title}`);
     }
-
-    function closeRecipeModal() {
-      document.getElementById('recipeModal').classList.remove('open');
-    }
-
+    function closeRecipeModal() { document.getElementById('recipeModal').classList.remove('open'); }
     function addFridgeItem() {
-      const v = document.getElementById('fridgeInput').value.trim().toLowerCase();
-      if (!v) return;
-      const set = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      set.add(v);
-      state.fridge = Array.from(set);
-      syncPath('fridge', state.fridge);
-      document.getElementById('fridgeInput').value = '';
+      const v = document.getElementById('fridgeInput').value.trim().toLowerCase(); if (!v) return;
+      const set = new Set((state.fridge||[]).map(x=>x.toLowerCase())); set.add(v);
+      state.fridge = Array.from(set); syncPath('fridge', state.fridge);
+      document.getElementById('fridgeInput').value='';
     }
-
-    function removeFridgeItem(item) {
-      state.fridge = (state.fridge || []).filter(x => x !== item);
-      syncPath('fridge', state.fridge);
-    }
-
+    function removeFridgeItem(item) { state.fridge=(state.fridge||[]).filter(x=>x!==item); syncPath('fridge',state.fridge); }
     function swipeDinner(recipeId, liked) {
       const all = getAllRecipes();
-      state.swipes = { ...(state.swipes || {}) };
-      state.swipes[recipeId] = { ...(state.swipes[recipeId] || {}), [currentUser]: liked };
+      state.swipes = {...(state.swipes||{})};
+      state.swipes[recipeId] = {...(state.swipes[recipeId]||{}), [currentUser]: liked};
       syncPath('swipes', state.swipes);
       const pair = state.swipes[recipeId];
       if (pair['Егор'] && pair['Вера']) {
-        const r = all.find(x => x.id === recipeId);
-        if (r) {
-          pushEvent('Матч на ужин!', `Вы оба выбрали: ${r.title}`);
-          showToast(`🎉 Матч! Готовим: ${r.title}`);
-        }
+        const r = all.find(x=>x.id===recipeId);
+        if (r) { pushEvent('Матч на ужин!', `Вы оба выбрали: ${r.title}`); showToast(`🎉 Матч! Готовим: ${r.title}`); }
       }
       tinderIdx = (tinderIdx + 1) % Math.max(1, all.length);
       renderCook();
     }
-
     function renderCook() {
-      const haveSet = new Set((state.fridge || []).map(x => x.toLowerCase()));
+      const haveSet = new Set((state.fridge||[]).map(x=>x.toLowerCase()));
       const recipes = getAllRecipes();
-
       const badge = document.getElementById('recipesCountBadge');
       if (badge) badge.textContent = `${recipes.length} шт.`;
+      const filtered = recipeSearchQuery ? recipes.filter(r=>r.title.toLowerCase().includes(recipeSearchQuery)||r.ings.some(i=>i.includes(recipeSearchQuery))) : recipes;
+      const shownCat = filtered.slice(0, catalogLimit);
+      document.getElementById('recipesList').innerHTML = shownCat.length ? shownCat.map(r=>{
+        const mc = r.ings.filter(i=>!haveSet.has(i)).length;
+        return `<div class="card clickable" onclick="openRecipeModal('${esc(r.id)}')">
+          <div class="between"><div class="recipe-title">${esc(r.title)}</div><span class="tag ${mc===0?'have':'miss'}">${mc===0?'Всё есть':'−'+mc}</span></div>
+          <div style="margin:6px 0 8px;">${r.ings.slice(0,8).map(i=>`<span class="tag ${haveSet.has(i)?'have':'miss'}">${esc(i)}</span>`).join('')}${r.ings.length>8?`<span class="tag">+${r.ings.length-8}</span>`:''}</div>
+          <div class="between muted"><span>Открыть рецепт</span><span style="color:#a78bfa;font-weight:700;">→</span></div>
+        </div>`;
+      }).join('') : '<div class="card muted" style="text-align:center;">Ничего не найдено</div>';
+      const mcBtn = document.getElementById('btnMoreCatalog');
+      mcBtn.style.display = filtered.length > shownCat.length ? 'block' : 'none';
+      mcBtn.textContent = `Показать ещё (${filtered.length - shownCat.length})`;
 
-      // Фильтрация для каталога
-      const filteredCatalog = recipeSearchQuery
-        ? recipes.filter(r =>
-            r.title.toLowerCase().includes(recipeSearchQuery) ||
-            r.ings.some(i => i.toLowerCase().includes(recipeSearchQuery))
-          )
-        : recipes;
-
-      const shownCatalog = filteredCatalog.slice(0, catalogLimit);
-      document.getElementById('recipesList').innerHTML = shownCatalog.length
-        ? shownCatalog.map(r => {
-            const missCount = r.ings.filter(i => !haveSet.has(i.toLowerCase())).length;
-            return `
-              <div class="card clickable" onclick="openRecipeModal('${esc(r.id)}')">
-                <div class="between">
-                  <div class="recipe-title">${esc(r.title)}</div>
-                  <span class="tag ${missCount === 0 ? 'have' : 'miss'}" style="white-space:nowrap;">${missCount === 0 ? 'Всё есть' : '−' + missCount}</span>
-                </div>
-                <div style="margin:6px 0 8px;">
-                  ${r.ings.slice(0, 8).map(i => `<span class="tag ${haveSet.has(i.toLowerCase()) ? 'have' : 'miss'}">${esc(i)}</span>`).join('')}
-                  ${r.ings.length > 8 ? `<span class="tag">+${r.ings.length - 8}</span>` : ''}
-                </div>
-                <div class="between muted">
-                  <span>Нажми, чтобы открыть рецепт</span>
-                  <span style="color:#a78bfa; font-weight:700;">Открыть →</span>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : '<div class="card muted" style="text-align:center;">Ничего не найдено</div>';
-
-      const moreCatBtn = document.getElementById('btnMoreCatalog');
-      const remCat = filteredCatalog.length - shownCatalog.length;
-      moreCatBtn.style.display = remCat > 0 ? 'block' : 'none';
-      moreCatBtn.textContent = `Показать ещё (${remCat})`;
-
-      // Холодильник внутри "Что готовить"
-      document.getElementById('fridgeTags').innerHTML = (state.fridge || []).map(f =>
-        `<span class="tag have" onclick="removeFridgeItem('${esc(f)}')" style="cursor:pointer;">${esc(f)} ✕</span>`
-      ).join('');
-
-      const ranked = recipes.map(r => {
-        const miss = r.ings.filter(i => !haveSet.has(i.toLowerCase()));
-        return { r, miss };
-      }).sort((a, b) => a.miss.length - b.miss.length);
-
-      const shownFridge = ranked.slice(0, fridgeLimit);
-      document.getElementById('fridgeMatches').innerHTML = shownFridge.map(({ r, miss }) => `
+      document.getElementById('fridgeTags').innerHTML = (state.fridge||[]).map(f=>`<span class="tag have" onclick="removeFridgeItem('${esc(f)}')" style="cursor:pointer;">${esc(f)} ✕</span>`).join('');
+      const ranked = recipes.map(r=>({r,miss:r.ings.filter(i=>!haveSet.has(i))})).sort((a,b)=>a.miss.length-b.miss.length);
+      const shownFr = ranked.slice(0, fridgeLimit);
+      document.getElementById('fridgeMatches').innerHTML = shownFr.map(({r,miss})=>`
         <div class="card clickable" onclick="openRecipeModal('${esc(r.id)}')">
-          <div class="between">
-            <div class="recipe-title">${esc(r.title)}</div>
-            <span class="tag ${miss.length === 0 ? 'have' : 'miss'}">${miss.length === 0 ? 'Всё есть!' : 'Не хватает ' + miss.length}</span>
-          </div>
-          <div class="muted" style="margin:4px 0 8px;">${miss.length ? 'Докупить: ' + miss.slice(0, 6).join(', ') + (miss.length > 6 ? '…' : '') : 'Можно готовить прямо сейчас'}</div>
-          <div class="between">
-            <span class="muted" style="color:#a78bfa; font-weight:700;">Открыть рецепт →</span>
-            ${miss.length ? `<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); sendMissingToShop('${esc(r.id)}')">В покупки</button>` : ''}
-          </div>
-        </div>
-      `).join('');
+          <div class="between"><div class="recipe-title">${esc(r.title)}</div><span class="tag ${miss.length===0?'have':'miss'}">${miss.length===0?'Всё есть!':'−'+miss.length}</span></div>
+          <div class="muted" style="margin:4px 0 8px;">${miss.length?'Докупить: '+miss.slice(0,6).join(', '):'Можно готовить прямо сейчас'}</div>
+          <div class="between"><span class="muted" style="color:#a78bfa;font-weight:700;">Открыть →</span>${miss.length?`<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();sendMissingToShop('${esc(r.id)}')">В покупки</button>`:''}</div>
+        </div>`).join('');
+      const mfBtn = document.getElementById('btnMoreFridge');
+      mfBtn.style.display = ranked.length > shownFr.length ? 'block' : 'none';
+      mfBtn.textContent = `Показать ещё (${ranked.length - shownFr.length})`;
 
-      const moreFridgeBtn = document.getElementById('btnMoreFridge');
-      const remFridge = ranked.length - shownFridge.length;
-      moreFridgeBtn.style.display = remFridge > 0 ? 'block' : 'none';
-      moreFridgeBtn.textContent = `Показать ещё (${remFridge})`;
-
-      // Тиндер ужина
       const cur = recipes[tinderIdx % Math.max(1, recipes.length)];
       if (cur) {
-        const sw = (state.swipes || {})[cur.id] || {};
+        const sw = (state.swipes||{})[cur.id]||{};
         const matched = sw['Егор'] && sw['Вера'];
-        document.getElementById('tinderArea').innerHTML = `
-          <div class="tinder-card">
-            <div class="muted">${matched ? '🎉 ОБА ЛАЙКНУЛИ!' : 'Что хотите на ужин?'}</div>
-            <div style="font-size:22px; font-weight:800; cursor:pointer;" onclick="openRecipeModal('${esc(cur.id)}')">${esc(cur.title)}</div>
-            <div>${cur.ings.slice(0, 8).map(i => `<span class="tag">${esc(i)}</span>`).join('')}</div>
-            <div class="row" style="margin-top:12px;">
-              <button class="btn btn-danger" style="flex:1;" onclick="swipeDinner('${esc(cur.id)}', false)">👎 Мимо</button>
-              <button class="btn btn-green" style="flex:1;" onclick="swipeDinner('${esc(cur.id)}', true)">👍 Хочу</button>
-            </div>
-            <button class="btn btn-secondary btn-sm" onclick="openRecipeModal('${esc(cur.id)}')">📖 Посмотреть рецепт</button>
-            ${matched ? `<button class="btn btn-secondary" onclick="sendMissingToShop('${esc(cur.id)}')">Закинуть недостающее в покупки</button>` : ''}
+        document.getElementById('tinderArea').innerHTML = `<div class="tinder-card">
+          <div class="muted">${matched?'🎉 ОБА ЛАЙКНУЛИ!':'Что хотите на ужин?'}</div>
+          <div style="font-size:22px;font-weight:800;cursor:pointer;" onclick="openRecipeModal('${esc(cur.id)}')">${esc(cur.title)}</div>
+          <div>${cur.ings.slice(0,8).map(i=>`<span class="tag">${esc(i)}</span>`).join('')}</div>
+          <div class="row" style="margin-top:12px;">
+            <button class="btn btn-danger" style="flex:1;" onclick="swipeDinner('${esc(cur.id)}',false)">👎 Мимо</button>
+            <button class="btn btn-green" style="flex:1;" onclick="swipeDinner('${esc(cur.id)}',true)">👍 Хочу</button>
           </div>
-        `;
+          <button class="btn btn-secondary btn-sm" onclick="openRecipeModal('${esc(cur.id)}')">📖 Посмотреть рецепт</button>
+        </div>`;
       }
     }
 
-    // ====== 8. СОБЫТИЯ И ИНИЦИАЛИЗАЦИЯ ======
-    function openEvents() {
-      unreadEvents = 0;
-      document.getElementById('evtBadge').classList.remove('show');
-      document.getElementById('eventsModal').classList.add('open');
-      renderEvents();
-    }
+    // СОБЫТИЯ И ЗАПУСК
+    function openEvents() { unreadEvents=0; document.getElementById('evtBadge').classList.remove('show'); document.getElementById('eventsModal').classList.add('open'); renderEvents(); }
     function closeEvents() { document.getElementById('eventsModal').classList.remove('open'); }
     function renderEvents() {
-      const list = state.events || [];
-      document.getElementById('eventsList').innerHTML = list.length
-        ? list.map(e => `<div class="card" style="padding:10px 12px;"><div style="font-weight:700; font-size:13px;">${esc(e.title)}</div><div class="muted">${esc(e.body)}</div></div>`).join('')
-        : '<div class="muted">Событий пока нет</div>';
+      const list = state.events||[];
+      document.getElementById('eventsList').innerHTML = list.length ? list.map(e=>`<div class="card" style="padding:10px 12px;"><div style="font-weight:700;font-size:13px;">${esc(e.title)}</div><div class="muted">${esc(e.body)}</div></div>`).join('') : '<div class="muted">Событий пока нет</div>';
     }
+    function esc(s) { return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function renderAll() { renderShop(); renderFridgeTab(); renderHousehold(); renderAuction(); renderCook(); }
 
-    function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-
-    function renderAll() {
-      renderShop();
-      renderFridgeTab();
-      renderAuction();
-      renderCook();
-    }
-
-    // Статус подключения к Firebase
     db.ref('.info/connected').on('value', snap => {
-      const dot = document.getElementById('syncDot');
-      if (!dot) return;
-      if (snap.val() === true) {
-        dot.className = 'sync-dot online';
-        dot.title = 'Синхронизация активна';
-      } else {
-        dot.className = 'sync-dot offline';
-        dot.title = 'Нет связи с Firebase';
-      }
+      const dot = document.getElementById('syncDot'); if (!dot) return;
+      dot.className = snap.val() === true ? 'sync-dot online' : 'sync-dot offline';
     });
 
     setUser(currentUser);
     loadRecipesJson();
-
     db.ref('homeTogether').on('value', snap => {
       const val = snap.val();
       if (val) {
         state = {
-          ...state,
-          ...val,
-          shop: val.shop || [],
-          fridge: val.fridge || [],
-          lots: val.lots || [],
-          rewards: val.rewards || DEFAULT_REWARDS,
-          history: val.history || [],
-          points: val.points || { 'Егор': 0, 'Вера': 0 },
-          recipes: val.recipes || DEFAULT_RECIPES,
-          swipes: val.swipes || {},
-          events: val.events || []
+          ...state, ...val,
+          shop: val.shop||[], fridge: val.fridge||[], fridgeCats: val.fridgeCats||{},
+          household: val.household||DEFAULT_HOUSEHOLD, lots: val.lots||[],
+          rewards: val.rewards||DEFAULT_REWARDS, history: val.history||[],
+          points: val.points||{'Егор':0,'Вера':0}, recipes: val.recipes||DEFAULT_RECIPES,
+          swipes: val.swipes||{}, events: val.events||[]
         };
-        const latest = (state.events || [])[0];
+        const latest = (state.events||[])[0];
         if (latest && latest.ts > lastEventTs && latest.author !== currentUser) {
-          lastEventTs = latest.ts;
-          unreadEvents++;
-          const b = document.getElementById('evtBadge');
-          b.textContent = unreadEvents;
-          b.classList.add('show');
+          lastEventTs = latest.ts; unreadEvents++;
+          const b = document.getElementById('evtBadge'); b.textContent = unreadEvents; b.classList.add('show');
           notifyUser(latest.title, latest.body);
         }
         renderAll();
