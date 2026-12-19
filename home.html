@@ -3,1174 +3,573 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0c12" />
-  <title>Nest</title>
+  <title>Рецепты</title>
   <style>
     :root {
-      --bg: #0b0c12;
-      --card: rgba(20, 22, 32, 0.78);
-      --card-2: rgba(28, 31, 46, 0.85);
-      --border: rgba(124, 92, 255, 0.18);
-      --border-soft: rgba(255, 255, 255, 0.08);
+      --bg: #0d0e11;
+      --surface: #17191f;
+      --surface-hover: #1f222a;
+      --border: #262a34;
       --text: #f3f4f6;
-      --muted: #939ab0;
-      --accent: #7c5cff;
-      --accent-2: #22c55e;
-      --grad: linear-gradient(135deg, #7c5cff 0%, #22c55e 100%);
-      --grad-soft: linear-gradient(135deg, rgba(124,92,255,0.16) 0%, rgba(34,197,94,0.12) 100%);
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 18px;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --text-muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
-      margin: 0; padding: 0; height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      overscroll-behavior-y: none;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 10% -5%, rgba(124, 92, 255, 0.18), transparent 60%),
-        radial-gradient(ellipse 70% 45% at 95% 12%, rgba(34, 197, 94, 0.12), transparent 60%),
-        radial-gradient(ellipse 90% 50% at 50% 105%, rgba(124, 92, 255, 0.10), transparent 60%);
-      background-attachment: fixed;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
     }
 
-    body {
-      display: flex; flex-direction: column;
-      padding-top: var(--safe-top);
+    /* Шапка с учётом статус-бара */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(13, 14, 17, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: calc(env(safe-area-inset-top, 12px) + 12px) 16px 12px;
+      border-bottom: 1px solid var(--border);
     }
 
-    /* Header */
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px;
-      background: rgba(11, 12, 18, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border-soft);
-      position: sticky; top: 0; z-index: 20;
-    }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; }
-    .brand {
-      font-weight: 900; font-size: 22px; letter-spacing: -0.5px;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-    }
-    .sync-dot {
-      display: inline-block;
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
-      transition: background 0.25s ease, box-shadow 0.25s ease;
-    }
-    .sync-dot.online {
-      background: #22c55e;
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
-    }
-    .sync-dot.offline {
-      background: #ef4444;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
     }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-
-    .user-toggle {
-      display: flex; background: var(--card); border: 1px solid var(--border-soft);
-      border-radius: 999px; padding: 3px;
-    }
-    .user-btn {
-      border: 0; background: transparent; color: var(--muted);
-      font-size: 12px; font-weight: 600; padding: 6px 12px;
-      border-radius: 999px; cursor: pointer; transition: 0.2s cubic-bezier(.2,.8,.2,1);
-    }
-    .user-btn.active {
-      background: var(--grad); color: #fff;
-      box-shadow: 0 2px 12px rgba(124, 92, 255, 0.35);
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
     }
 
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 12px;
-      background: var(--card); border: 1px solid var(--border-soft);
-      color: var(--text); display: grid; place-items: center;
-      cursor: pointer; position: relative; font-size: 16px;
+    .counter {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
     }
-    .badge {
-      position: absolute; top: -4px; right: -4px;
-      min-width: 17px; height: 17px; padding: 0 4px;
-      background: var(--danger); color: #fff; border-radius: 999px;
-      font-size: 10px; font-weight: 700; display: none; place-items: center;
-    }
-    .badge.show { display: grid; }
 
-    /* Main Content */
-    .content {
-      flex: 1; overflow-y: auto;
-      padding: 14px 16px calc(86px + var(--safe-bottom));
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
     }
-    .tab-pane { display: none; animation: fadeUp 0.22s ease; }
-    .tab-pane.active { display: block; }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 15px;
+      padding: 12px 40px 12px 14px;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    /* Основной контейнер */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 16px calc(env(safe-area-inset-bottom, 20px) + 32px);
+    }
+
+    .recipes-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s;
+      animation: fadeUp 0.25s ease both;
+    }
+
+    .card:active {
+      transform: scale(0.985);
+      background: var(--surface-hover);
+    }
+
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Cards & Inputs */
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }
-    .card.clickable {
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 8px 0 0;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .load-more-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 12px;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-    .card.clickable:active { transform: scale(0.98); border-color: rgba(124, 92, 255, 0.45); }
-
-    .row { display: flex; gap: 8px; align-items: center; }
-    .col { display: flex; flex-direction: column; gap: 8px; }
-    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-
-    input, select, textarea {
-      width: 100%; background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border-soft); border-radius: 12px;
-      padding: 11px 12px; font-size: 14px; outline: none;
-      transition: border-color 0.2s ease;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 64px; }
-
-    .btn {
-      border: 0; border-radius: 12px; padding: 11px 14px;
-      font-size: 14px; font-weight: 600; cursor: pointer;
-      background: var(--grad); color: #fff;
-      box-shadow: 0 4px 16px rgba(124, 92, 255, 0.28);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn-secondary {
-      background: var(--card-2); color: var(--text);
-      border: 1px solid var(--border-soft); box-shadow: none;
-    }
-    .btn-green {
-      background: linear-gradient(135deg, #22c55e, #10b981);
-      color: #052e16; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25);
-    }
-    .btn-danger {
-      background: rgba(239,68,68,0.14); color: #fca5a5;
-      border: 1px solid rgba(239,68,68,0.28); box-shadow: none;
-    }
-    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
-
-    /* Chips */
-    .chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      white-space: nowrap; padding: 6px 10px; border-radius: 999px;
-      background: var(--card); border: 1px solid var(--border-soft);
-      color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .chip.active {
-      background: var(--grad-soft); border-color: rgba(124,92,255,0.55); color: #fff;
+      transition: transform 0.15s, background-color 0.2s;
     }
 
-    /* Shopping & Fridge items */
-    .shop-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 12px; background: var(--card); border: 1px solid var(--border-soft);
-      border-radius: 14px; margin-bottom: 8px; transition: 0.2s;
-    }
-    .shop-item.done { opacity: 0.48; }
-    .shop-item.done .shop-title { text-decoration: line-through; }
-    .check {
-      width: 24px; height: 24px; border-radius: 8px;
-      border: 2px solid var(--muted); display: grid; place-items: center;
-      flex-shrink: 0; cursor: pointer; font-size: 14px;
-    }
-    .shop-item.done .check {
-      background: var(--accent-2); border-color: var(--accent-2);
-      color: #052e16; font-weight: 800;
-    }
-    .shop-title { font-size: 15px; font-weight: 600; }
-    .shop-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* In-store mode */
-    body.in-store .hide-in-store { display: none !important; }
-    body.in-store .shop-item { padding: 16px; }
-    body.in-store .shop-title { font-size: 18px; }
-    body.in-store .check { width: 32px; height: 32px; font-size: 18px; }
-
-    /* Subtabs */
-    .subtabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .subtab {
-      flex: 1; text-align: center; padding: 9px 6px; border-radius: 12px;
-      background: var(--card); border: 1px solid var(--border-soft);
-      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .subtab.active {
-      background: var(--grad); color: #fff; border-color: transparent;
-      box-shadow: 0 3px 12px rgba(124, 92, 255, 0.28);
+    .load-more-btn:active {
+      transform: scale(0.98);
+      background: var(--surface-hover);
     }
 
-    /* Balance bar */
-    .balance-track {
-      height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08);
-      overflow: hidden; display: flex; margin: 8px 0 4px;
-    }
-    .bar-egor { background: var(--accent); transition: width 0.3s ease; }
-    .bar-vera { background: var(--accent-2); transition: width 0.3s ease; }
-
-    /* Recipe & Tinder */
-    .recipe-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-    .tag {
-      display: inline-block; padding: 4px 9px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border-soft); color: var(--muted); margin: 2px 4px 2px 0;
-    }
-    .tag.have { border-color: rgba(34,197,94,0.45); color: #86efac; background: rgba(34,197,94,0.08); }
-    .tag.miss { border-color: rgba(245,158,11,0.45); color: #fcd34d; background: rgba(245,158,11,0.08); }
-
-    .tinder-card {
-      background: var(--grad-soft), var(--card);
-      border: 1px solid var(--border); border-radius: 24px;
-      padding: 24px 18px; text-align: center; min-height: 230px;
-      display: flex; flex-direction: column; justify-content: center; gap: 10px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    .state-box {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
     }
 
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      display: flex; justify-content: space-around;
-      padding: 8px 6px calc(10px + var(--safe-bottom));
-      background: rgba(11, 12, 18, 0.84);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border-soft);
-      z-index: 30;
-    }
-    .nav-btn {
-      flex: 1; border: 0; background: transparent; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 0;
-      transition: color 0.2s ease;
-    }
-    .nav-btn .ico { font-size: 20px; }
-    .nav-btn.active { color: #a78bfa; }
-
-    /* Toast & Modal */
-    .toast {
-      position: fixed; top: calc(64px + var(--safe-top)); left: 16px; right: 16px;
-      background: rgba(24, 27, 40, 0.96); border: 1px solid rgba(124,92,255,0.55);
-      color: #fff; padding: 12px 14px; border-radius: 14px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-      z-index: 100; transform: translateY(-130%); opacity: 0;
-      transition: 0.25s cubic-bezier(.2,.8,.2,1);
-      font-size: 13px; font-weight: 600;
-    }
-    .toast.show { transform: translateY(0); opacity: 1; }
-
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(5, 6, 10, 0.72);
+    /* Модальное окно рецепта */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(6px);
-      display: none; align-items: flex-end; z-index: 90;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
     }
-    .modal-bg.open { display: flex; }
-    .modal {
-      width: 100%; max-height: 85vh; overflow-y: auto;
-      background: #131520;
-      background-image:
-        radial-gradient(ellipse 90% 45% at 15% 0%, rgba(124,92,255,0.16), transparent 65%),
-        radial-gradient(ellipse 80% 40% at 95% 0%, rgba(34,197,94,0.10), transparent 65%);
-      border-top: 1px solid var(--border);
-      border-radius: 26px 26px 0 0;
-      padding: 18px 18px calc(26px + var(--safe-bottom));
-      animation: slideUp 0.22s cubic-bezier(.2,.8,.2,1);
+
+    .modal-backdrop.open {
+      display: flex;
     }
-    @keyframes slideUp {
-      from { transform: translateY(28px); opacity: 0.6; }
-      to { transform: translateY(0); opacity: 1; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border: 1px solid var(--border);
+      padding: 20px 18px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .muted { color: var(--muted); font-size: 12px; }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-section {
+      margin-top: 16px;
+    }
+
+    .modal-section h4 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+
+    .modal-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .modal-text {
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-line;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="topbar">
-    <div class="brand-wrap">
-      <div class="brand">Nest</div>
-      <span class="sync-dot" id="syncDot" title="Статус синхронизации"></span>
+  <header class="header">
+    <div class="header-top">
+      <h1 class="title">Рецепты</h1>
+      <div class="counter" id="counter">Загрузка...</div>
     </div>
-    <div class="top-actions">
-      <div class="user-toggle">
-        <button class="user-btn active" id="uEgor" onclick="setUser('Егор')">Егор</button>
-        <button class="user-btn" id="uVera" onclick="setUser('Вера')">Вера</button>
-      </div>
-      <button class="icon-btn" id="btnEvents" onclick="openEvents()" title="Уведомления">
-        🔔<span class="badge" id="evtBadge">0</span>
-      </button>
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Поиск по названию или ингредиенту..."
+        autocomplete="off"
+      />
+      <button type="button" id="clearSearch" class="search-clear" aria-label="Очистить">✕</button>
     </div>
   </header>
 
-  <div class="toast" id="toast"></div>
-
-  <!-- Main -->
-  <main class="content">
-
-    <!-- TAB 1: ПОКУПКИ -->
-    <section class="tab-pane active" id="tab-shop">
-      <div class="card">
-        <div class="between" style="margin-bottom:10px;">
-          <div style="font-weight:700;">Список покупок</div>
-          <button class="btn btn-secondary btn-sm" id="btnInStore" onclick="toggleInStore()">🛒 В магазине</button>
-        </div>
-
-        <div class="col hide-in-store">
-          <div class="row">
-            <input id="shopInput" placeholder="Что купить?" />
-            <input id="shopQty" placeholder="Кол-во" style="max-width:88px;" />
-          </div>
-          <div class="row">
-            <select id="shopStore">
-              <option value="Любой">Любой магазин</option>
-              <option value="Пятерочка">Пятерочка</option>
-              <option value="Магнит">Магнит</option>
-              <option value="Дикси">Дикси</option>
-              <option value="Фикспрайс">Фикспрайс</option>
-            </select>
-            <button class="btn" style="white-space:nowrap;" onclick="addShopItem()">Добавить</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="chips" id="storeFilters" style="margin-bottom:10px;">
-        <div class="chip active" onclick="setStoreFilter('Все')">Все</div>
-        <div class="chip" onclick="setStoreFilter('Пятерочка')">Пятерочка</div>
-        <div class="chip" onclick="setStoreFilter('Магнит')">Магнит</div>
-        <div class="chip" onclick="setStoreFilter('Дикси')">Дикси</div>
-        <div class="chip" onclick="setStoreFilter('Фикспрайс')">Фикспрайс</div>
-      </div>
-
-      <div id="shopList"></div>
-
-      <div class="row hide-in-store" style="margin-top:8px;">
-        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="moveBoughtToFridge()">🧊 Купленное → в холодильник</button>
-        <button class="btn btn-danger btn-sm" onclick="clearBought()">Очистить</button>
-      </div>
-    </section>
-
-    <!-- TAB 2: ХОЛОДИЛЬНИК -->
-    <section class="tab-pane" id="tab-fridge">
-      <div class="card">
-        <div class="between" style="margin-bottom:10px;">
-          <div style="font-weight:700;">Что есть в холодильнике</div>
-          <span class="muted" id="fridgeCount">0 прод.</span>
-        </div>
-        <div class="row">
-          <input id="fridgeTabInput" placeholder="Добавить продукт" />
-          <button class="btn" onclick="addFridgeFromTab()">+</button>
-        </div>
-      </div>
-      <div id="fridgeTabList"></div>
-    </section>
-
-    <!-- TAB 3: ЧТО ГОТОВИТЬ -->
-    <section class="tab-pane" id="tab-cook">
-      <div class="subtabs">
-        <div class="subtab active" id="ctCatalog" onclick="setCookSub('catalog')">Рецепты</div>
-        <div class="subtab" id="ctFridge" onclick="setCookSub('fridge')">Из того что есть</div>
-        <div class="subtab" id="ctTinder" onclick="setCookSub('tinder')">Тиндер ужина</div>
-      </div>
-
-      <!-- Каталог -->
-      <div id="cookCatalogPane">
-        <div class="card">
-          <div class="between" style="margin-bottom:8px;">
-            <div style="font-weight:700;">Добавить свой рецепт</div>
-            <button class="btn btn-secondary btn-sm" onclick="pickRandomRecipe()">🎲 Случайный</button>
-          </div>
-          <div class="col">
-            <input id="recTitle" placeholder="Название блюда" />
-            <input id="recIngs" placeholder="Ингредиенты через запятую" />
-            <textarea id="recSteps" placeholder="Пошагово: как готовить"></textarea>
-            <button class="btn" onclick="addRecipe()">Сохранить рецепт</button>
-          </div>
-        </div>
-        <div id="recipesList"></div>
-      </div>
-
-      <!-- Из того что есть -->
-      <div id="cookFridgePane" style="display:none;">
-        <div class="card">
-          <div style="font-weight:700; margin-bottom:8px;">Сейчас в холодильнике</div>
-          <div class="row" style="margin-bottom:8px;">
-            <input id="fridgeInput" placeholder="Добавить продукт" />
-            <button class="btn" onclick="addFridgeItem()">+</button>
-          </div>
-          <div id="fridgeTags" style="margin-bottom:6px;"></div>
-          <div class="muted">Нажми на рецепт, чтобы открыть подробную карточку.</div>
-        </div>
-        <div id="fridgeMatches"></div>
-      </div>
-
-      <!-- Тиндер ужина -->
-      <div id="cookTinderPane" style="display:none;">
-        <div id="tinderArea"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: АУКЦИОН ДЕЛ -->
-    <section class="tab-pane" id="tab-auction">
-      <div class="card">
-        <div class="between">
-          <div style="font-weight:700;">Недельный баланс</div>
-          <div class="muted" id="balanceLabel">Егор 0 : 0 Вера</div>
-        </div>
-        <div class="balance-track">
-          <div class="bar-egor" id="barEgor" style="width:50%;"></div>
-          <div class="bar-vera" id="barVera" style="width:50%;"></div>
-        </div>
-        <div class="between muted">
-          <span id="ptsEgor">Егор: 0 б.</span>
-          <span id="ptsVera">Вера: 0 б.</span>
-        </div>
-      </div>
-
-      <div class="subtabs">
-        <div class="subtab active" id="stLots" onclick="setAuctionSub('lots')">Активные лоты</div>
-        <div class="subtab" id="stRewards" onclick="setAuctionSub('rewards')">Награды</div>
-        <div class="subtab" id="stHistory" onclick="setAuctionSub('history')">История</div>
-      </div>
-
-      <div id="auctionLotsPane">
-        <div class="card">
-          <div class="row">
-            <input id="lotTitle" placeholder="Новое дело" />
-            <input id="lotPts" type="number" value="20" style="max-width:74px;" />
-            <button class="btn" onclick="addLot()">+</button>
-          </div>
-        </div>
-        <div id="lotsList"></div>
-      </div>
-
-      <div id="auctionRewardsPane" style="display:none;">
-        <div class="card">
-          <div class="row">
-            <input id="rewardTitle" placeholder="Награда" />
-            <input id="rewardCost" type="number" value="50" style="max-width:74px;" />
-            <button class="btn" onclick="addReward()">+</button>
-          </div>
-        </div>
-        <div id="rewardsList"></div>
-      </div>
-
-      <div id="auctionHistoryPane" style="display:none;">
-        <div id="historyList"></div>
-      </div>
-    </section>
-
+  <main class="container">
+    <div id="recipesList" class="recipes-grid">
+      <div class="state-box">Загружаем базу рецептов...</div>
+    </div>
+    <button type="button" id="loadMoreBtn" class="load-more-btn" style="display: none;">
+      Показать ещё
+    </button>
   </main>
 
-  <!-- Bottom Nav -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-shop" onclick="switchTab('shop')">
-      <span class="ico">🛒</span><span>Покупки</span>
-    </button>
-    <button class="nav-btn" id="nav-fridge" onclick="switchTab('fridge')">
-      <span class="ico">🧊</span><span>Холодильник</span>
-    </button>
-    <button class="nav-btn" id="nav-cook" onclick="switchTab('cook')">
-      <span class="ico">🍳</span><span>Что готовить</span>
-    </button>
-    <button class="nav-btn" id="nav-auction" onclick="switchTab('auction')">
-      <span class="ico">🔨</span><span>Аукцион</span>
-    </button>
-  </nav>
-
-  <!-- Modal: Карточка рецепта / Случайный рецепт -->
-  <div class="modal-bg" id="recipeModal" onclick="if(event.target===this) closeRecipeModal()">
-    <div class="modal">
-      <div class="between" style="margin-bottom:10px;">
-        <div style="font-weight:800; font-size:15px; color:var(--muted);" id="recipeModalLabel">📖 Рецепт</div>
-        <button class="btn btn-secondary btn-sm" onclick="closeRecipeModal()">✕</button>
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet" id="modalSheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button type="button" class="close-btn" id="closeModal" aria-label="Закрыть">✕</button>
       </div>
-      <div id="recipeModalBody"></div>
+      <div id="modalBody"></div>
     </div>
   </div>
-
-  <!-- Modal: Лента уведомлений -->
-  <div class="modal-bg" id="eventsModal" onclick="if(event.target===this) closeEvents()">
-    <div class="modal">
-      <div class="between" style="margin-bottom:12px;">
-        <div style="font-weight:800; font-size:16px;">События и пуши</div>
-        <div class="row">
-          <button class="btn btn-secondary btn-sm" onclick="enableWebNotif()">Включить пуши</button>
-          <button class="btn btn-secondary btn-sm" onclick="closeEvents()">✕</button>
-        </div>
-      </div>
-      <div id="eventsList"></div>
-    </div>
-  </div>
-
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <script>
-    // ====== 1. ТВОЙ FIREBASE ======
-    const firebaseConfig = {
-      databaseURL: "https://hometogether-1955e-default-rtdb.europe-west1.firebasedatabase.app/",
-      projectId: "hometogether-1955e"
-    };
+    const PAGE_SIZE = 24;
+    let allRecipes = [];
+    let filteredRecipes = [];
+    let renderedCount = 0;
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    const listEl = document.getElementById('recipesList');
+    const counterEl = document.getElementById('counter');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearch');
 
-    // ====== 2. БАЗОВЫЕ ДАННЫЕ И СОСТОЯНИЕ ======
-    let currentUser = localStorage.getItem('ht_user') || 'Егор';
-    let storeFilter = 'Все';
-    let wakeLock = null;
-    let unreadEvents = 0;
-    let lastEventTs = Date.now();
-    let tinderIdx = 0;
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeModalBtn = document.getElementById('closeModal');
 
-    const DEFAULT_RECIPES = [
-      {
-        id: 'r1',
-        title: 'Паста с курицей и сливками',
-        ings: ['макароны', 'курица', 'сливки', 'сыр', 'чеснок', 'масло'],
-        steps:
-          '1. Отвари 250 г макарон в подсоленной воде до состояния аль денте (на 1–2 минуты меньше, чем на упаковке). Сохрани полстакана воды от варки.\n' +
-          '2. Нарежь 300 г куриного филе небольшими кусочками, посоли и поперчи.\n' +
-          '3. Разогрей сковороду с 1 ст. л. масла и обжаривай курицу 6–7 минут до легкой золотистой корочки.\n' +
-          '4. Добавь 2 мелко нарубленных зубчика чеснока и жарь еще 30 секунд до аромата.\n' +
-          '5. Влей 200 мл сливок (10–20%), убавь огонь до минимума и туши 3–4 минуты, пока соус слегка не загустеет.\n' +
-          '6. Переложи в сковороду готовые макароны, добавь 70 г тертого сыра и пару ложек воды от варки, хорошо перемешай и прогрей 1 минуту.'
-      },
-      {
-        id: 'r2',
-        title: 'Яичница с помидорами и сыром',
-        ings: ['яйца', 'помидоры', 'сыр', 'масло'],
-        steps:
-          '1. Нарежь 2 средних помидора кружочками или крупными дольками, натри 50 г сыра.\n' +
-          '2. Разогрей сковороду с 1 ст. л. масла на среднем огне.\n' +
-          '3. Выложи помидоры, слегка посоли и обжаривай по 1–2 минуты с каждой стороны, чтобы они стали мягкими.\n' +
-          '4. Вбей поверх помидоров 3–4 яйца (старайся не повредить желтки), посоли и поперчи.\n' +
-          '5. Посыпь сверху тертым сыром, накрой крышкой и готовь 3–4 минуты на слабом огне до нужной плотности желтков.'
-      },
-      {
-        id: 'r3',
-        title: 'Рис с курицей и соевым соусом',
-        ings: ['рис', 'курица', 'соевый соус', 'чеснок', 'лук', 'масло'],
-        steps:
-          '1. Промой 1 стакан риса, залей 2 стаканами воды, посоли и вари под крышкой на слабом огне 15–18 минут.\n' +
-          '2. Нарежь 300–400 г курицы кубиками, 1 луковицу — полукольцами, 2 зубчика чеснока мелко поруби.\n' +
-          '3. Обжарь курицу на разогретом масле 7–8 минут на сильном огне до румяности.\n' +
-          '4. Добавь лук и чеснок, жарь еще 3–4 минуты до мягкости лука.\n' +
-          '5. Влей 3–4 ст. л. соевого соуса, перемешай и туши 2 минуты.\n' +
-          '6. Переложи готовый рис в сковороду к курице, все хорошо перемешай и прогрей еще пару минут.'
-      },
-      {
-        id: 'r4',
-        title: 'Картошка с тушенкой',
-        ings: ['картошка', 'тушенка', 'лук', 'масло'],
-        steps:
-          '1. Почисти 600–700 г картошки и нарежь средними брусочками или дольками. Нарежь 1 крупную луковицу полукольцами.\n' +
-          '2. Разогрей глубокую сковороду с 2 ст. л. масла (можно снять немного жира с тушенки).\n' +
-          '3. Выложи картошку и жарь на среднем огне 10–12 минут, периодически помешивая, до румяной корочки.\n' +
-          '4. Добавь лук, посоли (не пересоли, тушенка уже соленая) и жарь еще 5 минут.\n' +
-          '5. Выложи 1 банку тушенки (338 г), разомни крупные куски вилкой, аккуратно перемешай.\n' +
-          '6. Убавь огонь до минимума, накрой крышкой и туши еще 10 минут до полной мягкости картошки.'
-      },
-      {
-        id: 'r5',
-        title: 'Гречка с грибами и луком',
-        ings: ['гречка', 'шампиньоны', 'лук', 'масло'],
-        steps:
-          '1. Промой 1 стакан гречки, залей 2 стаканами воды, посоли и вари под крышкой на слабом огне 15 минут до впитывания воды.\n' +
-          '2. Нарежь 300 г шампиньонов пластинками, а 1 луковицу — мелкими кубиками.\n' +
-          '3. Разогрей сковороду с 2 ст. л. масла и обжарь лук 3 минуты до прозрачности.\n' +
-          '4. Добавь грибы, жарь на средне-сильном огне 7–10 минут, пока полностью не выпарится жидкость и грибы не подрумянятся. Посоли и поперчи.\n' +
-          '5. Переложи готовую гречку в сковороду к грибам, перемешай и подержи под крышкой еще 2–3 минуты.'
-      },
-      {
-        id: 'r6',
-        title: 'Домашняя шаурма',
-        ings: ['лаваш', 'курица', 'огурцы', 'помидоры', 'сыр', 'соус'],
-        steps:
-          '1. Нарежь 250 г куриного филе небольшими кусочками, посоли, поперчи и обжарь на сковороде 7–8 минут до готовности.\n' +
-          '2. Нарежь 1 свежий огурец соломкой, 1 помидор — тонкими дольками или кубиками, натри 80 г сыра.\n' +
-          '3. Разложи лист лаваша, смажь середину соусом (например, майонез + сметана + чеснок или кетчуп).\n' +
-          '4. Выложи слоями курицу, огурцы, помидоры и сыр. Сверху добавь еще немного соуса.\n' +
-          '5. Подогни края лаваша внутрь и плотно сверни в рулет.\n' +
-          '6. Обжарь на сухой разогретой сковороде по 1,5–2 минуты с каждой стороны до хрустящей корочки.'
-      }
-    ];
-
-    const DEFAULT_REWARDS = [
-      { id: 'rw1', title: 'Выбор фильма на вечер', cost: 40 },
-      { id: 'rw2', title: 'Освобождение от готовки', cost: 80 },
-      { id: 'rw3', title: 'Массаж 20 минут', cost: 100 }
-    ];
-
-    let state = {
-      shop: [],
-      fridge: ['яйца', 'рис', 'макароны', 'лук', 'чеснок'],
-      lots: [],
-      rewards: DEFAULT_REWARDS,
-      history: [],
-      points: { 'Егор': 0, 'Вера': 0 },
-      recipes: DEFAULT_RECIPES,
-      swipes: {},
-      events: []
-    };
-
-    function syncPath(path, val) {
-      db.ref('homeTogether/' + path).set(val).catch(err => {
-        showToast('Ошибка записи в Firebase: ' + err.message);
-      });
+    function haptic() {
+      if (navigator.vibrate) navigator.vibrate(10);
     }
 
-    function haptic(ms = 12) {
-      if (navigator.vibrate) navigator.vibrate(ms);
+    function normalizeRecipe(raw, index) {
+      const title = raw.title || raw.name || raw.recipe_name || `Рецепт #${index + 1}`;
+      const category = raw.category || raw.type || raw.tag || '';
+      const time = raw.time || raw.cook_time || raw.duration || '';
+      const desc = raw.description || raw.desc || '';
+      const ingredients = raw.ingredients || raw.items || [];
+      const steps = raw.steps || raw.instructions || raw.directions || raw.method || '';
+
+      const searchBlob = [
+        title,
+        category,
+        desc,
+        Array.isArray(ingredients) ? ingredients.join(' ') : String(ingredients || ''),
+        Array.isArray(steps) ? steps.join(' ') : String(steps || '')
+      ].join(' ').toLowerCase();
+
+      return { title, category, time, desc, ingredients, steps, searchBlob, raw };
     }
 
-    function showToast(text) {
-      const el = document.getElementById('toast');
-      el.textContent = text;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 3200);
-    }
-
-    function pushEvent(title, body) {
-      const ev = { id: 'e' + Date.now(), author: currentUser, title, body, ts: Date.now() };
-      const next = [ev, ...(state.events || [])].slice(0, 40);
-      state.events = next;
-      syncPath('events', next);
-    }
-
-    function notifyUser(title, body) {
-      haptic(25);
-      showToast(`${title}: ${body}`);
-      if (window.AndroidBridge && window.AndroidBridge.showNotification) {
-        window.AndroidBridge.showNotification(title, body);
-      } else if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(title, { body });
-      }
-    }
-
-    function enableWebNotif() {
-      if ('Notification' in window) {
-        Notification.requestPermission().then(p => {
-          showToast(p === 'granted' ? 'Пуш-уведомления включены' : 'Уведомления заблокированы');
-        });
-      }
-    }
-
-    // ====== 3. НАВИГАЦИЯ И ПОЛЬЗОВАТЕЛЬ ======
-    function setUser(u) {
-      currentUser = u;
-      localStorage.setItem('ht_user', u);
-      document.getElementById('uEgor').classList.toggle('active', u === 'Егор');
-      document.getElementById('uVera').classList.toggle('active', u === 'Вера');
-      haptic(10);
-      renderAll();
-    }
-
-    function switchTab(t) {
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + t).classList.add('active');
-      document.getElementById('nav-' + t).classList.add('active');
-      haptic(8);
-    }
-
-    function setAuctionSub(s) {
-      ['lots', 'rewards', 'history'].forEach(k => {
-        document.getElementById('st' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === s);
-        document.getElementById('auction' + k[0].toUpperCase() + k.slice(1) + 'Pane').style.display = k === s ? 'block' : 'none';
-      });
-    }
-
-    function setCookSub(s) {
-      ['catalog', 'fridge', 'tinder'].forEach(k => {
-        document.getElementById('ct' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === s);
-        document.getElementById('cook' + k[0].toUpperCase() + k.slice(1) + 'Pane').style.display = k === s ? 'block' : 'none';
-      });
-      renderCook();
-    }
-
-    // ====== 4. ВКЛАДКА ПОКУПКИ ======
-    function setStoreFilter(f) {
-      storeFilter = f;
-      document.querySelectorAll('#storeFilters .chip').forEach(c => c.classList.toggle('active', c.textContent === f));
-      renderShop();
-    }
-
-    function addShopItemRaw(name, qty = '', store = 'Любой', note = '') {
-      const clean = name.trim();
-      if (!clean) return;
-      const list = [...(state.shop || [])];
-      const existing = list.find(i => !i.done && i.name.toLowerCase() === clean.toLowerCase());
-      if (existing) {
-        existing.qty = [existing.qty, qty].filter(Boolean).join(' + ');
-        if (note && !(existing.note || '').includes(note)) {
-          existing.note = [existing.note, note].filter(Boolean).join(', ');
-        }
-      } else {
-        list.unshift({
-          id: 's' + Date.now() + Math.random().toString(16).slice(2, 5),
-          name: clean, qty, store, note,
-          by: currentUser, done: false
-        });
-      }
-      state.shop = list;
-      syncPath('shop', list);
-    }
-
-    function addShopItem() {
-      const name = document.getElementById('shopInput').value;
-      const qty = document.getElementById('shopQty').value.trim();
-      const store = document.getElementById('shopStore').value;
-      if (!name.trim()) return;
-      addShopItemRaw(name, qty, store);
-      document.getElementById('shopInput').value = '';
-      document.getElementById('shopQty').value = '';
-      haptic(15);
-      pushEvent('Покупки', `${currentUser} добавил(а): ${name.trim()}`);
-    }
-
-    function toggleShopDone(id) {
-      const list = [...(state.shop || [])];
-      const item = list.find(i => i.id === id);
-      if (!item) return;
-      item.done = !item.done;
-      state.shop = list;
-      syncPath('shop', list);
-      haptic(14);
-      if (item.done) pushEvent('Куплено', `${currentUser} купил(а): ${item.name}`);
-    }
-
-    function deleteShopItem(id) {
-      state.shop = (state.shop || []).filter(i => i.id !== id);
-      syncPath('shop', state.shop);
-    }
-
-    function moveBoughtToFridge() {
-      const bought = (state.shop || []).filter(i => i.done);
-      if (!bought.length) return showToast('Нет отмеченных товаров');
-      const set = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      bought.forEach(b => set.add(b.name.toLowerCase()));
-      state.fridge = Array.from(set);
-      state.shop = (state.shop || []).filter(i => !i.done);
-      syncPath('fridge', state.fridge);
-      syncPath('shop', state.shop);
-      showToast(`Перенесено в холодильник: ${bought.length}`);
-      pushEvent('Холодильник', `${currentUser} перенес(ла) ${bought.length} прод. в холодильник`);
-    }
-
-    function clearBought() {
-      state.shop = (state.shop || []).filter(i => !i.done);
-      syncPath('shop', state.shop);
-      showToast('Купленное очищено');
-    }
-
-    async function toggleInStore() {
-      const active = document.body.classList.toggle('in-store');
-      document.getElementById('btnInStore').textContent = active ? '✅ Обычный режим' : '🛒 В магазине';
+    async function loadRecipes() {
       try {
-        if (active && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-        else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
-      } catch (e) {}
-    }
+        // Относительный путь для GitHub Pages (/Yezy/recipes.json)
+        const response = await fetch(`./recipes.json?v=${Date.now()}`, {
+          cache: 'no-store'
+        });
 
-    function renderShop() {
-      const el = document.getElementById('shopList');
-      let items = (state.shop || []);
-      if (storeFilter !== 'Все') items = items.filter(i => i.store === storeFilter || i.store === 'Любой');
-      items.sort((a, b) => Number(a.done) - Number(b.done));
-      if (!items.length) {
-        el.innerHTML = '<div class="card muted" style="text-align:center;">Список пока пуст</div>';
-        return;
-      }
-      el.innerHTML = items.map(i => `
-        <div class="shop-item ${i.done ? 'done' : ''}">
-          <div class="check" onclick="toggleShopDone('${i.id}')">${i.done ? '✓' : ''}</div>
-          <div style="flex:1;" onclick="toggleShopDone('${i.id}')">
-            <div class="shop-title">${esc(i.name)} ${i.qty ? `<span class="muted">(${esc(i.qty)})</span>` : ''}</div>
-            <div class="shop-meta">${esc(i.store)} · ${esc(i.by)}${i.note ? ' · ' + esc(i.note) : ''}</div>
-          </div>
-          <button class="btn btn-danger btn-sm hide-in-store" onclick="deleteShopItem('${i.id}')">✕</button>
-        </div>
-      `).join('');
-    }
-
-    // ====== 5. ВКЛАДКА ХОЛОДИЛЬНИК ======
-    function addFridgeFromTab() {
-      const v = document.getElementById('fridgeTabInput').value.trim().toLowerCase();
-      if (!v) return;
-      const set = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      set.add(v);
-      state.fridge = Array.from(set);
-      syncPath('fridge', state.fridge);
-      document.getElementById('fridgeTabInput').value = '';
-      haptic(12);
-      pushEvent('Холодильник', `${currentUser} добавил(а): ${v}`);
-    }
-
-    function renderFridgeTab() {
-      const items = (state.fridge || []).slice().sort((a, b) => a.localeCompare(b, 'ru'));
-      document.getElementById('fridgeCount').textContent = `${items.length} прод.`;
-      const el = document.getElementById('fridgeTabList');
-      if (!items.length) {
-        el.innerHTML = '<div class="card muted" style="text-align:center;">В холодильнике пока пусто</div>';
-        return;
-      }
-      el.innerHTML = items.map(f => `
-        <div class="shop-item">
-          <div style="flex:1; font-weight:600; font-size:15px;">${esc(f[0].toUpperCase() + f.slice(1))}</div>
-          <button class="btn btn-danger btn-sm" onclick="removeFridgeItem('${esc(f)}')">✕</button>
-        </div>
-      `).join('');
-    }
-
-    // ====== 6. ВКЛАДКА АУКЦИОН ДЕЛ ======
-    function addLot() {
-      const title = document.getElementById('lotTitle').value.trim();
-      const pts = Math.max(1, parseInt(document.getElementById('lotPts').value) || 10);
-      if (!title) return;
-      const list = [{ id: 'l' + Date.now(), title, pts, by: currentUser, bidder: null }, ...(state.lots || [])];
-      state.lots = list;
-      syncPath('lots', list);
-      document.getElementById('lotTitle').value = '';
-      pushEvent('Аукцион', `${currentUser} выставил(а) лот: ${title} (${pts} б.)`);
-    }
-
-    function takeLot(id) {
-      const list = [...(state.lots || [])];
-      const lot = list.find(l => l.id === id);
-      if (!lot) return;
-      lot.bidder = currentUser;
-      lot.pts += 5;
-      state.lots = list;
-      syncPath('lots', list);
-      haptic(15);
-      pushEvent('Ставка', `${currentUser} берет дело «${lot.title}» за ${lot.pts} б.`);
-    }
-
-    function completeLot(id) {
-      const lot = (state.lots || []).find(l => l.id === id);
-      if (!lot) return;
-      const winner = lot.bidder || currentUser;
-      state.points = { ...(state.points || { 'Егор': 0, 'Вера': 0 }) };
-      state.points[winner] = (state.points[winner] || 0) + lot.pts;
-      state.history = [{ id: 'h' + Date.now(), title: `${winner}: ${lot.title} (+${lot.pts} б.)`, ts: Date.now() }, ...(state.history || [])].slice(0, 50);
-      state.lots = (state.lots || []).filter(l => l.id !== id);
-      syncPath('points', state.points);
-      syncPath('history', state.history);
-      syncPath('lots', state.lots);
-      pushEvent('Готово', `${winner} выполнил(а): ${lot.title} (+${lot.pts} б.)`);
-    }
-
-    function addReward() {
-      const title = document.getElementById('rewardTitle').value.trim();
-      const cost = Math.max(1, parseInt(document.getElementById('rewardCost').value) || 50);
-      if (!title) return;
-      state.rewards = [{ id: 'rw' + Date.now(), title, cost }, ...(state.rewards || [])];
-      syncPath('rewards', state.rewards);
-      document.getElementById('rewardTitle').value = '';
-    }
-
-    function buyReward(id) {
-      const rw = (state.rewards || []).find(r => r.id === id);
-      if (!rw) return;
-      const pts = state.points[currentUser] || 0;
-      if (pts < rw.cost) return showToast(`Не хватает баллов (нужно ${rw.cost})`);
-      state.points[currentUser] = pts - rw.cost;
-      state.history = [{ id: 'h' + Date.now(), title: `${currentUser} купил(а) награду: ${rw.title} (-${rw.cost} б.)`, ts: Date.now() }, ...(state.history || [])].slice(0, 50);
-      syncPath('points', state.points);
-      syncPath('history', state.history);
-      pushEvent('Награда', `${currentUser} обменял(а) баллы на: ${rw.title}`);
-    }
-
-    function renderAuction() {
-      const ePts = state.points['Егор'] || 0;
-      const vPts = state.points['Вера'] || 0;
-      const sum = Math.max(1, ePts + vPts);
-      document.getElementById('balanceLabel').textContent = `Егор ${ePts} : ${vPts} Вера`;
-      document.getElementById('ptsEgor').textContent = `Егор: ${ePts} б.`;
-      document.getElementById('ptsVera').textContent = `Вера: ${vPts} б.`;
-      document.getElementById('barEgor').style.width = `${(ePts / sum) * 100}%`;
-      document.getElementById('barVera').style.width = `${(vPts / sum) * 100}%`;
-
-      document.getElementById('lotsList').innerHTML = (state.lots || []).length
-        ? state.lots.map(l => `
-          <div class="card">
-            <div class="between">
-              <div>
-                <div style="font-weight:700;">${esc(l.title)}</div>
-                <div class="muted">От: ${esc(l.by)} · Ставка: <b>${l.pts} б.</b>${l.bidder ? ` · Берет: ${esc(l.bidder)}` : ''}</div>
-              </div>
-              <div class="row">
-                <button class="btn btn-secondary btn-sm" onclick="takeLot('${l.id}')">Беру</button>
-                <button class="btn btn-green btn-sm" onclick="completeLot('${l.id}')">✓</button>
-              </div>
-            </div>
-          </div>
-        `).join('')
-        : '<div class="card muted" style="text-align:center;">Активных лотов пока нет</div>';
-
-      document.getElementById('rewardsList').innerHTML = (state.rewards || []).map(r => `
-        <div class="card between">
-          <div>
-            <div style="font-weight:700;">${esc(r.title)}</div>
-            <div class="muted">Стоимость: ${r.cost} б.</div>
-          </div>
-          <button class="btn btn-sm" onclick="buyReward('${r.id}')">Купить</button>
-        </div>
-      `).join('');
-
-      document.getElementById('historyList').innerHTML = (state.history || []).length
-        ? state.history.map(h => `<div class="card" style="padding:10px 14px; font-size:13px;">${esc(h.title)}</div>`).join('')
-        : '<div class="card muted" style="text-align:center;">История пуста</div>';
-    }
-
-    // ====== 7. ВКЛАДКА ЧТО ГОТОВИТЬ ======
-    function addRecipe() {
-      const title = document.getElementById('recTitle').value.trim();
-      const ings = document.getElementById('recIngs').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-      const steps = document.getElementById('recSteps').value.trim();
-      if (!title || !ings.length) return showToast('Укажи название и ингредиенты');
-      state.recipes = [{ id: 'r' + Date.now(), title, ings, steps }, ...(state.recipes || [])];
-      syncPath('recipes', state.recipes);
-      document.getElementById('recTitle').value = '';
-      document.getElementById('recIngs').value = '';
-      document.getElementById('recSteps').value = '';
-      showToast('Рецепт добавлен');
-    }
-
-    function sendMissingToShop(recipeId) {
-      const r = (state.recipes || []).find(x => x.id === recipeId);
-      if (!r) return;
-      const have = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      const miss = r.ings.filter(i => !have.has(i.toLowerCase()));
-      const target = miss.length ? miss : r.ings;
-      target.forEach(m => addShopItemRaw(m, '', 'Любой', `для «${r.title}»`));
-      showToast(`Добавлено в покупки: ${target.length}`);
-      pushEvent('Рецепт', `${currentUser} добавил(а) продукты для «${r.title}»`);
-    }
-
-    function openRecipeModal(recipeId, isRandom = false) {
-      const r = (state.recipes || []).find(x => x.id === recipeId);
-      if (!r) return;
-      const haveSet = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      document.getElementById('recipeModalLabel').textContent = isRandom ? '🎲 Идея на ужин' : '📖 Рецепт';
-      document.getElementById('recipeModalBody').innerHTML = `
-        <div style="font-size:21px; font-weight:800; margin-bottom:12px; line-height:1.25;">${esc(r.title)}</div>
-        <div style="font-weight:700; font-size:13px; margin-bottom:6px; color:var(--muted);">Что нужно:</div>
-        <div style="margin-bottom:14px;">
-          ${r.ings.map(i => `<span class="tag ${haveSet.has(i.toLowerCase()) ? 'have' : 'miss'}">${esc(i)}</span>`).join('')}
-        </div>
-        <div style="font-weight:700; font-size:13px; margin-bottom:6px; color:var(--muted);">Как готовить:</div>
-        <div style="font-size:14px; line-height:1.6; white-space:pre-line; color:#e5e7eb; margin-bottom:18px;">${esc(r.steps || 'Описание не добавлено')}</div>
-        <div class="row">
-          <button class="btn" style="flex:1;" onclick="sendMissingToShop('${r.id}'); closeRecipeModal();">+ Недостающее в покупки</button>
-          ${isRandom ? `<button class="btn btn-secondary" onclick="pickRandomRecipe()">🎲 Еще</button>` : ''}
-        </div>
-      `;
-      document.getElementById('recipeModal').classList.add('open');
-      haptic(12);
-    }
-
-    function pickRandomRecipe() {
-      const list = state.recipes || [];
-      if (!list.length) return;
-      const r = list[Math.floor(Math.random() * list.length)];
-      openRecipeModal(r.id, true);
-      pushEvent('Ужин', `${currentUser} вытянул(а) рандом: ${r.title}`);
-    }
-
-    function closeRecipeModal() {
-      document.getElementById('recipeModal').classList.remove('open');
-    }
-
-    function addFridgeItem() {
-      const v = document.getElementById('fridgeInput').value.trim().toLowerCase();
-      if (!v) return;
-      const set = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      set.add(v);
-      state.fridge = Array.from(set);
-      syncPath('fridge', state.fridge);
-      document.getElementById('fridgeInput').value = '';
-    }
-
-    function removeFridgeItem(item) {
-      state.fridge = (state.fridge || []).filter(x => x !== item);
-      syncPath('fridge', state.fridge);
-    }
-
-    function swipeDinner(recipeId, liked) {
-      state.swipes = { ...(state.swipes || {}) };
-      state.swipes[recipeId] = { ...(state.swipes[recipeId] || {}), [currentUser]: liked };
-      syncPath('swipes', state.swipes);
-      const pair = state.swipes[recipeId];
-      if (pair['Егор'] && pair['Вера']) {
-        const r = state.recipes.find(x => x.id === recipeId);
-        pushEvent('Матч на ужин!', `Вы оба выбрали: ${r.title}`);
-        showToast(`🎉 Матч! Готовим: ${r.title}`);
-      }
-      tinderIdx = (tinderIdx + 1) % Math.max(1, (state.recipes || []).length);
-      renderCook();
-    }
-
-    function renderCook() {
-      const haveSet = new Set((state.fridge || []).map(x => x.toLowerCase()));
-      const recipes = state.recipes || [];
-
-      document.getElementById('recipesList').innerHTML = recipes.map(r => {
-        const missCount = r.ings.filter(i => !haveSet.has(i.toLowerCase())).length;
-        return `
-          <div class="card clickable" onclick="openRecipeModal('${r.id}')">
-            <div class="between">
-              <div class="recipe-title">${esc(r.title)}</div>
-              <span class="tag ${missCount === 0 ? 'have' : 'miss'}" style="white-space:nowrap;">${missCount === 0 ? 'Всё есть' : '−' + missCount}</span>
-            </div>
-            <div style="margin:6px 0 8px;">
-              ${r.ings.map(i => `<span class="tag ${haveSet.has(i.toLowerCase()) ? 'have' : 'miss'}">${esc(i)}</span>`).join('')}
-            </div>
-            <div class="between muted">
-              <span>Нажми, чтобы открыть рецепт</span>
-              <span style="color:#a78bfa; font-weight:700;">Открыть →</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('fridgeTags').innerHTML = (state.fridge || []).map(f =>
-        `<span class="tag have" onclick="removeFridgeItem('${esc(f)}')" style="cursor:pointer;">${esc(f)} ✕</span>`
-      ).join('');
-
-      const ranked = recipes.map(r => {
-        const miss = r.ings.filter(i => !haveSet.has(i.toLowerCase()));
-        return { r, miss };
-      }).sort((a, b) => a.miss.length - b.miss.length);
-
-      document.getElementById('fridgeMatches').innerHTML = ranked.map(({ r, miss }) => `
-        <div class="card clickable" onclick="openRecipeModal('${r.id}')">
-          <div class="between">
-            <div class="recipe-title">${esc(r.title)}</div>
-            <span class="tag ${miss.length === 0 ? 'have' : 'miss'}">${miss.length === 0 ? 'Всё есть!' : 'Не хватает ' + miss.length}</span>
-          </div>
-          <div class="muted" style="margin:4px 0 8px;">${miss.length ? 'Докупить: ' + miss.join(', ') : 'Можно готовить прямо сейчас'}</div>
-          <div class="between">
-            <span class="muted" style="color:#a78bfa; font-weight:700;">Открыть рецепт →</span>
-            ${miss.length ? `<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); sendMissingToShop('${r.id}')">В покупки</button>` : ''}
-          </div>
-        </div>
-      `).join('');
-
-      const cur = recipes[tinderIdx % Math.max(1, recipes.length)];
-      if (cur) {
-        const sw = (state.swipes || {})[cur.id] || {};
-        const matched = sw['Егор'] && sw['Вера'];
-        document.getElementById('tinderArea').innerHTML = `
-          <div class="tinder-card">
-            <div class="muted">${matched ? '🎉 ОБА ЛАЙКНУЛИ!' : 'Что хотите на ужин?'}</div>
-            <div style="font-size:22px; font-weight:800; cursor:pointer;" onclick="openRecipeModal('${cur.id}')">${esc(cur.title)}</div>
-            <div>${cur.ings.map(i => `<span class="tag">${esc(i)}</span>`).join('')}</div>
-            <div class="row" style="margin-top:12px;">
-              <button class="btn btn-danger" style="flex:1;" onclick="swipeDinner('${cur.id}', false)">👎 Мимо</button>
-              <button class="btn btn-green" style="flex:1;" onclick="swipeDinner('${cur.id}', true)">👍 Хочу</button>
-            </div>
-            <button class="btn btn-secondary btn-sm" onclick="openRecipeModal('${cur.id}')">📖 Посмотреть рецепт</button>
-            ${matched ? `<button class="btn btn-secondary" onclick="sendMissingToShop('${cur.id}')">Закинуть недостающее в покупки</button>` : ''}
-          </div>
-        `;
-      }
-    }
-
-    // ====== 8. СОБЫТИЯ И ИНИЦИАЛИЗАЦИЯ ======
-    function openEvents() {
-      unreadEvents = 0;
-      document.getElementById('evtBadge').classList.remove('show');
-      document.getElementById('eventsModal').classList.add('open');
-      renderEvents();
-    }
-    function closeEvents() { document.getElementById('eventsModal').classList.remove('open'); }
-    function renderEvents() {
-      const list = state.events || [];
-      document.getElementById('eventsList').innerHTML = list.length
-        ? list.map(e => `<div class="card" style="padding:10px 12px;"><div style="font-weight:700; font-size:13px;">${esc(e.title)}</div><div class="muted">${esc(e.body)}</div></div>`).join('')
-        : '<div class="muted">Событий пока нет</div>';
-    }
-
-    function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-
-    function renderAll() {
-      renderShop();
-      renderFridgeTab();
-      renderAuction();
-      renderCook();
-    }
-
-    // Статус подключения к Firebase
-    db.ref('.info/connected').on('value', snap => {
-      const dot = document.getElementById('syncDot');
-      if (!dot) return;
-      if (snap.val() === true) {
-        dot.className = 'sync-dot online';
-        dot.title = 'Синхронизация активна';
-      } else {
-        dot.className = 'sync-dot offline';
-        dot.title = 'Нет связи с Firebase';
-      }
-    });
-
-    setUser(currentUser);
-    db.ref('homeTogether').on('value', snap => {
-      const val = snap.val();
-      if (val) {
-        state = {
-          ...state,
-          ...val,
-          shop: val.shop || [],
-          fridge: val.fridge || [],
-          lots: val.lots || [],
-          rewards: val.rewards || DEFAULT_REWARDS,
-          history: val.history || [],
-          points: val.points || { 'Егор': 0, 'Вера': 0 },
-          recipes: val.recipes || DEFAULT_RECIPES,
-          swipes: val.swipes || {},
-          events: val.events || []
-        };
-        const latest = (state.events || [])[0];
-        if (latest && latest.ts > lastEventTs && latest.author !== currentUser) {
-          lastEventTs = latest.ts;
-          unreadEvents++;
-          const b = document.getElementById('evtBadge');
-          b.textContent = unreadEvents;
-          b.classList.add('show');
-          notifyUser(latest.title, latest.body);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} ${response.statusText}`);
         }
-        renderAll();
-      } else {
-        db.ref('homeTogether').set(state);
+
+        const data = await response.json();
+        const rawList = Array.isArray(data)
+          ? data
+          : (data.recipes || data.items || data.data || Object.values(data));
+
+        allRecipes = rawList.map(normalizeRecipe);
+        filteredRecipes = allRecipes;
+        resetAndRender();
+      } catch (err) {
+        console.error('Ошибка загрузки recipes.json:', err);
+        counterEl.textContent = 'Ошибка';
+        listEl.innerHTML = `
+          <div class="state-box">
+            Не удалось загрузить <code>recipes.json</code>.<br/>
+            Проверь, что файл задеплоен в корне репозитория <b>Yezy</b>.
+          </div>
+        `;
       }
+    }
+
+    function resetAndRender() {
+      renderedCount = 0;
+      listEl.innerHTML = '';
+      updateCounter();
+
+      if (filteredRecipes.length === 0) {
+        listEl.innerHTML = '<div class="state-box">Ничего не найдено</div>';
+        loadMoreBtn.style.display = 'none';
+        return;
+      }
+
+      renderNextBatch();
+    }
+
+    function renderNextBatch() {
+      const slice = filteredRecipes.slice(renderedCount, renderedCount + PAGE_SIZE);
+      const fragment = document.createDocumentFragment();
+
+      slice.forEach((recipe) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        const badges = [];
+        if (recipe.category) badges.push(`<span class="badge">${escapeHtml(recipe.category)}</span>`);
+        if (recipe.time) badges.push(`<span class="badge">${escapeHtml(String(recipe.time))}</span>`);
+
+        card.innerHTML = `
+          <div class="card-header">
+            <h3 class="card-title">${escapeHtml(recipe.title)}</h3>
+          </div>
+          ${badges.length ? `<div class="card-meta">${badges.join('')}</div>` : ''}
+          ${recipe.desc ? `<p class="card-desc">${escapeHtml(recipe.desc)}</p>` : ''}
+        `;
+
+        card.addEventListener('click', () => {
+          haptic();
+          openModal(recipe);
+        });
+
+        fragment.appendChild(card);
+      });
+
+      listEl.appendChild(fragment);
+      renderedCount += slice.length;
+
+      const remaining = filteredRecipes.length - renderedCount;
+      if (remaining > 0) {
+        loadMoreBtn.style.display = 'block';
+        loadMoreBtn.textContent = `Показать ещё (${remaining})`;
+      } else {
+        loadMoreBtn.style.display = 'none';
+      }
+    }
+
+    function updateCounter() {
+      counterEl.textContent = `${filteredRecipes.length} из ${allRecipes.length}`;
+    }
+
+    function openModal(recipe) {
+      modalTitle.textContent = recipe.title;
+      let html = '';
+
+      if (recipe.category || recipe.time) {
+        html += `<div class="card-meta">`;
+        if (recipe.category) html += `<span class="badge">${escapeHtml(recipe.category)}</span>`;
+        if (recipe.time) html += `<span class="badge">${escapeHtml(String(recipe.time))}</span>`;
+        html += `</div>`;
+      }
+
+      if (recipe.desc) {
+        html += `
+          <div class="modal-section">
+            <h4>Описание</h4>
+            <p class="modal-text">${escapeHtml(recipe.desc)}</p>
+          </div>
+        `;
+      }
+
+      if (Array.isArray(recipe.ingredients) && recipe.ingredients.length > 0) {
+        html += `
+          <div class="modal-section">
+            <h4>Ингредиенты</h4>
+            <ul class="modal-list">
+              ${recipe.ingredients.map(i => `<li>${escapeHtml(typeof i === 'string' ? i : JSON.stringify(i))}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      } else if (typeof recipe.ingredients === 'string' && recipe.ingredients.trim()) {
+        html += `
+          <div class="modal-section">
+            <h4>Ингредиенты</h4>
+            <p class="modal-text">${escapeHtml(recipe.ingredients)}</p>
+          </div>
+        `;
+      }
+
+      if (Array.isArray(recipe.steps) && recipe.steps.length > 0) {
+        html += `
+          <div class="modal-section">
+            <h4>Приготовление</h4>
+            <ol class="modal-list">
+              ${recipe.steps.map(s => `<li>${escapeHtml(typeof s === 'string' ? s : JSON.stringify(s))}</li>`).join('')}
+            </ol>
+          </div>
+        `;
+      } else if (typeof recipe.steps === 'string' && recipe.steps.trim()) {
+        html += `
+          <div class="modal-section">
+            <h4>Приготовление</h4>
+            <p class="modal-text">${escapeHtml(recipe.steps)}</p>
+          </div>
+        `;
+      }
+
+      modalBody.innerHTML = html || '<p class="modal-text">Подробности отсутствуют.</p>';
+      modalBackdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let searchTimer;
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      clearSearchBtn.classList.toggle('visible', q.length > 0);
+
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        filteredRecipes = q
+          ? allRecipes.filter(r => r.searchBlob.includes(q))
+          : allRecipes;
+        resetAndRender();
+      }, 150);
     });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearSearchBtn.classList.remove('visible');
+      filteredRecipes = allRecipes;
+      resetAndRender();
+      searchInput.focus();
+    });
+
+    loadMoreBtn.addEventListener('click', () => {
+      haptic();
+      renderNextBatch();
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.addEventListener('DOMContentLoaded', loadRecipes);
   </script>
 </body>
 </html>
