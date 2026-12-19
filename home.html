@@ -54,6 +54,7 @@
       border-bottom: 1px solid var(--border-soft);
       position: sticky; top: 0; z-index: 20;
     }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
     .brand {
       font-weight: 900; font-size: 22px; letter-spacing: -0.5px;
       background: var(--grad);
@@ -62,6 +63,23 @@
       color: transparent;
       -webkit-text-fill-color: transparent;
     }
+    .sync-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .sync-dot.online {
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
+    }
+    .sync-dot.offline {
+      background: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+    }
+
     .top-actions { display: flex; align-items: center; gap: 8px; }
 
     .user-toggle {
@@ -290,7 +308,10 @@
 
   <!-- Header -->
   <header class="topbar">
-    <div class="brand">Nest</div>
+    <div class="brand-wrap">
+      <div class="brand">Nest</div>
+      <span class="sync-dot" id="syncDot" title="Статус синхронизации"></span>
+    </div>
     <div class="top-actions">
       <div class="user-toggle">
         <button class="user-btn active" id="uEgor" onclick="setUser('Егор')">Егор</button>
@@ -1105,6 +1126,19 @@
       renderAuction();
       renderCook();
     }
+
+    // Статус подключения к Firebase
+    db.ref('.info/connected').on('value', snap => {
+      const dot = document.getElementById('syncDot');
+      if (!dot) return;
+      if (snap.val() === true) {
+        dot.className = 'sync-dot online';
+        dot.title = 'Синхронизация активна';
+      } else {
+        dot.className = 'sync-dot offline';
+        dot.title = 'Нет связи с Firebase';
+      }
+    });
 
     setUser(currentUser);
     db.ref('homeTogether').on('value', snap => {
