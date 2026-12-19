@@ -385,7 +385,52 @@
       <div id="fridgeTabList"></div>
     </section>
 
-    <!-- TAB 3: АУКЦИОН ДЕЛ -->
+    <!-- TAB 3: ЧТО ГОТОВИТЬ -->
+    <section class="tab-pane" id="tab-cook">
+      <div class="subtabs">
+        <div class="subtab active" id="ctCatalog" onclick="setCookSub('catalog')">Рецепты</div>
+        <div class="subtab" id="ctFridge" onclick="setCookSub('fridge')">Из того что есть</div>
+        <div class="subtab" id="ctTinder" onclick="setCookSub('tinder')">Тиндер ужина</div>
+      </div>
+
+      <!-- Каталог -->
+      <div id="cookCatalogPane">
+        <div class="card">
+          <div class="between" style="margin-bottom:8px;">
+            <div style="font-weight:700;">Добавить свой рецепт</div>
+            <button class="btn btn-secondary btn-sm" onclick="pickRandomRecipe()">🎲 Случайный</button>
+          </div>
+          <div class="col">
+            <input id="recTitle" placeholder="Название блюда" />
+            <input id="recIngs" placeholder="Ингредиенты через запятую" />
+            <textarea id="recSteps" placeholder="Пошагово: как готовить"></textarea>
+            <button class="btn" onclick="addRecipe()">Сохранить рецепт</button>
+          </div>
+        </div>
+        <div id="recipesList"></div>
+      </div>
+
+      <!-- Из того что есть -->
+      <div id="cookFridgePane" style="display:none;">
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:8px;">Сейчас в холодильнике</div>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="fridgeInput" placeholder="Добавить продукт" />
+            <button class="btn" onclick="addFridgeItem()">+</button>
+          </div>
+          <div id="fridgeTags" style="margin-bottom:6px;"></div>
+          <div class="muted">Нажми на рецепт, чтобы открыть подробную карточку.</div>
+        </div>
+        <div id="fridgeMatches"></div>
+      </div>
+
+      <!-- Тиндер ужина -->
+      <div id="cookTinderPane" style="display:none;">
+        <div id="tinderArea"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: АУКЦИОН ДЕЛ -->
     <section class="tab-pane" id="tab-auction">
       <div class="card">
         <div class="between">
@@ -435,51 +480,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: ЧТО ГОТОВИТЬ -->
-    <section class="tab-pane" id="tab-cook">
-      <div class="subtabs">
-        <div class="subtab active" id="ctCatalog" onclick="setCookSub('catalog')">Рецепты</div>
-        <div class="subtab" id="ctFridge" onclick="setCookSub('fridge')">Из того что есть</div>
-        <div class="subtab" id="ctTinder" onclick="setCookSub('tinder')">Тиндер ужина</div>
-      </div>
-
-      <!-- Каталог -->
-      <div id="cookCatalogPane">
-        <div class="card">
-          <div class="between" style="margin-bottom:8px;">
-            <div style="font-weight:700;">Добавить свой рецепт</div>
-            <button class="btn btn-secondary btn-sm" onclick="pickRandomRecipe()">🎲 Случайный</button>
-          </div>
-          <div class="col">
-            <input id="recTitle" placeholder="Название блюда" />
-            <input id="recIngs" placeholder="Ингредиенты через запятую" />
-            <textarea id="recSteps" placeholder="Пошагово: как готовить"></textarea>
-            <button class="btn" onclick="addRecipe()">Сохранить рецепт</button>
-          </div>
-        </div>
-        <div id="recipesList"></div>
-      </div>
-
-      <!-- Из того что есть -->
-      <div id="cookFridgePane" style="display:none;">
-        <div class="card">
-          <div style="font-weight:700; margin-bottom:8px;">Сейчас в холодильнике</div>
-          <div class="row" style="margin-bottom:8px;">
-            <input id="fridgeInput" placeholder="Добавить продукт" />
-            <button class="btn" onclick="addFridgeItem()">+</button>
-          </div>
-          <div id="fridgeTags" style="margin-bottom:6px;"></div>
-          <div class="muted">Нажми на рецепт, чтобы открыть подробную карточку.</div>
-        </div>
-        <div id="fridgeMatches"></div>
-      </div>
-
-      <!-- Тиндер ужина -->
-      <div id="cookTinderPane" style="display:none;">
-        <div id="tinderArea"></div>
-      </div>
-    </section>
-
   </main>
 
   <!-- Bottom Nav -->
@@ -490,11 +490,11 @@
     <button class="nav-btn" id="nav-fridge" onclick="switchTab('fridge')">
       <span class="ico">🧊</span><span>Холодильник</span>
     </button>
-    <button class="nav-btn" id="nav-auction" onclick="switchTab('auction')">
-      <span class="ico">🔨</span><span>Аукцион</span>
-    </button>
     <button class="nav-btn" id="nav-cook" onclick="switchTab('cook')">
       <span class="ico">🍳</span><span>Что готовить</span>
+    </button>
+    <button class="nav-btn" id="nav-auction" onclick="switchTab('auction')">
+      <span class="ico">🔨</span><span>Аукцион</span>
     </button>
   </nav>
 
