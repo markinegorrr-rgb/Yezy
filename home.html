@@ -434,7 +434,7 @@
     let currentUser = localStorage.getItem('ht_user') || 'Егор';
     let storeFilter = 'Все', fridgeCatFilter = 'Все', houseCatFilter = 'Все';
     let selectedShopStore = 'Любой', editShopStore = 'Любой', selectedFridgeCat = 'auto', selectedHouseCat = 'Ванная';
-    let wakeLock = null, unreadEvents = 0, lastEventTs = Date.now(), tinderIdx = 0;
+    let wakeLock = null, lastEventTs = Date.now(), tinderIdx = 0;
     let activeEditLotId = null, activeBargainLotId = null, activeEditShopId = null;
 
     const STORE_OPTIONS = [['Любой','Любой магазин'],['Пятерочка','Пятерочка'],['Магнит','Магнит'],['Дикси','Дикси'],['Фикспрайс','Фикспрайс']];
@@ -623,7 +623,7 @@
       haptic(8);
     }
     function closeEditShopModal() { document.getElementById('editShopModal').classList.remove('open'); activeEditShopId = null; }
-    function saveEditedShopItem() {
+    async function saveEditedShopItem() {
       if (!activeEditShopId) return;
       const name = document.getElementById('editShopName').value.trim();
       if (!name) return showToast('Введите название');
@@ -636,12 +636,17 @@
         item.qty = qty;
         item.store = editShopStore;
         item.note = note;
-        state.shop = list;
-        syncPath('shop', list);
-        pushEvent('Покупки', `${currentUser} изменил(а): ${name}${qty ? ' ('+qty+')' : ''}`);
-        showToast('Сохранено');
+        try {
+          await db.ref('homeTogether/shop').set(list);
+          state.shop = list;
+          renderShop();
+          pushEvent('Покупки', `${currentUser} изменил(а): ${name}${qty ? ' ('+qty+')' : ''}`);
+          closeEditShopModal();
+          showToast('Сохранено');
+        } catch (e) {
+          showToast('Ошибка сохранения: ' + e.message);
+        }
       }
-      closeEditShopModal();
     }
     function deleteCurrentShopItem() {
       if (!activeEditShopId) return;
@@ -752,20 +757,29 @@
       el.value = next;
       haptic(6);
     }
-    function saveEditedPoints() {
+    async function saveEditedPoints() {
       const ePts = Math.max(0, parseInt(document.getElementById('editPtsEgor').value, 10) || 0);
       const vPts = Math.max(0, parseInt(document.getElementById('editPtsVera').value, 10) || 0);
       const prev = state.points || {'Егор':0,'Вера':0};
-      state.points = {'Егор': ePts, 'Вера': vPts};
-      if ((prev['Егор']||0) !== ePts || (prev['Вера']||0) !== vPts) {
-        state.history = [{id:'h'+Date.now(),title:`${currentUser} скорректировал(а) баллы: Егор ${ePts}, Вера ${vPts}`,ts:Date.now()}, ...(state.history||[])].slice(0,50);
-        syncPath('history', state.history);
-        pushEvent('Баллы', `${currentUser} обновил(а) баланс: Егор ${ePts} : ${vPts} Вера`);
+      const nextPoints = {'Егор': ePts, 'Вера': vPts};
+
+      try {
+        await db.ref('homeTogether/points').set(nextPoints);
+        state.points = nextPoints;
+
+        if ((prev['Егор']||0) !== ePts || (prev['Вера']||0) !== vPts) {
+          const nextHistory = [{id:'h'+Date.now(),title:`${currentUser} скорректировал(а) баллы: Егор ${ePts}, Вера ${vPts}`,ts:Date.now()}, ...(state.history||[])].slice(0,50);
+          await db.ref('homeTogether/history').set(nextHistory);
+          state.history = nextHistory;
+          pushEvent('Баллы', `${currentUser} обновил(а) баланс: Егор ${ePts} : ${vPts} Вера`);
+        }
+
+        renderAuction();
+        closePointsModal();
+        showToast('Баллы сохранены');
+      } catch (e) {
+        showToast('Не сохранилось: ' + e.message);
       }
-      syncPath('points', state.points);
-      renderAuction();
-      closePointsModal();
-      showToast('Баллы сохранены');
     }
 
     function addLot() {
@@ -1019,7 +1033,7 @@
       }
     }
 
-    function openEvents() { unreadEvents=0; document.getElementById('eventsModal').classList.add('open'); renderEvents(); }
+    function openEvents() { document.getElementById('eventsModal').classList.add('open'); renderEvents(); }
     function closeEvents() { document.getElementById('eventsModal').classList.remove('open'); }
     function renderEvents() {
       const list = state.events||[];
@@ -1036,7 +1050,7 @@
       if (val) {
         state = { ...state, ...val, shop:val.shop||[], fridge:val.fridge||[], fridgeCats:val.fridgeCats||{}, household:val.household||DEFAULT_HOUSEHOLD, lots:val.lots||[], rewards:val.rewards||DEFAULT_REWARDS, history:val.history||[], points:val.points||{'Егор':0,'Вера':0}, recipes:val.recipes||DEFAULT_RECIPES, swipes:val.swipes||{}, events:val.events||[] };
         const latest = (state.events||[])[0];
-        if (latest && latest.ts > lastEventTs && latest.author !== currentUser) { lastEventTs = latest.ts; unreadEvents++; notifyUser(latest.title, latest.body); }
+        if (latest && latest.ts > lastEventTs && latest.author !== currentUser) { lastEventTs = latest.ts; notifyUser(latest.title, latest.body); }
         renderAll();
       } else { db.ref('homeTogether').set(state); }
     });
