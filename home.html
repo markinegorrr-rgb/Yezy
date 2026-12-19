@@ -33,9 +33,19 @@
     .row{display:flex;gap:8px;align-items:center}
     .col{display:flex;flex-direction:column;gap:8px}
     .between{display:flex;justify-content:space-between;align-items:center;gap:8px}
-    input,select,textarea{width:100%;background:var(--card-2);color:var(--text);border:1px solid var(--border-soft);border-radius:12px;padding:11px 12px;font-size:14px;outline:none}
-    input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+    input,textarea{width:100%;background:var(--card-2);color:var(--text);border:1px solid var(--border-soft);border-radius:12px;padding:11px 12px;font-size:14px;outline:none}
+    input:focus,textarea:focus{border-color:var(--accent)}
     textarea{resize:vertical;min-height:64px}
+    /* Кастомный селект в теме приложения */
+    .custom-select{width:100%;background:var(--card-2);color:var(--text);border:1px solid var(--border-soft);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:500;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left;transition:.15s}
+    .custom-select:active{border-color:var(--accent);transform:scale(.99)}
+    .custom-select .chev{color:var(--muted);font-size:11px;margin-left:8px}
+    .pick-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-radius:14px;background:rgba(28,31,46,.65);border:1px solid var(--border-soft);margin-bottom:8px;cursor:pointer;font-size:15px;font-weight:600;color:var(--text);transition:.15s}
+    .pick-item:active{transform:scale(.98)}
+    .pick-item.selected{background:var(--grad-soft);border-color:rgba(124,92,255,.6);color:#fff}
+    .pick-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;flex-shrink:0}
+    .pick-item.selected .pick-radio{border-color:#22c55e}
+    .pick-item.selected .pick-radio::after{content:'';width:10px;height:10px;border-radius:50%;background:#22c55e}
     .btn{border:0;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer;background:var(--grad);color:#fff;box-shadow:0 4px 16px rgba(124,92,255,.28)}
     .btn:active{transform:scale(.96)}
     .btn-secondary{background:var(--card-2);color:var(--text);border:1px solid var(--border-soft);box-shadow:none}
@@ -43,8 +53,11 @@
     .btn-warn{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.35);box-shadow:none}
     .btn-danger{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.28);box-shadow:none}
     .btn-sm{padding:7px 10px;font-size:12px;border-radius:10px}
-    .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+    .chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
     .chips::-webkit-scrollbar{display:none}
+    /* Фильтры магазинов в одну строку без обрезки */
+    #storeFilters{display:flex;gap:5px;overflow-x:visible;justify-content:space-between;padding-bottom:4px}
+    #storeFilters .chip{flex:1 1 auto;text-align:center;padding:7px 6px;font-size:11.5px;min-width:0}
     .chip{white-space:nowrap;padding:7px 11px;border-radius:999px;background:var(--card);border:1px solid var(--border-soft);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
     .chip.active{background:var(--grad-soft);border-color:rgba(124,92,255,.55);color:#fff}
     .shop-item{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card);border:1px solid var(--border-soft);border-radius:14px;margin-bottom:8px;transition:.2s}
@@ -77,7 +90,8 @@
     .toast.show{transform:translateY(0);opacity:1}
     .modal-bg{position:fixed;inset:0;background:rgba(5,6,10,.72);backdrop-filter:blur(6px);display:none;align-items:flex-end;z-index:90}
     .modal-bg.open{display:flex}
-    .modal{width:100%;max-height:85vh;overflow-y:auto;background:#131520;border-top:1px solid var(--border);border-radius:26px 26px 0 0;padding:18px 18px calc(26px + var(--safe-bottom))}
+    .modal{width:100%;max-height:82vh;overflow-y:auto;background:#131520;background-image:radial-gradient(ellipse 90% 45% at 15% 0%,rgba(124,92,255,.16),transparent 65%),radial-gradient(ellipse 80% 40% at 95% 0%,rgba(34,197,94,.10),transparent 65%);border-top:1px solid var(--border);border-radius:26px 26px 0 0;padding:18px 18px calc(26px + var(--safe-bottom));animation:slideUp .2s cubic-bezier(.2,.8,.2,1)}
+    @keyframes slideUp{from{transform:translateY(24px);opacity:.6}to{transform:translateY(0);opacity:1}}
     .muted{color:var(--muted);font-size:12px}
   </style>
 </head>
@@ -112,13 +126,9 @@
             <input id="shopQty" placeholder="Кол-во" style="max-width:88px;" />
           </div>
           <div class="row">
-            <select id="shopStore">
-              <option value="Любой">Любой магазин</option>
-              <option value="Пятерочка">Пятерочка</option>
-              <option value="Магнит">Магнит</option>
-              <option value="Дикси">Дикси</option>
-              <option value="Фикспрайс">Фикспрайс</option>
-            </select>
+            <button type="button" class="custom-select" id="shopStoreBtn" onclick="openPicker('shopStore')">
+              <span id="shopStoreLabel">Любой магазин</span><span class="chev">▾</span>
+            </button>
             <button class="btn" style="white-space:nowrap;" onclick="addShopItem()">Добавить</button>
           </div>
         </div>
@@ -149,19 +159,9 @@
             <input id="fridgeTabInput" placeholder="Добавить продукт (например: курица)" />
             <button class="btn" onclick="addFridgeFromTab()">+</button>
           </div>
-          <select id="fridgeTabCat">
-            <option value="auto">Категория: Автоопределение</option>
-            <option value="Мясо">🥩 Мясо</option>
-            <option value="Рыба">🐟 Рыба</option>
-            <option value="Овощи">🥦 Овощи</option>
-            <option value="Фрукты">🍎 Фрукты</option>
-            <option value="Молочка">🥛 Молочка и яйца</option>
-            <option value="Бакалея">🍝 Бакалея и крупы</option>
-            <option value="Сладости">🍫 Сладости</option>
-            <option value="Напитки">🥤 Напитки</option>
-            <option value="Алкоголь">🍷 Алкоголь</option>
-            <option value="Прочее">📦 Прочее</option>
-          </select>
+          <button type="button" class="custom-select" id="fridgeCatBtn" onclick="openPicker('fridgeCat')">
+            <span id="fridgeCatLabel">Категория: Автоопределение</span><span class="chev">▾</span>
+          </button>
         </div>
       </div>
       <div class="chips" id="fridgeCatChips" style="margin-bottom:10px;"></div>
@@ -180,13 +180,9 @@
             <input id="houseInput" placeholder="Например: губки, порошок, бумага..." />
             <button class="btn" onclick="addHouseItem()">+</button>
           </div>
-          <select id="houseCatInput">
-            <option value="Ванная">🧻 Ванная и туалет</option>
-            <option value="Кухня">🧽 Кухня</option>
-            <option value="Стирка">🧺 Стирка</option>
-            <option value="Уборка">🧹 Уборка</option>
-            <option value="Прочее">📦 Прочее</option>
-          </select>
+          <button type="button" class="custom-select" id="houseCatBtn" onclick="openPicker('houseCat')">
+            <span id="houseCatLabel">🧻 Ванная и туалет</span><span class="chev">▾</span>
+          </button>
         </div>
       </div>
       <div class="chips" id="houseCatChips" style="margin-bottom:10px;"></div>
@@ -296,6 +292,18 @@
     <button class="nav-btn" id="nav-auction" onclick="switchTab('auction')"><span class="ico">🔨</span><span>Аукцион</span></button>
   </nav>
 
+  <!-- Модалка кастомного выбора (в теме Nest) -->
+  <div class="modal-bg" id="pickerModal" onclick="if(event.target===this) closePicker()">
+    <div class="modal">
+      <div class="between" style="margin-bottom:14px;">
+        <div style="font-weight:800;font-size:16px;" id="pickerTitle">Выбор</div>
+        <button class="btn btn-secondary btn-sm" onclick="closePicker()">✕</button>
+      </div>
+      <div id="pickerList"></div>
+    </div>
+  </div>
+
+  <!-- Модалка рецепта -->
   <div class="modal-bg" id="recipeModal" onclick="if(event.target===this) closeRecipeModal()">
     <div class="modal">
       <div class="between" style="margin-bottom:10px;">
@@ -306,6 +314,7 @@
     </div>
   </div>
 
+  <!-- Модалка событий -->
   <div class="modal-bg" id="eventsModal" onclick="if(event.target===this) closeEvents()">
     <div class="modal">
       <div class="between" style="margin-bottom:12px;">
@@ -330,14 +339,78 @@
 
     let currentUser = localStorage.getItem('ht_user') || 'Егор';
     let storeFilter = 'Все', fridgeCatFilter = 'Все', houseCatFilter = 'Все';
+    let selectedShopStore = 'Любой', selectedFridgeCat = 'auto', selectedHouseCat = 'Ванная';
     let wakeLock = null, unreadEvents = 0, lastEventTs = Date.now(), tinderIdx = 0;
+
+    const PICKERS = {
+      shopStore: {
+        title: 'Выбери магазин',
+        get: () => selectedShopStore,
+        set: (val, label) => { selectedShopStore = val; document.getElementById('shopStoreLabel').textContent = label; },
+        options: [
+          ['Любой', 'Любой магазин'],
+          ['Пятерочка', 'Пятерочка'],
+          ['Магнит', 'Магнит'],
+          ['Дикси', 'Дикси'],
+          ['Фикспрайс', 'Фикспрайс']
+        ]
+      },
+      fridgeCat: {
+        title: 'Категория продукта',
+        get: () => selectedFridgeCat,
+        set: (val, label) => { selectedFridgeCat = val; document.getElementById('fridgeCatLabel').textContent = label; },
+        options: [
+          ['auto', 'Категория: Автоопределение'],
+          ['Мясо', '🥩 Мясо'],
+          ['Рыба', '🐟 Рыба'],
+          ['Овощи', '🥦 Овощи'],
+          ['Фрукты', '🍎 Фрукты'],
+          ['Молочка', '🥛 Молочка и яйца'],
+          ['Бакалея', '🍝 Бакалея и крупы'],
+          ['Сладости', '🍫 Сладости'],
+          ['Напитки', '🥤 Напитки'],
+          ['Алкоголь', '🍷 Алкоголь'],
+          ['Прочее', '📦 Прочее']
+        ]
+      },
+      houseCat: {
+        title: 'Категория быта',
+        get: () => selectedHouseCat,
+        set: (val, label) => { selectedHouseCat = val; document.getElementById('houseCatLabel').textContent = label; },
+        options: [
+          ['Ванная', '🧻 Ванная и туалет'],
+          ['Кухня', '🧽 Кухня'],
+          ['Стирка', '🧺 Стирка'],
+          ['Уборка', '🧹 Уборка'],
+          ['Прочее', '📦 Прочее']
+        ]
+      }
+    };
+
+    function openPicker(key) {
+      const cfg = PICKERS[key];
+      const cur = cfg.get();
+      document.getElementById('pickerTitle').textContent = cfg.title;
+      document.getElementById('pickerList').innerHTML = cfg.options.map(([val, label]) => `
+        <div class="pick-item ${cur===val?'selected':''}" onclick="selectPickerOption('${key}','${val}','${esc(label)}')">
+          <span>${esc(label)}</span>
+          <span class="pick-radio"></span>
+        </div>`).join('');
+      document.getElementById('pickerModal').classList.add('open');
+      haptic(8);
+    }
+    function selectPickerOption(key, val, label) {
+      PICKERS[key].set(val, label);
+      closePicker();
+      haptic(12);
+    }
+    function closePicker() { document.getElementById('pickerModal').classList.remove('open'); }
 
     const PAGE_SIZE = 24;
     let jsonRecipes = [], catalogLimit = PAGE_SIZE, fridgeLimit = PAGE_SIZE, recipeSearchQuery = '', searchTimer = null;
 
     const FRIDGE_CATS = ['Все','Мясо','Рыба','Овощи','Фрукты','Молочка','Бакалея','Сладости','Напитки','Алкоголь','Прочее'];
     const FRIDGE_ICONS = {'Мясо':'🥩','Рыба':'🐟','Овощи':'🥦','Фрукты':'🍎','Молочка':'🥛','Бакалея':'🍝','Сладости':'🍫','Напитки':'🥤','Алкоголь':'🍷','Прочее':'📦'};
-
     const HOUSE_CATS = ['Все','Ванная','Кухня','Стирка','Уборка','Прочее'];
     const HOUSE_ICONS = {'Ванная':'🧻','Кухня':'🧽','Стирка':'🧺','Уборка':'🧹','Прочее':'📦'};
 
@@ -351,13 +424,11 @@
       {id:'hh7',name:'Кондиционер для белья',cat:'Стирка',status:'ok'},
       {id:'hh8',name:'Влажные салфетки',cat:'Уборка',status:'ok'}
     ];
-
     const DEFAULT_RECIPES = [{
       id:'r1',title:'Паста с курицей и сливками',
       ings:['макароны','курица','сливки','сыр','чеснок','масло'],
       steps:'1. Отвари 250 г макарон.\n2. Обжарь курицу 6–7 мин.\n3. Добавь чеснок и 200 мл сливок, туши 3–4 мин.\n4. Смешай с макаронами и сыром.'
     }];
-
     const DEFAULT_REWARDS = [
       {id:'rw1',title:'Выбор фильма на вечер',cost:40},
       {id:'rw2',title:'Освобождение от готовки',cost:80},
@@ -383,11 +454,7 @@
       if (/(вод|сок|чай|кофе|кола|лимонад|энергетик|напит|квас|компот|энерг)/.test(s)) return 'Напитки';
       return 'Прочее';
     }
-    function getFridgeCategory(name) {
-      const k = name.toLowerCase();
-      return (state.fridgeCats && state.fridgeCats[k]) || guessFridgeCategory(k);
-    }
-
+    function getFridgeCategory(name) { const k = name.toLowerCase(); return (state.fridgeCats && state.fridgeCats[k]) || guessFridgeCategory(k); }
     function normalizeRecipe(raw, idx) {
       let ings = raw.ings || raw.ingredients || raw.items || [];
       ings = typeof ings === 'string' ? ings.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean) : (Array.isArray(ings) ? ings.map(s=>String(s).trim().toLowerCase()).filter(Boolean) : []);
@@ -411,17 +478,13 @@
         const list = Array.isArray(data) ? data : (data.recipes || data.items || data.data || Object.values(data));
         jsonRecipes = list.map((item,i)=>normalizeRecipe(item,i));
         renderCook();
-      } catch (e) {
-        const b = document.getElementById('recipesCountBadge');
-        if (b) b.textContent = 'Только свои рецепты';
-      }
+      } catch (e) { const b = document.getElementById('recipesCountBadge'); if (b) b.textContent = 'Только свои рецепты'; }
     }
 
     function syncPath(path, val) { db.ref('homeTogether/' + path).set(val).catch(e => showToast('Ошибка Firebase: ' + e.message)); }
     function haptic(ms=12) { if (navigator.vibrate) navigator.vibrate(ms); }
     function showToast(text) {
-      const el = document.getElementById('toast');
-      el.textContent = text; el.classList.add('show');
+      const el = document.getElementById('toast'); el.textContent = text; el.classList.add('show');
       clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 3200);
     }
     function pushEvent(title, body) {
@@ -433,9 +496,7 @@
       if (window.AndroidBridge && window.AndroidBridge.showNotification) window.AndroidBridge.showNotification(title, body);
       else if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body });
     }
-    function enableWebNotif() {
-      if ('Notification' in window) Notification.requestPermission().then(p => showToast(p==='granted'?'Пуши включены':'Заблокировано'));
-    }
+    function enableWebNotif() { if ('Notification' in window) Notification.requestPermission().then(p => showToast(p==='granted'?'Пуши включены':'Заблокировано')); }
 
     function setUser(u) {
       currentUser = u; localStorage.setItem('ht_user', u);
@@ -474,40 +535,30 @@
       const clean = name.trim(); if (!clean) return;
       const list = [...(state.shop||[])];
       const ex = list.find(i=>!i.done && i.name.toLowerCase()===clean.toLowerCase());
-      if (ex) {
-        ex.qty = [ex.qty, qty].filter(Boolean).join(' + ');
-        if (note && !(ex.note||'').includes(note)) ex.note = [ex.note, note].filter(Boolean).join(', ');
-      } else {
-        list.unshift({id:'s'+Date.now()+Math.random().toString(16).slice(2,5),name:clean,qty,store,note,by:currentUser,done:false});
-      }
+      if (ex) { ex.qty = [ex.qty, qty].filter(Boolean).join(' + '); if (note && !(ex.note||'').includes(note)) ex.note = [ex.note, note].filter(Boolean).join(', '); }
+      else { list.unshift({id:'s'+Date.now()+Math.random().toString(16).slice(2,5),name:clean,qty,store,note,by:currentUser,done:false}); }
       state.shop = list; syncPath('shop', list);
     }
     function addShopItem() {
       const name = document.getElementById('shopInput').value;
       const qty = document.getElementById('shopQty').value.trim();
-      const store = document.getElementById('shopStore').value;
       if (!name.trim()) return;
-      addShopItemRaw(name, qty, store);
+      addShopItemRaw(name, qty, selectedShopStore);
       document.getElementById('shopInput').value=''; document.getElementById('shopQty').value='';
       haptic(15); pushEvent('Покупки', `${currentUser} добавил(а): ${name.trim()}`);
     }
     function toggleShopDone(id) {
-      const list = [...(state.shop||[])];
-      const item = list.find(i=>i.id===id); if (!item) return;
+      const list = [...(state.shop||[])]; const item = list.find(i=>i.id===id); if (!item) return;
       item.done = !item.done; state.shop = list; syncPath('shop', list);
       haptic(14); if (item.done) pushEvent('Куплено', `${currentUser} купил(а): ${item.name}`);
     }
     function deleteShopItem(id) { state.shop=(state.shop||[]).filter(i=>i.id!==id); syncPath('shop',state.shop); }
     function moveBoughtToFridge() {
-      const bought = (state.shop||[]).filter(i=>i.done);
-      if (!bought.length) return showToast('Нет отмеченных товаров');
-      const set = new Set((state.fridge||[]).map(x=>x.toLowerCase()));
-      bought.forEach(b=>set.add(b.name.toLowerCase()));
-      state.fridge = Array.from(set);
-      state.shop = (state.shop||[]).filter(i=>!i.done);
+      const bought = (state.shop||[]).filter(i=>i.done); if (!bought.length) return showToast('Нет отмеченных товаров');
+      const set = new Set((state.fridge||[]).map(x=>x.toLowerCase())); bought.forEach(b=>set.add(b.name.toLowerCase()));
+      state.fridge = Array.from(set); state.shop = (state.shop||[]).filter(i=>!i.done);
       syncPath('fridge', state.fridge); syncPath('shop', state.shop);
-      showToast(`Перенесено в холодильник: ${bought.length}`);
-      pushEvent('Холодильник', `${currentUser} перенес(ла) ${bought.length} прод.`);
+      showToast(`Перенесено в холодильник: ${bought.length}`); pushEvent('Холодильник', `${currentUser} перенес(ла) ${bought.length} прод.`);
     }
     function clearBought() { state.shop=(state.shop||[]).filter(i=>!i.done); syncPath('shop',state.shop); showToast('Купленное очищено'); }
     async function toggleInStore() {
@@ -534,174 +585,111 @@
     // ХОЛОДИЛЬНИК
     function setFridgeCatFilter(c) { fridgeCatFilter = c; renderFridgeTab(); }
     function addFridgeFromTab() {
-      const v = document.getElementById('fridgeTabInput').value.trim().toLowerCase();
-      if (!v) return;
-      const selCat = document.getElementById('fridgeTabCat').value;
-      const set = new Set((state.fridge||[]).map(x=>x.toLowerCase()));
-      set.add(v); state.fridge = Array.from(set);
-      if (selCat !== 'auto') {
-        state.fridgeCats = {...(state.fridgeCats||{}), [v]: selCat};
-        syncPath('fridgeCats', state.fridgeCats);
-      }
-      syncPath('fridge', state.fridge);
-      document.getElementById('fridgeTabInput').value = '';
+      const v = document.getElementById('fridgeTabInput').value.trim().toLowerCase(); if (!v) return;
+      const set = new Set((state.fridge||[]).map(x=>x.toLowerCase())); set.add(v); state.fridge = Array.from(set);
+      if (selectedFridgeCat !== 'auto') { state.fridgeCats = {...(state.fridgeCats||{}), [v]: selectedFridgeCat}; syncPath('fridgeCats', state.fridgeCats); }
+      syncPath('fridge', state.fridge); document.getElementById('fridgeTabInput').value = '';
       haptic(12); pushEvent('Холодильник', `${currentUser} добавил(а): ${v}`);
     }
     function renderFridgeTab() {
       const all = (state.fridge||[]).slice().sort((a,b)=>a.localeCompare(b,'ru'));
       document.getElementById('fridgeCount').textContent = `${all.length} прод.`;
-      const counts = {'Все': all.length};
-      all.forEach(f => { const c = getFridgeCategory(f); counts[c] = (counts[c]||0)+1; });
+      const counts = {'Все': all.length}; all.forEach(f => { const c = getFridgeCategory(f); counts[c] = (counts[c]||0)+1; });
       document.getElementById('fridgeCatChips').innerHTML = FRIDGE_CATS.map(c => {
-        const cnt = counts[c] || 0;
-        if (c!=='Все' && cnt===0 && fridgeCatFilter!==c) return '';
+        const cnt = counts[c] || 0; if (c!=='Все' && cnt===0 && fridgeCatFilter!==c) return '';
         const ico = FRIDGE_ICONS[c] ? FRIDGE_ICONS[c]+' ' : '';
         return `<div class="chip ${fridgeCatFilter===c?'active':''}" onclick="setFridgeCatFilter('${c}')">${ico}${c}${cnt?` (${cnt})`:''}</div>`;
       }).join('');
       const shown = fridgeCatFilter==='Все' ? all : all.filter(f=>getFridgeCategory(f)===fridgeCatFilter);
       document.getElementById('fridgeTabList').innerHTML = shown.length ? shown.map(f => {
         const cat = getFridgeCategory(f);
-        return `<div class="shop-item">
-          <div style="flex:1;">
-            <div class="shop-title">${esc(f[0].toUpperCase()+f.slice(1))}</div>
-            <div class="shop-meta">${FRIDGE_ICONS[cat]||''} ${cat}</div>
-          </div>
-          <button class="btn btn-danger btn-sm" onclick="removeFridgeItem('${esc(f)}')">✕</button>
-        </div>`;
+        return `<div class="shop-item"><div style="flex:1;"><div class="shop-title">${esc(f[0].toUpperCase()+f.slice(1))}</div><div class="shop-meta">${FRIDGE_ICONS[cat]||''} ${cat}</div></div><button class="btn btn-danger btn-sm" onclick="removeFridgeItem('${esc(f)}')">✕</button></div>`;
       }).join('') : '<div class="card muted" style="text-align:center;">В этой категории пока пусто</div>';
     }
 
     // БЫТ
     function setHouseCatFilter(c) { houseCatFilter = c; renderHousehold(); }
     function addHouseItem() {
-      const name = document.getElementById('houseInput').value.trim();
-      const cat = document.getElementById('houseCatInput').value;
-      if (!name) return;
-      state.household = [{id:'hh'+Date.now(), name, cat, status:'ok'}, ...(state.household||[])];
-      syncPath('household', state.household);
-      document.getElementById('houseInput').value = '';
+      const name = document.getElementById('houseInput').value.trim(); if (!name) return;
+      state.household = [{id:'hh'+Date.now(), name, cat:selectedHouseCat, status:'ok'}, ...(state.household||[])];
+      syncPath('household', state.household); document.getElementById('houseInput').value = '';
       haptic(12); pushEvent('Быт', `${currentUser} добавил(а): ${name}`);
     }
     function cycleHouseStatus(id) {
-      const list = [...(state.household||[])];
-      const item = list.find(x=>x.id===id); if (!item) return;
-      const order = ['ok','low','out'];
-      item.status = order[(order.indexOf(item.status)+1)%order.length];
+      const list = [...(state.household||[])]; const item = list.find(x=>x.id===id); if (!item) return;
+      const order = ['ok','low','out']; item.status = order[(order.indexOf(item.status)+1)%order.length];
       state.household = list; syncPath('household', list); haptic(10);
     }
     function deleteHouseItem(id) { state.household=(state.household||[]).filter(x=>x.id!==id); syncPath('household',state.household); }
-    function addHouseToShop(name) {
-      addShopItemRaw(name, '', 'Любой', 'быт');
-      showToast(`Добавлено в покупки: ${name}`);
-      pushEvent('Покупки', `${currentUser} добавил(а) из быта: ${name}`);
-    }
+    function addHouseToShop(name) { addShopItemRaw(name, '', 'Любой', 'быт'); showToast(`Добавлено в покупки: ${name}`); pushEvent('Покупки', `${currentUser} добавил(а) из быта: ${name}`); }
     function renderHousehold() {
-      const all = state.household || [];
-      document.getElementById('houseCount').textContent = `${all.length} шт.`;
-      document.getElementById('houseCatChips').innerHTML = HOUSE_CATS.map(c => {
-        const ico = HOUSE_ICONS[c] ? HOUSE_ICONS[c]+' ' : '';
-        return `<div class="chip ${houseCatFilter===c?'active':''}" onclick="setHouseCatFilter('${c}')">${ico}${c}</div>`;
-      }).join('');
+      const all = state.household || []; document.getElementById('houseCount').textContent = `${all.length} шт.`;
+      document.getElementById('houseCatChips').innerHTML = HOUSE_CATS.map(c => `<div class="chip ${houseCatFilter===c?'active':''}" onclick="setHouseCatFilter('${c}')">${HOUSE_ICONS[c]?HOUSE_ICONS[c]+' ':''}${c}</div>`).join('');
       const shown = houseCatFilter==='Все' ? all : all.filter(x=>x.cat===houseCatFilter);
       const stMap = { ok:['Есть','btn-green'], low:['Кончается','btn-warn'], out:['Нет','btn-danger'] };
       document.getElementById('houseList').innerHTML = shown.length ? shown.map(h => {
         const [label, cls] = stMap[h.status] || stMap.ok;
-        return `<div class="shop-item">
-          <div style="flex:1;">
-            <div class="shop-title">${esc(h.name)}</div>
-            <div class="shop-meta">${HOUSE_ICONS[h.cat]||''} ${esc(h.cat)}</div>
-          </div>
-          <div class="row" style="gap:6px;">
-            <button class="btn ${cls} btn-sm" onclick="cycleHouseStatus('${h.id}')">${label}</button>
-            <button class="btn btn-secondary btn-sm" onclick="addHouseToShop('${esc(h.name)}')" title="В покупки">🛒</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteHouseItem('${h.id}')">✕</button>
-          </div>
-        </div>`;
+        return `<div class="shop-item"><div style="flex:1;"><div class="shop-title">${esc(h.name)}</div><div class="shop-meta">${HOUSE_ICONS[h.cat]||''} ${esc(h.cat)}</div></div>
+          <div class="row" style="gap:6px;"><button class="btn ${cls} btn-sm" onclick="cycleHouseStatus('${h.id}')">${label}</button><button class="btn btn-secondary btn-sm" onclick="addHouseToShop('${esc(h.name)}')">🛒</button><button class="btn btn-danger btn-sm" onclick="deleteHouseItem('${h.id}')">✕</button></div></div>`;
       }).join('') : '<div class="card muted" style="text-align:center;">Пусто</div>';
     }
 
     // АУКЦИОН
     function addLot() {
-      const title = document.getElementById('lotTitle').value.trim();
-      const pts = Math.max(1, parseInt(document.getElementById('lotPts').value)||10);
-      if (!title) return;
+      const title = document.getElementById('lotTitle').value.trim(); const pts = Math.max(1, parseInt(document.getElementById('lotPts').value)||10); if (!title) return;
       state.lots = [{id:'l'+Date.now(),title,pts,by:currentUser,bidder:null}, ...(state.lots||[])];
-      syncPath('lots', state.lots); document.getElementById('lotTitle').value='';
-      pushEvent('Аукцион', `${currentUser} выставил(а) лот: ${title} (${pts} б.)`);
+      syncPath('lots', state.lots); document.getElementById('lotTitle').value=''; pushEvent('Аукцион', `${currentUser} выставил(а) лот: ${title} (${pts} б.)`);
     }
     function takeLot(id) {
       const list = [...(state.lots||[])]; const lot = list.find(l=>l.id===id); if (!lot) return;
-      lot.bidder = currentUser; lot.pts += 5; state.lots = list; syncPath('lots', list); haptic(15);
-      pushEvent('Ставка', `${currentUser} берет дело «${lot.title}» за ${lot.pts} б.`);
+      lot.bidder = currentUser; lot.pts += 5; state.lots = list; syncPath('lots', list); haptic(15); pushEvent('Ставка', `${currentUser} берет дело «${lot.title}» за ${lot.pts} б.`);
     }
     function completeLot(id) {
-      const lot = (state.lots||[]).find(l=>l.id===id); if (!lot) return;
-      const winner = lot.bidder || currentUser;
-      state.points = {...(state.points||{'Егор':0,'Вера':0})};
-      state.points[winner] = (state.points[winner]||0) + lot.pts;
+      const lot = (state.lots||[]).find(l=>l.id===id); if (!lot) return; const winner = lot.bidder || currentUser;
+      state.points = {...(state.points||{'Егор':0,'Вера':0})}; state.points[winner] = (state.points[winner]||0) + lot.pts;
       state.history = [{id:'h'+Date.now(),title:`${winner}: ${lot.title} (+${lot.pts} б.)`,ts:Date.now()}, ...(state.history||[])].slice(0,50);
       state.lots = (state.lots||[]).filter(l=>l.id!==id);
       syncPath('points',state.points); syncPath('history',state.history); syncPath('lots',state.lots);
       pushEvent('Готово', `${winner} выполнил(а): ${lot.title} (+${lot.pts} б.)`);
     }
     function addReward() {
-      const title = document.getElementById('rewardTitle').value.trim();
-      const cost = Math.max(1, parseInt(document.getElementById('rewardCost').value)||50);
-      if (!title) return;
-      state.rewards = [{id:'rw'+Date.now(),title,cost}, ...(state.rewards||[])];
-      syncPath('rewards',state.rewards); document.getElementById('rewardTitle').value='';
+      const title = document.getElementById('rewardTitle').value.trim(); const cost = Math.max(1, parseInt(document.getElementById('rewardCost').value)||50); if (!title) return;
+      state.rewards = [{id:'rw'+Date.now(),title,cost}, ...(state.rewards||[])]; syncPath('rewards',state.rewards); document.getElementById('rewardTitle').value='';
     }
     function buyReward(id) {
-      const rw = (state.rewards||[]).find(r=>r.id===id); if (!rw) return;
-      const pts = state.points[currentUser]||0;
+      const rw = (state.rewards||[]).find(r=>r.id===id); if (!rw) return; const pts = state.points[currentUser]||0;
       if (pts < rw.cost) return showToast(`Не хватает баллов (нужно ${rw.cost})`);
       state.points[currentUser] = pts - rw.cost;
       state.history = [{id:'h'+Date.now(),title:`${currentUser} купил(а) награду: ${rw.title} (-${rw.cost} б.)`,ts:Date.now()}, ...(state.history||[])].slice(0,50);
-      syncPath('points',state.points); syncPath('history',state.history);
-      pushEvent('Награда', `${currentUser} обменял(а) баллы на: ${rw.title}`);
+      syncPath('points',state.points); syncPath('history',state.history); pushEvent('Награда', `${currentUser} обменял(а) баллы на: ${rw.title}`);
     }
     function renderAuction() {
       const ePts = state.points['Егор']||0, vPts = state.points['Вера']||0, sum = Math.max(1, ePts+vPts);
       document.getElementById('balanceLabel').textContent = `Егор ${ePts} : ${vPts} Вера`;
-      document.getElementById('ptsEgor').textContent = `Егор: ${ePts} б.`;
-      document.getElementById('ptsVera').textContent = `Вера: ${vPts} б.`;
-      document.getElementById('barEgor').style.width = `${(ePts/sum)*100}%`;
-      document.getElementById('barVera').style.width = `${(vPts/sum)*100}%`;
+      document.getElementById('ptsEgor').textContent = `Егор: ${ePts} б.`; document.getElementById('ptsVera').textContent = `Вера: ${vPts} б.`;
+      document.getElementById('barEgor').style.width = `${(ePts/sum)*100}%`; document.getElementById('barVera').style.width = `${(vPts/sum)*100}%`;
       document.getElementById('lotsList').innerHTML = (state.lots||[]).length ? state.lots.map(l=>`
-        <div class="card"><div class="between">
-          <div><div style="font-weight:700;">${esc(l.title)}</div><div class="muted">От: ${esc(l.by)} · <b>${l.pts} б.</b>${l.bidder?` · Берет: ${esc(l.bidder)}`:''}</div></div>
-          <div class="row"><button class="btn btn-secondary btn-sm" onclick="takeLot('${l.id}')">Беру</button><button class="btn btn-green btn-sm" onclick="completeLot('${l.id}')">✓</button></div>
-        </div></div>`).join('') : '<div class="card muted" style="text-align:center;">Активных лотов пока нет</div>';
-      document.getElementById('rewardsList').innerHTML = (state.rewards||[]).map(r=>`
-        <div class="card between"><div><div style="font-weight:700;">${esc(r.title)}</div><div class="muted">${r.cost} б.</div></div><button class="btn btn-sm" onclick="buyReward('${r.id}')">Купить</button></div>`).join('');
+        <div class="card"><div class="between"><div><div style="font-weight:700;">${esc(l.title)}</div><div class="muted">От: ${esc(l.by)} · <b>${l.pts} б.</b>${l.bidder?` · Берет: ${esc(l.bidder)}`:''}</div></div>
+        <div class="row"><button class="btn btn-secondary btn-sm" onclick="takeLot('${l.id}')">Беру</button><button class="btn btn-green btn-sm" onclick="completeLot('${l.id}')">✓</button></div></div></div>`).join('') : '<div class="card muted" style="text-align:center;">Активных лотов пока нет</div>';
+      document.getElementById('rewardsList').innerHTML = (state.rewards||[]).map(r=>`<div class="card between"><div><div style="font-weight:700;">${esc(r.title)}</div><div class="muted">${r.cost} б.</div></div><button class="btn btn-sm" onclick="buyReward('${r.id}')">Купить</button></div>`).join('');
       document.getElementById('historyList').innerHTML = (state.history||[]).length ? state.history.map(h=>`<div class="card" style="padding:10px 14px;font-size:13px;">${esc(h.title)}</div>`).join('') : '<div class="card muted" style="text-align:center;">История пуста</div>';
     }
 
     // ГОТОВИТЬ
     function addRecipe() {
-      const title = document.getElementById('recTitle').value.trim();
-      const ings = document.getElementById('recIngs').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
-      const steps = document.getElementById('recSteps').value.trim();
+      const title = document.getElementById('recTitle').value.trim(); const ings = document.getElementById('recIngs').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean); const steps = document.getElementById('recSteps').value.trim();
       if (!title || !ings.length) return showToast('Укажи название и ингредиенты');
-      state.recipes = [{id:'r'+Date.now(),title,ings,steps}, ...(state.recipes||[])];
-      syncPath('recipes', state.recipes);
-      document.getElementById('recTitle').value=''; document.getElementById('recIngs').value=''; document.getElementById('recSteps').value='';
-      showToast('Рецепт добавлен');
+      state.recipes = [{id:'r'+Date.now(),title,ings,steps}, ...(state.recipes||[])]; syncPath('recipes', state.recipes);
+      document.getElementById('recTitle').value=''; document.getElementById('recIngs').value=''; document.getElementById('recSteps').value=''; showToast('Рецепт добавлен');
     }
-    function onRecipeSearch() {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(()=>{ recipeSearchQuery=document.getElementById('recSearch').value.trim().toLowerCase(); catalogLimit=PAGE_SIZE; renderCook(); }, 150);
-    }
+    function onRecipeSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(()=>{ recipeSearchQuery=document.getElementById('recSearch').value.trim().toLowerCase(); catalogLimit=PAGE_SIZE; renderCook(); }, 150); }
     function loadMoreCatalog() { catalogLimit += PAGE_SIZE; renderCook(); }
     function loadMoreFridge() { fridgeLimit += PAGE_SIZE; renderCook(); }
     function sendMissingToShop(recipeId) {
       const r = getAllRecipes().find(x=>x.id===recipeId); if (!r) return;
-      const have = new Set((state.fridge||[]).map(x=>x.toLowerCase()));
-      const miss = r.ings.filter(i=>!have.has(i.toLowerCase()));
-      const target = miss.length ? miss : r.ings;
-      target.forEach(m=>addShopItemRaw(m,'','Любой',`для «${r.title}»`));
-      showToast(`Добавлено в покупки: ${target.length}`);
-      pushEvent('Рецепт', `${currentUser} добавил(а) продукты для «${r.title}»`);
+      const have = new Set((state.fridge||[]).map(x=>x.toLowerCase())); const miss = r.ings.filter(i=>!have.has(i.toLowerCase()));
+      const target = miss.length ? miss : r.ings; target.forEach(m=>addShopItemRaw(m,'','Любой',`для «${r.title}»`));
+      showToast(`Добавлено в покупки: ${target.length}`); pushEvent('Рецепт', `${currentUser} добавил(а) продукты для «${r.title}»`);
     }
     function openRecipeModal(recipeId, isRandom=false) {
       const r = getAllRecipes().find(x=>x.id===recipeId); if (!r) return;
@@ -713,43 +701,22 @@
         <div style="margin-bottom:14px;">${r.ings.map(i=>`<span class="tag ${haveSet.has(i.toLowerCase())?'have':'miss'}">${esc(i)}</span>`).join('')}</div>
         <div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted);">Как готовить:</div>
         <div style="font-size:14px;line-height:1.6;white-space:pre-line;color:#e5e7eb;margin-bottom:18px;">${esc(r.steps||'Описание не добавлено')}</div>
-        <div class="row">
-          <button class="btn" style="flex:1;" onclick="sendMissingToShop('${esc(r.id)}');closeRecipeModal();">+ Недостающее в покупки</button>
-          ${isRandom?`<button class="btn btn-secondary" onclick="pickRandomRecipe()">🎲 Еще</button>`:''}
-        </div>`;
+        <div class="row"><button class="btn" style="flex:1;" onclick="sendMissingToShop('${esc(r.id)}');closeRecipeModal();">+ Недостающее в покупки</button>${isRandom?`<button class="btn btn-secondary" onclick="pickRandomRecipe()">🎲 Еще</button>`:''}</div>`;
       document.getElementById('recipeModal').classList.add('open'); haptic(12);
     }
-    function pickRandomRecipe() {
-      const list = getAllRecipes(); if (!list.length) return;
-      const r = list[Math.floor(Math.random()*list.length)];
-      openRecipeModal(r.id, true);
-    }
+    function pickRandomRecipe() { const list = getAllRecipes(); if (!list.length) return; openRecipeModal(list[Math.floor(Math.random()*list.length)].id, true); }
     function closeRecipeModal() { document.getElementById('recipeModal').classList.remove('open'); }
-    function addFridgeItem() {
-      const v = document.getElementById('fridgeInput').value.trim().toLowerCase(); if (!v) return;
-      const set = new Set((state.fridge||[]).map(x=>x.toLowerCase())); set.add(v);
-      state.fridge = Array.from(set); syncPath('fridge', state.fridge);
-      document.getElementById('fridgeInput').value='';
-    }
+    function addFridgeItem() { const v = document.getElementById('fridgeInput').value.trim().toLowerCase(); if (!v) return; const set = new Set((state.fridge||[]).map(x=>x.toLowerCase())); set.add(v); state.fridge = Array.from(set); syncPath('fridge', state.fridge); document.getElementById('fridgeInput').value=''; }
     function removeFridgeItem(item) { state.fridge=(state.fridge||[]).filter(x=>x!==item); syncPath('fridge',state.fridge); }
     function swipeDinner(recipeId, liked) {
-      const all = getAllRecipes();
-      state.swipes = {...(state.swipes||{})};
-      state.swipes[recipeId] = {...(state.swipes[recipeId]||{}), [currentUser]: liked};
-      syncPath('swipes', state.swipes);
+      const all = getAllRecipes(); state.swipes = {...(state.swipes||{})}; state.swipes[recipeId] = {...(state.swipes[recipeId]||{}), [currentUser]: liked}; syncPath('swipes', state.swipes);
       const pair = state.swipes[recipeId];
-      if (pair['Егор'] && pair['Вера']) {
-        const r = all.find(x=>x.id===recipeId);
-        if (r) { pushEvent('Матч на ужин!', `Вы оба выбрали: ${r.title}`); showToast(`🎉 Матч! Готовим: ${r.title}`); }
-      }
-      tinderIdx = (tinderIdx + 1) % Math.max(1, all.length);
-      renderCook();
+      if (pair['Егор'] && pair['Вера']) { const r = all.find(x=>x.id===recipeId); if (r) { pushEvent('Матч на ужин!', `Вы оба выбрали: ${r.title}`); showToast(`🎉 Матч! Готовим: ${r.title}`); } }
+      tinderIdx = (tinderIdx + 1) % Math.max(1, all.length); renderCook();
     }
     function renderCook() {
-      const haveSet = new Set((state.fridge||[]).map(x=>x.toLowerCase()));
-      const recipes = getAllRecipes();
-      const badge = document.getElementById('recipesCountBadge');
-      if (badge) badge.textContent = `${recipes.length} шт.`;
+      const haveSet = new Set((state.fridge||[]).map(x=>x.toLowerCase())); const recipes = getAllRecipes();
+      const badge = document.getElementById('recipesCountBadge'); if (badge) badge.textContent = `${recipes.length} шт.`;
       const filtered = recipeSearchQuery ? recipes.filter(r=>r.title.toLowerCase().includes(recipeSearchQuery)||r.ings.some(i=>i.includes(recipeSearchQuery))) : recipes;
       const shownCat = filtered.slice(0, catalogLimit);
       document.getElementById('recipesList').innerHTML = shownCat.length ? shownCat.map(r=>{
@@ -757,13 +724,9 @@
         return `<div class="card clickable" onclick="openRecipeModal('${esc(r.id)}')">
           <div class="between"><div class="recipe-title">${esc(r.title)}</div><span class="tag ${mc===0?'have':'miss'}">${mc===0?'Всё есть':'−'+mc}</span></div>
           <div style="margin:6px 0 8px;">${r.ings.slice(0,8).map(i=>`<span class="tag ${haveSet.has(i)?'have':'miss'}">${esc(i)}</span>`).join('')}${r.ings.length>8?`<span class="tag">+${r.ings.length-8}</span>`:''}</div>
-          <div class="between muted"><span>Открыть рецепт</span><span style="color:#a78bfa;font-weight:700;">→</span></div>
-        </div>`;
+          <div class="between muted"><span>Открыть рецепт</span><span style="color:#a78bfa;font-weight:700;">→</span></div></div>`;
       }).join('') : '<div class="card muted" style="text-align:center;">Ничего не найдено</div>';
-      const mcBtn = document.getElementById('btnMoreCatalog');
-      mcBtn.style.display = filtered.length > shownCat.length ? 'block' : 'none';
-      mcBtn.textContent = `Показать ещё (${filtered.length - shownCat.length})`;
-
+      const mcBtn = document.getElementById('btnMoreCatalog'); mcBtn.style.display = filtered.length > shownCat.length ? 'block' : 'none'; mcBtn.textContent = `Показать ещё (${filtered.length - shownCat.length})`;
       document.getElementById('fridgeTags').innerHTML = (state.fridge||[]).map(f=>`<span class="tag have" onclick="removeFridgeItem('${esc(f)}')" style="cursor:pointer;">${esc(f)} ✕</span>`).join('');
       const ranked = recipes.map(r=>({r,miss:r.ings.filter(i=>!haveSet.has(i))})).sort((a,b)=>a.miss.length-b.miss.length);
       const shownFr = ranked.slice(0, fridgeLimit);
@@ -771,30 +734,20 @@
         <div class="card clickable" onclick="openRecipeModal('${esc(r.id)}')">
           <div class="between"><div class="recipe-title">${esc(r.title)}</div><span class="tag ${miss.length===0?'have':'miss'}">${miss.length===0?'Всё есть!':'−'+miss.length}</span></div>
           <div class="muted" style="margin:4px 0 8px;">${miss.length?'Докупить: '+miss.slice(0,6).join(', '):'Можно готовить прямо сейчас'}</div>
-          <div class="between"><span class="muted" style="color:#a78bfa;font-weight:700;">Открыть →</span>${miss.length?`<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();sendMissingToShop('${esc(r.id)}')">В покупки</button>`:''}</div>
-        </div>`).join('');
-      const mfBtn = document.getElementById('btnMoreFridge');
-      mfBtn.style.display = ranked.length > shownFr.length ? 'block' : 'none';
-      mfBtn.textContent = `Показать ещё (${ranked.length - shownFr.length})`;
-
+          <div class="between"><span class="muted" style="color:#a78bfa;font-weight:700;">Открыть →</span>${miss.length?`<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();sendMissingToShop('${esc(r.id)}')">В покупки</button>`:''}</div></div>`).join('');
+      const mfBtn = document.getElementById('btnMoreFridge'); mfBtn.style.display = ranked.length > shownFr.length ? 'block' : 'none'; mfBtn.textContent = `Показать ещё (${ranked.length - shownFr.length})`;
       const cur = recipes[tinderIdx % Math.max(1, recipes.length)];
       if (cur) {
-        const sw = (state.swipes||{})[cur.id]||{};
-        const matched = sw['Егор'] && sw['Вера'];
+        const sw = (state.swipes||{})[cur.id]||{}; const matched = sw['Егор'] && sw['Вера'];
         document.getElementById('tinderArea').innerHTML = `<div class="tinder-card">
           <div class="muted">${matched?'🎉 ОБА ЛАЙКНУЛИ!':'Что хотите на ужин?'}</div>
           <div style="font-size:22px;font-weight:800;cursor:pointer;" onclick="openRecipeModal('${esc(cur.id)}')">${esc(cur.title)}</div>
           <div>${cur.ings.slice(0,8).map(i=>`<span class="tag">${esc(i)}</span>`).join('')}</div>
-          <div class="row" style="margin-top:12px;">
-            <button class="btn btn-danger" style="flex:1;" onclick="swipeDinner('${esc(cur.id)}',false)">👎 Мимо</button>
-            <button class="btn btn-green" style="flex:1;" onclick="swipeDinner('${esc(cur.id)}',true)">👍 Хочу</button>
-          </div>
-          <button class="btn btn-secondary btn-sm" onclick="openRecipeModal('${esc(cur.id)}')">📖 Посмотреть рецепт</button>
-        </div>`;
+          <div class="row" style="margin-top:12px;"><button class="btn btn-danger" style="flex:1;" onclick="swipeDinner('${esc(cur.id)}',false)">👎 Мимо</button><button class="btn btn-green" style="flex:1;" onclick="swipeDinner('${esc(cur.id)}',true)">👍 Хочу</button></div>
+          <button class="btn btn-secondary btn-sm" onclick="openRecipeModal('${esc(cur.id)}')">📖 Посмотреть рецепт</button></div>`;
       }
     }
 
-    // СОБЫТИЯ И ЗАПУСК
     function openEvents() { unreadEvents=0; document.getElementById('evtBadge').classList.remove('show'); document.getElementById('eventsModal').classList.add('open'); renderEvents(); }
     function closeEvents() { document.getElementById('eventsModal').classList.remove('open'); }
     function renderEvents() {
@@ -804,34 +757,16 @@
     function esc(s) { return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function renderAll() { renderShop(); renderFridgeTab(); renderHousehold(); renderAuction(); renderCook(); }
 
-    db.ref('.info/connected').on('value', snap => {
-      const dot = document.getElementById('syncDot'); if (!dot) return;
-      dot.className = snap.val() === true ? 'sync-dot online' : 'sync-dot offline';
-    });
-
-    setUser(currentUser);
-    loadRecipesJson();
+    db.ref('.info/connected').on('value', snap => { const dot = document.getElementById('syncDot'); if (dot) dot.className = snap.val()===true?'sync-dot online':'sync-dot offline'; });
+    setUser(currentUser); loadRecipesJson();
     db.ref('homeTogether').on('value', snap => {
       const val = snap.val();
       if (val) {
-        state = {
-          ...state, ...val,
-          shop: val.shop||[], fridge: val.fridge||[], fridgeCats: val.fridgeCats||{},
-          household: val.household||DEFAULT_HOUSEHOLD, lots: val.lots||[],
-          rewards: val.rewards||DEFAULT_REWARDS, history: val.history||[],
-          points: val.points||{'Егор':0,'Вера':0}, recipes: val.recipes||DEFAULT_RECIPES,
-          swipes: val.swipes||{}, events: val.events||[]
-        };
+        state = { ...state, ...val, shop:val.shop||[], fridge:val.fridge||[], fridgeCats:val.fridgeCats||{}, household:val.household||DEFAULT_HOUSEHOLD, lots:val.lots||[], rewards:val.rewards||DEFAULT_REWARDS, history:val.history||[], points:val.points||{'Егор':0,'Вера':0}, recipes:val.recipes||DEFAULT_RECIPES, swipes:val.swipes||{}, events:val.events||[] };
         const latest = (state.events||[])[0];
-        if (latest && latest.ts > lastEventTs && latest.author !== currentUser) {
-          lastEventTs = latest.ts; unreadEvents++;
-          const b = document.getElementById('evtBadge'); b.textContent = unreadEvents; b.classList.add('show');
-          notifyUser(latest.title, latest.body);
-        }
+        if (latest && latest.ts > lastEventTs && latest.author !== currentUser) { lastEventTs = latest.ts; unreadEvents++; const b = document.getElementById('evtBadge'); b.textContent = unreadEvents; b.classList.add('show'); notifyUser(latest.title, latest.body); }
         renderAll();
-      } else {
-        db.ref('homeTogether').set(state);
-      }
+      } else { db.ref('homeTogether').set(state); }
     });
   </script>
 </body>
